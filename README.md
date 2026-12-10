@@ -116,6 +116,7 @@ uxtospec install --yes --terrain brownfield --project-type system --demand full-
 - [Folder structure](docs/folder-structure.md): the folder contract of a project
 - [Traceability and anonymization](docs/traceability.md)
 - [Notes for the manifesto](docs/manifesto-notes.md)
+- [Example: a complete cycle](examples/README.md), on a fictional vet clinic
 
 ## Roadmap
 
@@ -123,10 +124,11 @@ uxtospec install --yes --terrain brownfield --project-type system --demand full-
 - [x] **M1:** `npx uxtospec install` with triage and structure creation
 - [x] **M1.5:** traceability IDs and `uxtospec check`
 - [x] **M2:** discovery stage with agents
-- [ ] **M3:** definition stage
-- [ ] **M4:** prototype starter and slicing plan
-- [ ] **M5:** validation stage
-- [ ] **M6:** specification, with output for a dev team without an SDD method
+- [x] **M3:** definition stage
+- [x] **M4:** prototype starter (`uxtospec prototype init`), slicing plan and single-file publishing (`uxtospec publish`)
+- [x] **M5:** validation stage (`uxtospec import --round`)
+- [x] **M6:** specification, with output for a dev team without an SDD method
+- [ ] Closing a cycle: merge the spec delta into the canonical spec
 - [ ] Later: adapters (OpenSpec, Spec Kit, BMAD, Lovable), integration with other tools
 
 ## Inspirations

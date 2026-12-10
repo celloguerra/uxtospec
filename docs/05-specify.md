@@ -53,7 +53,9 @@ Because the simulated data is typed and the scenarios are named, much of the rec
 
 The navigable prototype goes with the spec as a visual and behavioral reference. The data model is a reference, because the actual modeling is the dev team's decision.
 
-TODO(decision): templates for `spec.md` and `behavior-record.md`, with an example filled in from a real, anonymized slice. The `spec-delta/` format (ADDED / MODIFIED / REMOVED sections, in the OpenSpec style) to be settled along with them.
+Templates for `spec.md` and `behavior-record.md` are in the method (`.uxtospec/templates/specify/`), with a filled-in example in `examples/vet-clinic/`. During the cycle, both live in `cycles/<cycle>/spec-delta/<capability>/`. For a new capability, the delta is the whole spec.
+
+TODO(decision): the delta format for an existing capability (ADDED / MODIFIED / REMOVED sections, in the OpenSpec style) and how the cycle close merges it into `specify/`.
 
 ## Output by target
 
