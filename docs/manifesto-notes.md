@@ -1,20 +1,20 @@
-# Notas para o manifesto
+# Manifesto notes
 
-Princípios do manifesto do UXtoSpec, anotados conforme surgem na prática. Ainda não é o manifesto: é o caderno de onde ele vai sair.
+Principles for the UXtoSpec manifesto, noted as they come up in practice. This is not the manifesto yet: it is the notebook it will come from.
 
-Formato sugerido: a ideia numa frase, a situação em que ela apareceu (sem dados de cliente) e a data.
+Suggested format: the idea in one sentence, the situation where it came up (no client data) and the date.
 
-## Ponto de partida
+## Starting point
 
-- **O humano no centro.** A IA extrai, organiza e redige; as decisões e o aceite são das pessoas.
-- **Contra o AI slop.** Uma especificação bem escrita de uma solução errada é pior que nenhuma, porque parece pronta.
-- **Evidência antes de opinião.** O que não tem evidência vira pergunta, nunca fato.
-- **O protótipo é a especificação que dá para testar.** O usuário usa antes do time de dev construir.
+- **The human at the center.** AI extracts, organizes and drafts; decisions and acceptance belong to people.
+- **Against AI slop.** A well-written specification of the wrong solution is worse than none, because it looks finished.
+- **Evidence before opinion.** What has no evidence becomes a question, never a fact.
+- **The prototype is the specification you can test.** The user uses it before the dev team builds it.
 
-## Notas
+## Notes
 
-<!-- Acrescente abaixo. Exemplo:
-### AAAA-MM-DD — título curto
-A ideia em uma ou duas frases.
-Onde apareceu: situação genérica, sem nomes.
+<!-- Add below. Example:
+### YYYY-MM-DD — short title
+The idea in one or two sentences.
+Where it came up: generic situation, no names.
 -->

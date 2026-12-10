@@ -1,150 +1,148 @@
 # UXtoSpec
 
-**Da pesquisa de UX à especificação.** Um método de processo de UX, guiado por evidências, que termina numa especificação de software em que cada requisito aponta o problema e a evidência que o justificam.
+**From UX research to specification.** An evidence-driven UX process method that ends in a software specification where every requirement points to the problem and the evidence that justify it.
 
-> Status: **v0.1, em construção.** O método já está em uso num projeto real, e esta documentação vem sendo escrita a partir dessa prática.
+> Status: **v0.1, under construction.** The method is already in use on a real project, and this documentation is being written from that practice.
 
 ---
 
-## Por que existe
+## Why it exists
 
-O Spec-Driven Development (SDD) resolveu um problema importante: dar aos agentes de IA uma especificação clara antes de gerar código. Mas ele parte do princípio de que **já se sabe o que deve ser construído**.
+Spec-Driven Development (SDD) solved an important problem: giving AI agents a clear specification before they generate code. But it assumes that **you already know what should be built**.
 
-Na prática, essa é justamente a parte mais difícil. Processos mal compreendidos, regras de negócio escondidas no banco, documentação que não bate com o sistema e telas desenhadas antes de entender o fluxo produzem especificações bem escritas de soluções erradas. Com IA, isso acontece mais rápido e em maior volume.
+In practice, that is exactly the hardest part. Poorly understood processes, business rules hidden in the database, documentation that does not match the system, and screens designed before the flow is understood all produce well-written specifications of the wrong solutions. With AI, this happens faster and at greater volume.
 
-O UXtoSpec recoloca o humano no centro desse processo. Ele organiza o trabalho de design (entender, definir, prototipar, validar e especificar) para que a especificação nasça de evidências, e não de suposições. **A IA extrai, organiza e redige. As decisões e o aceite são das pessoas.**
+UXtoSpec puts people back at the center of that process. It organizes design work (understand, define, prototype, validate and specify) so that the specification comes from evidence, not assumptions. **AI extracts, organizes and drafts. People make the decisions and give the sign-off.**
 
-## Onde ele entra
+## Where it fits
 
 ```
-pesquisa e processo de UX  ──►  UXtoSpec  ──►  spec rastreável  ──►  Spec Kit · OpenSpec · BMAD · time de dev
+UX research and process  ──►  UXtoSpec  ──►  traceable spec  ──►  Spec Kit · OpenSpec · BMAD · dev team
 ```
 
-O UXtoSpec não substitui o SDD: é a etapa anterior. As ferramentas de SDD começam do requisito. O UXtoSpec começa da pesquisa.
+UXtoSpec does not replace SDD: it is the stage before it. SDD tools start from the requirement. UXtoSpec starts from research.
 
-## Como funciona
+## How it works
 
-O método segue o Double Diamond, em cinco etapas. Cada uma termina num documento que alimenta a seguinte.
+The method follows the Double Diamond, in five stages. Each one ends in a document that feeds the next.
 
 ```mermaid
 flowchart LR
-  subgraph D1["Primeiro diamante: o problema certo"]
+  subgraph D1["First diamond: the right problem"]
     direction LR
     A["1. discover"] --> B["2. define"]
   end
-  subgraph D2["Segundo diamante: a solução certa"]
+  subgraph D2["Second diamond: the right solution"]
     direction LR
     C["3. prototype"] --> V["4. validate"] --> E["5. specify"]
-    V -- "volta se houver problema grave" --> C
+    V -- "goes back if there is a severe problem" --> C
   end
   B --> C
 ```
 
-| Etapa | O que acontece | Entrega |
+| Stage | What happens | Deliverable |
 | --- | --- | --- |
-| **1. Descoberta** | Seis fontes (código, documentação, entrevistas, suporte, avaliação heurística, dados de uso), processadas com anonimização e origem, e cruzadas num mapa de divergências | Relatório de descoberta, com lacunas e hipóteses |
-| **2. Definição** | Declarações de problema, priorização, How Might We, princípios de experiência, jornada futura, métricas HEART, mapa de processos | Documento de definição, com escopo acordado |
-| **3. Prototipação** | Plano de fatiamento e protótipos totalmente funcionais: estados, exceções, dados simulados e cenários | Protótipo de cada fatia, publicado num link |
-| **4. Validação** | Teste moderado com think-aloud, severidade 0–4 de Nielsen, rodadas curtas | Achados e a decisão: aprovar ou refazer |
-| **5. Especificação** | Registro de comportamento extraído do protótipo, requisitos dado / quando / então, perguntas em aberto | Spec canônica + protótipo navegável |
+| **1. Discovery** | Six sources (code, documentation, interviews, support, heuristic evaluation, usage data), processed with anonymization and origin, and cross-checked in a divergence map | Discovery report, with gaps and hypotheses |
+| **2. Definition** | Problem statements, prioritization, How Might We, experience principles, future journey, HEART metrics, process map | Definition document, with agreed scope |
+| **3. Prototyping** | Slicing plan and fully functional prototypes: states, exceptions, mock data and scenarios | Prototype of each slice, published at a link |
+| **4. Validation** | Moderated testing with think-aloud, Nielsen's 0–4 severity, short rounds | Findings and the decision: approve or redo |
+| **5. Specification** | Behavior record extracted from the prototype, given / when / then requirements, open questions | Canonical spec + navigable prototype |
 
-**A validação com usuários é a etapa mais importante do método.** O usuário usa o protótipo de verdade, e a resposta dele decide se a fatia segue ou volta.
+**Validation with users is the most important stage of the method.** Users actually use the prototype, and their response decides whether the slice moves on or goes back.
 
-## Princípios
+## Principles
 
-1. Toda afirmação cita a evidência.
-2. O que não tem evidência vira pergunta ou hipótese, nunca fato.
-3. Tudo rastreável por ID, do requisito até o trecho de entrevista, ticket ou linha de código.
-4. Pessoas viram papéis: o material bruto fica local, e só o processado, anonimizado, sobe para o repositório.
-5. As fontes são somente leitura.
-6. Fluxo antes de tela.
-7. Fidelidade de comportamento, não de stack.
-8. O conhecimento fica fora do chat, versionado e revisado em pull request.
-9. O humano aprova.
+1. Every claim cites the evidence.
+2. What has no evidence becomes a question or a hypothesis, never a fact.
+3. Everything traceable by ID, from the requirement down to the interview excerpt, ticket or line of code.
+4. People become roles: raw material stays local, and only the anonymized, processed material goes into the repository.
+5. Sources are read-only.
+6. Flow before screen.
+7. Fidelity of behavior, not of stack.
+8. Knowledge lives outside the chat, versioned and reviewed in pull requests.
+9. The human approves.
 
-## Rastreabilidade
+## Traceability
 
 ```
-raw/ (local)  →  processed/ F-…  →  problema P-…  →  validação V-…  →  requisito R-…
+raw/ (local)  →  processed/ F-…  →  problem P-…  →  validation V-…  →  requirement R-…
 ```
 
-Quem só tem o Git vê o caminho da prova, mas não o conteúdo. A prova existe, mas fica protegida. Detalhes em [docs/pt-BR/traceability.md](docs/pt-BR/traceability.md).
+Someone who only has the Git repo sees the path to the proof, but not its content. The proof exists, but stays protected. Details in [docs/traceability.md](docs/traceability.md).
 
-## Como usar
+## How to use
 
-Requer Node 22 ou mais novo. Instale o comando `uxtospec` uma vez; ele passa a existir no seu terminal e no do agente, que usa `uxtospec check` e `uxtospec next-id` durante o trabalho:
+Requires Node 22 or newer. Install the `uxtospec` command once; it then exists in your terminal and in the agent's, which uses `uxtospec check` and `uxtospec next-id` while working:
 
 ```bash
 npm install -g uxtospec
-cd /pasta/do/seu/projeto
+cd /path/to/your/project
 uxtospec install
 ```
 
-Para só experimentar, sem instalar: `npx uxtospec install`. Para desenvolver a partir de um clone deste repositório, use `npm link` na pasta do clone.
+To just try it without installing: `npx uxtospec install`. To develop from a clone of this repository, run `npm link` in the clone folder.
 
-A instalação começa com a triagem: terreno (greenfield ou brownfield), escopo, tipo de projeto, destino da spec e a demanda do primeiro ciclo. Depois ela cria:
+Installation starts with triage: terrain (greenfield or brownfield), scope, project type, spec target and the demand of the first cycle. Then it creates:
 
-- `.uxtospec/`: o método (constituição, instruções para agentes, scripts) e a configuração do projeto (`config.yaml`), separados do trabalho;
-- as pastas de etapa (`discover/`, `define/`, `prototype/`, `specify/`, `decisions/`) e o primeiro ciclo em `cycles/<cycle>/cycle.yaml`;
-- um bloco no `.gitignore` que mantém o material bruto (`raw/`) e a chave de participantes fora do Git;
-- a ligação com o [Claude Code](https://claude.com/claude-code): um bloco no `CLAUDE.md` que carrega o método e a proteção do `raw/` no `.claude/settings.json`.
+- `.uxtospec/`: the method (constitution, agent instructions, scripts) and the project configuration (`config.yaml`), kept apart from the work;
+- the stage folders (`discover/`, `define/`, `prototype/`, `specify/`, `decisions/`) and the first cycle in `cycles/<cycle>/cycle.yaml`;
+- a block in `.gitignore` that keeps raw material (`raw/`) and the participant key out of Git;
+- the link to [Claude Code](https://claude.com/claude-code): a block in `CLAUDE.md` that loads the method, and the `raw/` protection in `.claude/settings.json`.
 
-Com o projeto andando, o `check` confere a cadeia de rastreabilidade (IDs únicos, origens, evidência dos problemas e requisitos, nomes de participantes vazando) e gera a matriz:
+As the project moves forward, `check` verifies the traceability chain (unique IDs, origins, evidence for problems and requirements, leaked participant names) and generates the matrix:
 
 ```bash
 uxtospec check --matrix
 ```
 
-O material bruto entra pela CLI, que tira nomes de pessoas dos caminhos e trava o `raw/` contra escrita:
+Raw material comes in through the CLI, which strips people's names from paths and locks `raw/` against writes:
 
 ```bash
-uxtospec import entrevista.md --source interviews --new-participant user --name "…"
-uxtospec source update code --repo <url-do-repositório>
+uxtospec import interview.md --source interviews --new-participant user --name "…"
+uxtospec source update code --repo <repository-url>
 ```
 
-No Claude Code, a descoberta é conduzida pelas skills `uxtospec-discover` e `uxtospec-process-source`.
+In Claude Code, discovery is driven by the `uxtospec-discover` and `uxtospec-process-source` skills.
 
-Rodar a instalação de novo atualiza os arquivos do método sem tocar no trabalho nem na configuração. Para rodar sem perguntas, use flags (`--help` lista todas):
+Running the install again updates the method files without touching the work or the configuration. To run without prompts, use flags (`--help` lists them all):
 
 ```bash
 uxtospec install --yes --terrain brownfield --project-type system --demand full-redesign
 ```
 
-## Documentação
+## Documentation
 
-- [O método](docs/pt-BR/method.md): posicionamento, constituição, triagem e as cinco etapas
-- [Estrutura de pastas](docs/pt-BR/folder-structure.md): o contrato de pastas de um projeto
-- [Rastreabilidade e anonimização](docs/pt-BR/traceability.md)
-- [Notas para o manifesto](docs/manifesto-notes.md)
-
-A documentação está em português por enquanto. A estrutura já está pronta para `docs/en/`.
+- [The method](docs/method.md): positioning, constitution, triage and the five stages
+- [Folder structure](docs/folder-structure.md): the folder contract of a project
+- [Traceability and anonymization](docs/traceability.md)
+- [Notes for the manifesto](docs/manifesto-notes.md)
 
 ## Roadmap
 
-- [x] **M0:** repositório, licença, documento mestre do método
-- [x] **M1:** `npx uxtospec install` com triagem e criação da estrutura
-- [x] **M1.5:** IDs de rastreabilidade e `uxtospec check`
-- [x] **M2:** etapa de descoberta com agentes
-- [ ] **M3:** etapa de definição
-- [ ] **M4:** starter de protótipo e plano de fatiamento
-- [ ] **M5:** etapa de validação
-- [ ] **M6:** especificação, com saída para um time de dev sem método de SDD
-- [ ] Depois: adaptadores (OpenSpec, Spec Kit, BMAD, Lovable), internacionalização, integração com outras ferramentas
+- [x] **M0:** repository, license, master document of the method
+- [x] **M1:** `npx uxtospec install` with triage and structure creation
+- [x] **M1.5:** traceability IDs and `uxtospec check`
+- [x] **M2:** discovery stage with agents
+- [ ] **M3:** definition stage
+- [ ] **M4:** prototype starter and slicing plan
+- [ ] **M5:** validation stage
+- [ ] **M6:** specification, with output for a dev team without an SDD method
+- [ ] Later: adapters (OpenSpec, Spec Kit, BMAD, Lovable), integration with other tools
 
-## Inspirações
+## Inspirations
 
-- [Double Diamond](https://www.designcouncil.org.uk/our-resources/the-double-diamond/), do Design Council
-- [Nielsen Norman Group](https://www.nngroup.com/): heurísticas, severidade, teste moderado
-- [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD), pela triagem guiada e pelas trilhas por escala
-- [Spec Kit](https://github.com/github/spec-kit) e [OpenSpec](https://github.com/Fission-AI/OpenSpec), como destinos da spec
-- Décadas de prática em design de experiência dentro de equipes de desenvolvimento
+- [Double Diamond](https://www.designcouncil.org.uk/our-resources/the-double-diamond/), by the Design Council
+- [Nielsen Norman Group](https://www.nngroup.com/): heuristics, severity, moderated testing
+- [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD), for its guided triage and scale-based tracks
+- [Spec Kit](https://github.com/github/spec-kit) and [OpenSpec](https://github.com/Fission-AI/OpenSpec), as spec targets
+- Decades of experience design practice inside development teams
 
-## Autor
+## Author
 
-Criado por **Marcelo Guerra** ([@celloguerra](https://github.com/celloguerra)).
+Created by **Marcelo Guerra** ([@celloguerra](https://github.com/celloguerra)).
 
-## Licença
+## License
 
-Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
+Distributed under the MIT license. See [LICENSE](LICENSE).
 
-O nome UXtoSpec e o logo não são cobertos pela licença MIT.
+The UXtoSpec name and logo are not covered by the MIT license.
