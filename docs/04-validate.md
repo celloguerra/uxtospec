@@ -29,7 +29,7 @@ The `round.yaml` with the commit is what lets the spec say what changed after th
 1. **Publishing.** `uxtospec publish` builds `prototype.html` in the round folder, tags the commit and fills `round.yaml`.
 2. **Research questions.** Derived from the slice's problem. Example: "does the user complete this process without help?".
 3. **Moderated session.** A moderator sits with the user while they use the prototype, with tasks based on the slice's processes. The user thinks aloud and the moderator stays neutral, without leading. The moderator panel takes the participant straight to an exception when the task calls for it. The session may be recorded, and a questionnaire closes the interview.
-4. **Processing.** Recording and transcript follow the discovery logic: the raw material stays local (imported through the CLI), the processed material is anonymized and each finding points to its origin.
+4. **Processing.** Recording and transcript follow the discovery logic: the raw material stays local (imported with `uxtospec import <file> --round <slice>/<NN>`), the processed material is anonymized and each finding points to its origin. A new problem revealed by the test is recorded first as a P, citing the V.
 5. **Decision.** After the sessions, the evaluation starts simple: what worked, what did not, and whether the slice solved the problem defined for it.
 
 ## Severity

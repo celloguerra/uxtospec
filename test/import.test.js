@@ -203,6 +203,8 @@ describe('skills install and draft rule', () => {
       '.uxtospec/templates/decision.md',
       '.claude/skills/uxtospec-prototype/SKILL.md',
       '.uxtospec/agents/prototype/prototype.md',
+      '.claude/skills/uxtospec-validate/SKILL.md',
+      '.uxtospec/agents/validate/validate.md',
       '.uxtospec/templates/prototype/app/package.json',
       '.uxtospec/agents/discover/discover.md',
       '.uxtospec/agents/discover/process-source.md',
