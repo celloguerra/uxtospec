@@ -25,7 +25,7 @@ The equivalent of the BMAD brief. Sections:
 3. **Prioritized pain points:** the strongest pain points, each citing the findings and divergences that support it. Strength criteria: how many sources confirm it, frequency (tickets, usage data) and reported impact.
 4. **Divergences:** summary by class, with the hidden rules highlighted.
 5. **Artifacts:** links to `artifacts/`.
-6. **Gaps and hypotheses:** what is still unknown (`Q-NN`, with the audience: business, development or users) and what is assumed (`H-NN`, with what would have to be true and how to verify it).
+6. **Gaps and hypotheses:** what is still unknown (`Q-NN`, with the audience: business, development or users; questions already created in the divergence map are cited, not repeated) and what is assumed (`H-NN`, with what would have to be true and how to verify it).
 
 Everything cites IDs. Nothing goes in without an origin.
 

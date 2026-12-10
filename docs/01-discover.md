@@ -47,7 +47,7 @@ TODO(decision): how to collect usage data (`usage-data/`).
 
 ### Material intake
 
-All material comes in through the CLI, run by the user. The agent never writes to `raw/`. The source folder (`INSTRUCTIONS.md`, `raw/`, `processed/`) is created on the first import.
+All material comes in through the CLI, run by the user. The agent never writes to `raw/`. The source folder (`INSTRUCTIONS.md`, `raw/`, `processed/`) is created on the first import. Keep the original files outside the project folder (for example, in Downloads): `import` copies them in, and anything left inside the project would be checked, and committed, like any other file.
 
 ```bash
 # Material about a person: one file at a time. The name stays only in the local key.
