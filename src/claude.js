@@ -1,7 +1,7 @@
-// Adaptador do Claude Code: liga o método ao agente sem sobrescrever o que o projeto já tem.
+// Claude Code adapter: connects the method to the agent without overwriting what the project already has.
 //
-// - CLAUDE.md: um bloco marcado que importa as regras de .uxtospec/.
-// - .claude/settings.json: primeira camada (deny) e segunda camada (hook) da proteção do raw/.
+// - CLAUDE.md: a marked block that imports the rules from .uxtospec/.
+// - .claude/settings.json: first layer (deny) and second layer (hook) of the raw/ protection.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -9,7 +9,7 @@ import { replaceBlock } from './fsutil.js'
 
 const CLAUDE_BLOCK = `## UXtoSpec
 
-Este projeto segue o método UXtoSpec. Leia e siga:
+This project follows the UXtoSpec method. Read and follow:
 
 @.uxtospec/AGENTS.md
 @.uxtospec/constitution.md`
@@ -25,7 +25,7 @@ export function installClaudeMd(root) {
   const after = replaceBlock(before, CLAUDE_BLOCK, { start: '<!-- uxtospec:start -->', end: '<!-- uxtospec:end -->' })
   if (after === before) return null
   writeFileSync(path, after)
-  return before === '' ? 'criado' : 'atualizado'
+  return before === '' ? 'created' : 'updated'
 }
 
 export function installSettings(root) {
@@ -35,7 +35,7 @@ export function installSettings(root) {
     try {
       settings = JSON.parse(readFileSync(path, 'utf8'))
     } catch {
-      throw new Error(`${path} não é um JSON válido. Corrija o arquivo e rode a instalação de novo.`)
+      throw new Error(`${path} is not valid JSON. Fix the file and run the install again.`)
     }
   }
   const before = JSON.stringify(settings)
@@ -62,5 +62,5 @@ export function installSettings(root) {
   const existed = existsSync(path)
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, JSON.stringify(settings, null, 2) + '\n')
-  return existed ? 'atualizado' : 'criado'
+  return existed ? 'updated' : 'created'
 }

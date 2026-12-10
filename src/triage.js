@@ -1,55 +1,55 @@
-// Triagem do UXtoSpec: as perguntas do setup (projeto) e do primeiro ciclo (demanda).
-// Cada pergunta tem um nome de flag, para a triagem também rodar sem interação.
+// UXtoSpec triage: the setup questions (project) and the first cycle questions (demand).
+// Each question has a flag name, so the triage can also run without interaction.
 
 import { suggestTrack } from './tracks.js'
 
 export const QUESTIONS = [
   {
     key: 'terrain',
-    text: 'Terreno: já existe um sistema?',
+    text: 'Terrain: is there an existing system?',
     options: [
-      { value: 'brownfield', label: 'Brownfield: existe um sistema, e o trabalho parte dele' },
-      { value: 'greenfield', label: 'Greenfield: o produto ainda não existe' },
+      { value: 'brownfield', label: 'Brownfield: a system exists, and the work starts from it' },
+      { value: 'greenfield', label: 'Greenfield: the product does not exist yet' },
     ],
   },
   {
     key: 'scope',
-    text: 'Escopo do projeto',
-    // TODO(decisão): escopo no projeto ou no ciclo (sobrepõe-se ao tipo de demanda).
+    text: 'Project scope',
+    // TODO(decision): scope on the project or on the cycle (overlaps with the demand type).
     options: [
-      { value: 'system', label: 'Sistema inteiro' },
-      { value: 'feature', label: 'Uma feature' },
+      { value: 'system', label: 'Whole system' },
+      { value: 'feature', label: 'One feature' },
     ],
   },
   {
     key: 'projectType',
-    text: 'Tipo de projeto',
-    // TODO(decisão): taxonomia de tamanho de projeto (pendência 3).
+    text: 'Project type',
+    // TODO(decision): project size taxonomy (open item 3).
     options: [
-      { value: 'site', label: 'Site ou vitrine' },
+      { value: 'site', label: 'Website or showcase' },
       { value: 'e-commerce', label: 'E-commerce' },
-      { value: 'system', label: 'Sistema (aplicação com processos, perfis e regras)' },
+      { value: 'system', label: 'System (application with processes, roles and rules)' },
     ],
   },
   {
     key: 'target',
-    text: 'Destino da spec: quem vai consumir a especificação?',
+    text: 'Spec target: who will consume the specification?',
     options: [
-      { value: 'dev-team', label: 'Time de dev sem método de SDD (spec em markdown + protótipo publicado)' },
-      { value: 'openspec', label: 'OpenSpec (adaptador ainda não disponível)' },
-      { value: 'spec-kit', label: 'Spec Kit (adaptador ainda não disponível)' },
-      { value: 'bmad', label: 'BMAD (adaptador ainda não disponível)' },
-      { value: 'vibe-coding', label: 'Lovable ou outra ferramenta de vibe coding (adaptador ainda não disponível)' },
+      { value: 'dev-team', label: 'Dev team without an SDD method (markdown spec + published prototype)' },
+      { value: 'openspec', label: 'OpenSpec (adapter not available yet)' },
+      { value: 'spec-kit', label: 'Spec Kit (adapter not available yet)' },
+      { value: 'bmad', label: 'BMAD (adapter not available yet)' },
+      { value: 'vibe-coding', label: 'Lovable or another vibe coding tool (adapter not available yet)' },
     ],
   },
   {
     key: 'demand',
-    text: 'Primeiro ciclo: qual é a demanda?',
+    text: 'First cycle: what is the demand?',
     options: [
-      { value: 'adjustment', label: 'Ajuste' },
-      { value: 'new-feature', label: 'Nova funcionalidade' },
-      { value: 'new-product', label: 'Produto ou módulo novo' },
-      { value: 'full-redesign', label: 'Redesenho completo' },
+      { value: 'adjustment', label: 'Adjustment' },
+      { value: 'new-feature', label: 'New feature' },
+      { value: 'new-product', label: 'New product or module' },
+      { value: 'full-redesign', label: 'Full redesign' },
     ],
   },
 ]
@@ -60,9 +60,21 @@ export const SOURCES = {
 }
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
+const LANGUAGE = /^[a-z]{2}(-[A-Z]{2})?$/
 
 export function isSlug(s) {
   return SLUG.test(s)
+}
+
+/** Simple BCP 47 tag: "en", "pt-BR". */
+export function isLanguage(s) {
+  return LANGUAGE.test(s)
+}
+
+/** Default content language, from the environment: LC_ALL or LANG starting with "pt" → pt-BR, otherwise en. */
+export function defaultLanguage(env = process.env) {
+  const locale = env.LC_ALL || env.LANG || ''
+  return /^pt/i.test(locale) ? 'pt-BR' : 'en'
 }
 
 export function today() {
@@ -74,35 +86,41 @@ export function defaultCycleSlug(demand, date = today()) {
 }
 
 /**
- * Confere as respostas e completa o que deriva delas.
- * Lança Error com mensagem em português quando algo não fecha.
+ * Checks the answers and fills in what derives from them.
+ * Throws an Error with a readable message when something does not fit.
  */
 export function resolveAnswers(answers) {
   for (const q of QUESTIONS) {
     const valid = q.options.map((o) => o.value)
     if (!valid.includes(answers[q.key])) {
-      throw new Error(`Resposta inválida para "${q.text}": ${answers[q.key] ?? '(vazia)'}. Opções: ${valid.join(', ')}`)
+      throw new Error(`Invalid answer for "${q.text}": ${answers[q.key] ?? '(empty)'}. Options: ${valid.join(', ')}`)
     }
   }
 
-  // No greenfield, o primeiro ciclo é sempre produto novo.
+  // In greenfield, the first cycle is always a new product.
   if (answers.terrain === 'greenfield' && answers.demand !== 'new-product') {
-    throw new Error('No greenfield, o primeiro ciclo é sempre "new-product" (produto novo).')
+    throw new Error('In greenfield, the first cycle is always "new-product".')
   }
 
   const suggestion = suggestTrack(answers.projectType, answers.demand)
   if (!suggestion) {
-    throw new Error(`A demanda "${answers.demand}" não se aplica a um projeto do tipo "${answers.projectType}".`)
+    throw new Error(`The demand "${answers.demand}" does not apply to a project of type "${answers.projectType}".`)
   }
 
   const cycle = answers.cycle ?? defaultCycleSlug(answers.demand)
   if (!isSlug(cycle)) {
-    throw new Error(`Slug de ciclo inválido: "${cycle}". Use minúsculas, números e hífens, em inglês (ex.: ${defaultCycleSlug(answers.demand)}).`)
+    throw new Error(`Invalid cycle slug: "${cycle}". Use lowercase letters, digits and hyphens, in English (e.g. ${defaultCycleSlug(answers.demand)}).`)
+  }
+
+  const language = answers.language ?? defaultLanguage()
+  if (!isLanguage(language)) {
+    throw new Error(`Invalid content language: "${language}". Use a language tag like en or pt-BR.`)
   }
 
   return {
     ...answers,
     cycle,
+    language,
     sources: SOURCES[answers.terrain],
     track: suggestion.track,
     stages: suggestion.stages,

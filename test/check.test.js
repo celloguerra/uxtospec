@@ -12,44 +12,44 @@ const BIN = fileURLToPath(new URL('../bin/uxtospec.js', import.meta.url))
 const dirs = []
 after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })))
 
-// Projeto fictício com a cadeia completa: raw → F → D → P → V → R.
+// Fictional project with the full chain: raw → F → D → P → V → R.
 const VALID = {
-  'discover/sources/interviews/raw/2026-11-03_interview_U-04.md': 'Ana Souza: eu refaço a aprovação toda vez.',
-  'discover/sources/interviews/processed/2026-11-03-interview-u-04.md': `# Entrevista U-04
+  'discover/sources/interviews/raw/2026-11-03_interview_U-04.md': 'Ana Souza: I redo the approval every time.',
+  'discover/sources/interviews/processed/2026-11-03-interview-u-04.md': `# Interview U-04
 
-### F-INT-001 — Aprovação refeita quando o pedido muda de centro de custo
+### F-INT-001 — Approval redone when the order changes cost center
 
-Participante: U-04 (usuário, analista financeiro)
+Participant: U-04 (user, financial analyst)
 Status: active
 
-Origem: discover/sources/interviews/raw/2026-11-03_interview_U-04.md (12:40–14:05)
+Origin: discover/sources/interviews/raw/2026-11-03_interview_U-04.md (12:40–14:05)
 `,
-  'discover/sources/support-tickets/processed/tickets.md': `### F-SUP-001 — Tickets de aprovação duplicada
+  'discover/sources/support-tickets/processed/tickets.md': `### F-SUP-001 — Duplicate approval tickets
 
-Origem: discover/sources/support-tickets/raw/export.csv (linhas 10–42)
+Origin: discover/sources/support-tickets/raw/export.csv (lines 10–42)
 `,
-  'discover/divergence-map.md': `### D-001 — Reaprovação não documentada
+  'discover/divergence-map.md': `### D-001 — Undocumented re-approval
 
-Classe: hidden-rule
-Origem: F-INT-001, F-SUP-001
+Class: hidden-rule
+Origin: F-INT-001, F-SUP-001
 `,
-  'define/problem-statements.md': `### P-01 — Analistas refazem aprovações
+  'define/problem-statements.md': `### P-01 — Analysts redo approvals
 
-Origem: F-INT-001, D-001
+Origin: F-INT-001, D-001
 `,
-  'cycles/2026-12-10-full-redesign/validate/orders/round-01/findings.md': `### V-001 — Aprovação preservada ao trocar o centro de custo
+  'cycles/2026-12-10-full-redesign/validate/orders/round-01/findings.md': `### V-001 — Approval kept when changing the cost center
 
-Origem: cycles/2026-12-10-full-redesign/validate/orders/round-01/sessions/processed/s1.md
+Origin: cycles/2026-12-10-full-redesign/validate/orders/round-01/sessions/processed/s1.md
 `,
-  'specify/orders/spec.md': `### R-001 — Manter a aprovação ao mudar o centro de custo
+  'specify/orders/spec.md': `### R-001 — Keep the approval when the cost center changes
 
-Origem: P-01, V-001
+Origin: P-01, V-001
 
 \`\`\`markdown
-Exemplo de formato (não é referência real): ### F-INT-999 — título
+Format example (not a real reference): ### F-INT-999 — title
 \`\`\`
 `,
-  'decisions/0001-cycle-scope.md': '# Escopo do ciclo\n\nCita P-01.\n',
+  'decisions/0001-cycle-scope.md': '# Cycle scope\n\nCites P-01.\n',
 }
 
 function project(files = VALID, extra = {}) {
@@ -66,131 +66,137 @@ function project(files = VALID, extra = {}) {
 const messages = (list) => list.map((e) => `${e.path}: ${e.message}`).join('\n')
 
 describe('uxtospec check', () => {
-  it('aceita uma cadeia completa sem erros nem avisos', () => {
+  it('accepts a full chain with no errors or warnings', () => {
     const r = check(project())
     assert.deepEqual(r.errors, [], messages(r.errors))
     assert.deepEqual(r.warnings, [], messages(r.warnings))
     assert.equal(r.stats.ids, 7) // F×2, D, P, V, R, DEC
   })
 
-  it('ignora exemplos dentro de blocos de código', () => {
+  it('ignores examples inside code blocks', () => {
     const r = check(project())
     assert.ok(!r.items.has('F-INT-999'))
     assert.ok(!r.errors.some((e) => e.message.includes('F-INT-999')))
   })
 
-  it('detecta ID duplicado (colisão entre branches)', () => {
+  it('detects a duplicate ID (collision between branches)', () => {
     const r = check(project(VALID, {
-      'discover/sources/interviews/processed/outra.md': '### F-INT-001 — Outro achado\n\nOrigem: discover/sources/interviews/raw/x.md\n',
+      'discover/sources/interviews/processed/other.md': '### F-INT-001 — Another finding\n\nOrigin: discover/sources/interviews/raw/x.md\n',
     }))
-    assert.match(messages(r.errors), /F-INT-001 definido mais de uma vez/)
+    assert.match(messages(r.errors), /F-INT-001 defined more than once/)
   })
 
-  it('aceita o mesmo requisito no spec-delta do ciclo e na spec canônica', () => {
+  it('accepts the same requirement in the cycle spec-delta and in the canonical spec', () => {
     const r = check(project(VALID, {
-      'cycles/2026-12-10-full-redesign/spec-delta/orders/spec.md': '### R-001 — Manter a aprovação\n\nOrigem: P-01, V-001\n',
+      'cycles/2026-12-10-full-redesign/spec-delta/orders/spec.md': '### R-001 — Keep the approval\n\nOrigin: P-01, V-001\n',
     }))
     assert.deepEqual(r.errors, [], messages(r.errors))
   })
 
-  it('detecta referência a ID que não existe', () => {
-    const r = check(project(VALID, { 'define/problem-statements.md': '### P-01 — X\n\nOrigem: F-INT-001, F-COD-404\n' }))
-    assert.match(messages(r.errors), /F-COD-404 citado, mas não definido/)
+  it('detects a reference to an ID that does not exist', () => {
+    const r = check(project(VALID, { 'define/problem-statements.md': '### P-01 — X\n\nOrigin: F-INT-001, F-COD-404\n' }))
+    assert.match(messages(r.errors), /F-COD-404 cited, but not defined/)
   })
 
-  it('exige origem em raw/ para achados', () => {
-    let r = check(project(VALID, { 'discover/sources/support-tickets/processed/tickets.md': '### F-SUP-001 — Sem origem\n' }))
-    assert.match(messages(r.errors), /F-SUP-001 sem linha "Origem:"/)
-    r = check(project(VALID, { 'discover/sources/support-tickets/processed/tickets.md': '### F-SUP-001 — X\n\nOrigem: conversa no corredor\n' }))
-    assert.match(messages(r.errors), /F-SUP-001: a origem precisa apontar um caminho em raw\//)
+  it('requires an origin in raw/ for findings', () => {
+    let r = check(project(VALID, { 'discover/sources/support-tickets/processed/tickets.md': '### F-SUP-001 — No origin\n' }))
+    assert.match(messages(r.errors), /F-SUP-001 has no "Origin:" line/)
+    r = check(project(VALID, { 'discover/sources/support-tickets/processed/tickets.md': '### F-SUP-001 — X\n\nOrigin: hallway chat\n' }))
+    assert.match(messages(r.errors), /F-SUP-001: the origin must point to a path in raw\//)
   })
 
-  it('exige classe válida nas divergências', () => {
-    const r = check(project(VALID, { 'discover/divergence-map.md': '### D-001 — X\n\nClasse: talvez\nOrigem: F-INT-001\n' }))
-    assert.match(messages(r.errors), /D-001 sem classe válida/)
+  it('requires a valid class on divergences', () => {
+    const r = check(project(VALID, { 'discover/divergence-map.md': '### D-001 — X\n\nClass: maybe\nOrigin: F-INT-001\n' }))
+    assert.match(messages(r.errors), /D-001 has no valid class/)
   })
 
-  it('exige evidência nos problemas', () => {
-    const r = check(project(VALID, { 'define/problem-statements.md': '### P-01 — Achismo\n\nOrigem: reunião\n' }))
-    assert.match(messages(r.errors), /P-01 não cita nenhum achado/)
+  it('requires evidence on problems', () => {
+    const r = check(project(VALID, { 'define/problem-statements.md': '### P-01 — Hunch\n\nOrigin: meeting\n' }))
+    assert.match(messages(r.errors), /P-01 cites no finding/)
   })
 
-  it('requisito: sem P nem V é erro; com só um é aviso (TODO(decisão))', () => {
-    let r = check(project(VALID, { 'specify/orders/spec.md': '### R-001 — X\n\nOrigem: protótipo\n' }))
-    assert.match(messages(r.errors), /R-001 não cita problema \(P\) nem achado de validação \(V\)/)
-    r = check(project(VALID, { 'specify/orders/spec.md': '### R-001 — X\n\nOrigem: P-01\n' }))
+  it('requirement: neither P nor V is an error; only one is a warning (TODO(decision))', () => {
+    let r = check(project(VALID, { 'specify/orders/spec.md': '### R-001 — X\n\nOrigin: prototype\n' }))
+    assert.match(messages(r.errors), /R-001 cites neither a problem \(P\) nor a validation finding \(V\)/)
+    r = check(project(VALID, { 'specify/orders/spec.md': '### R-001 — X\n\nOrigin: P-01\n' }))
     assert.deepEqual(r.errors.filter((e) => e.message.startsWith('R-001')), [])
-    assert.match(messages(r.warnings), /R-001 cita só o problema \(P\)/)
+    assert.match(messages(r.warnings), /R-001 cites only the problem \(P\)/)
   })
 
-  it('avisa quando um item nasce fora do lugar do contrato', () => {
+  it('warns when an item is born outside the place in the contract', () => {
     const r = check(project(VALID, {
       'define/problem-statements.md': null,
-      'define/problems.md': '### P-01 — X\n\nOrigem: F-INT-001\n',
+      'define/problems.md': '### P-01 — X\n\nOrigin: F-INT-001\n',
     }))
-    assert.match(messages(r.warnings), /P-01 \(problema\) fora do lugar esperado/)
+    assert.match(messages(r.warnings), /P-01 \(problem\) outside the place expected/)
   })
 
-  it('avisa quando um item ativo cita um item deprecated', () => {
+  it('warns when an active item cites a deprecated item', () => {
     const r = check(project(VALID, {
-      'discover/sources/support-tickets/processed/tickets.md': '### F-SUP-001 — X\n\nStatus: deprecated\nOrigem: discover/sources/support-tickets/raw/a.csv\n',
+      'discover/sources/support-tickets/processed/tickets.md': '### F-SUP-001 — X\n\nStatus: deprecated\nOrigin: discover/sources/support-tickets/raw/a.csv\n',
     }))
-    assert.match(messages(r.warnings), /D-001 cita F-SUP-001, que está deprecated/)
+    assert.match(messages(r.warnings), /D-001 cites F-SUP-001, which is deprecated/)
   })
 
-  it('acusa nomes da chave local no processado e em caminhos, sem repetir o nome', () => {
+  it('flags names from the local key in processed files and in paths, without repeating the name', () => {
     const r = check(project(VALID, {
-      '.uxtospec/local/participants.csv': 'code,type,name,contact,consent,discard_by\nU-04,user,Ana Souza,,sim,2027-06-01\nS-02,stakeholder,João Pereira,,sim,2027-06-01\n',
-      'discover/sources/interviews/processed/sem-acento.md': '### F-INT-003 — X\n\nSegundo joao pereira…\nOrigem: discover/sources/interviews/raw/b.md\n',
-      'discover/sources/interviews/processed/vazou.md': '### F-INT-002 — X\n\nA ana souza disse que…\nOrigem: discover/sources/interviews/raw/a.md\n',
-      'discover/sources/interviews/raw/entrevista-ana-souza.md': 'x',
+      '.uxtospec/local/participants.csv': 'code,type,name,contact,consent,discard_by\nU-04,user,Ana Souza,,yes,2027-06-01\nS-02,stakeholder,João Pereira,,yes,2027-06-01\n',
+      'discover/sources/interviews/processed/no-accent.md': '### F-INT-003 — X\n\nAccording to joao pereira…\nOrigin: discover/sources/interviews/raw/b.md\n',
+      'discover/sources/interviews/processed/leaked.md': '### F-INT-002 — X\n\nana souza said that…\nOrigin: discover/sources/interviews/raw/a.md\n',
+      'discover/sources/interviews/raw/interview-ana-souza.md': 'x',
     }))
     const out = messages(r.errors)
-    assert.match(out, /vazou\.md: nome do participante U-04 no texto/)
-    assert.match(out, /sem-acento\.md: nome do participante S-02 no texto/)
-    // O raw/ pode ter o nome no conteúdo, mas nunca no nome do arquivo.
+    assert.match(out, /leaked\.md: name of participant U-04 in the text/)
+    assert.match(out, /no-accent\.md: name of participant S-02 in the text/)
+    // raw/ may have the name in the content, but never in the file name.
     assert.doesNotMatch(out, /2026-11-03_interview_U-04\.md/)
-    assert.match(out, /entrevista-ana-souza\.md: caminho contém o nome do participante U-04/)
+    assert.match(out, /interview-ana-souza\.md: path contains the name of participant U-04/)
     assert.doesNotMatch(out, /Ana Souza/i)
   })
 
-  it('gera a matriz de rastreabilidade', () => {
+  it('builds the traceability matrix', () => {
     const m = matrix(check(project()).items)
     assert.match(m, /\| R-001 \| P-01 \| V-001 \| F-INT-001, F-SUP-001 \|/)
     assert.match(m, /raw\/2026-11-03_interview_U-04\.md/)
   })
 
-  it('pela CLI: código 1 com erro, 0 sem erro', () => {
+  it('through the CLI: exit code 1 with an error, 0 without', () => {
     const ok = spawnSync(process.execPath, [BIN, 'check', '--dir', project()], { encoding: 'utf8' })
     assert.equal(ok.status, 0, ok.stdout)
-    assert.match(ok.stdout, /0 erro\(s\), 0 aviso\(s\)/)
+    assert.match(ok.stdout, /0 error\(s\), 0 warning\(s\)/)
     const bad = spawnSync(process.execPath, [BIN, 'check', '--dir', project(VALID, { 'define/problem-statements.md': '### P-01 — X\n' })], { encoding: 'utf8' })
     assert.equal(bad.status, 1)
   })
 })
 
 describe('IDs', () => {
-  it('lê título, campos e referências de um item', () => {
-    const { items, refs } = parseMarkdown('x.md', '## P-07 — Título\n\n**Origem:** F-INT-012, D-004\nStatus: active\n\n## Outro\n\nCita P-07.\n')
+  it('reads the title, fields and references of an item', () => {
+    const { items, refs } = parseMarkdown('x.md', '## P-07 — Title\n\n**Origin:** F-INT-012, D-004\nStatus: active\n\n## Other\n\nCites P-07.\n')
     assert.equal(items.length, 1)
-    assert.equal(items[0].title, 'Título')
+    assert.equal(items[0].title, 'Title')
     assert.equal(items[0].fields.origin, 'F-INT-012, D-004')
     assert.deepEqual(items[0].refs, ['F-INT-012', 'D-004'])
     assert.equal(refs.find((r) => r.id === 'P-07').from, null)
   })
 
-  it('não confunde prefixos parecidos nem pedaços de palavras', () => {
+  it('still accepts the legacy Portuguese field names Origem: and Classe:', () => {
+    const { items } = parseMarkdown('x.md', '## D-001 — Legacy\n\nClasse: gap\n**Origem:** F-INT-001, F-SUP-001\n')
+    assert.equal(items[0].fields.class, 'gap')
+    assert.equal(items[0].fields.origin, 'F-INT-001, F-SUP-001')
+  })
+
+  it('does not confuse similar prefixes or pieces of words', () => {
     const { refs } = parseMarkdown('x.md', 'PER-01, P-02, HMW-03, H-04, DEC-0005, D-006, COVID-190, XP-07a\n')
     assert.deepEqual(refs.map((r) => r.id), ['PER-01', 'P-02', 'HMW-03', 'H-04', 'DEC-0005', 'D-006'])
   })
 
-  it('calcula o próximo ID livre por prefixo', () => {
+  it('computes the next free ID per prefix', () => {
     const ids = ['F-INT-001', 'F-INT-012', 'F-COD-003', 'P-07', 'PER-09', 'DEC-0002']
     assert.equal(nextId('F-INT', ids), 'F-INT-013')
     assert.equal(nextId('F-SUP', ids), 'F-SUP-001')
     assert.equal(nextId('P', ids), 'P-08')
     assert.equal(nextId('DEC', ids), 'DEC-0003')
-    assert.throws(() => nextId('F', ids), /código de fonte/i)
-    assert.throws(() => nextId('X', ids), /Prefixo desconhecido/)
+    assert.throws(() => nextId('F', ids), /source code/i)
+    assert.throws(() => nextId('X', ids), /Unknown prefix/)
   })
 })

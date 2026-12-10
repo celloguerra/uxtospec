@@ -1,6 +1,6 @@
-// Leitura dos YAML do UXtoSpec (config.yaml, cycle.yaml, source.yaml).
-// Eles são planos (chave: valor, listas inline), então um leitor mínimo basta
-// e o pacote continua sem dependências.
+// Reads the UXtoSpec YAML files (config.yaml, cycle.yaml, source.yaml).
+// They are flat (key: value, inline lists), so a minimal reader is enough
+// and the package stays dependency-free.
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -24,7 +24,7 @@ export function parseFlatYaml(text) {
 export function readConfig(root) {
   const path = join(root, '.uxtospec', 'config.yaml')
   if (!existsSync(path)) {
-    throw new Error('Esta pasta não tem o UXtoSpec instalado (.uxtospec/config.yaml). Rode "uxtospec install" primeiro.')
+    throw new Error('UXtoSpec is not installed in this folder (.uxtospec/config.yaml). Run "uxtospec install" first.')
   }
   return parseFlatYaml(readFileSync(path, 'utf8'))
 }

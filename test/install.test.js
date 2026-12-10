@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { defaultLanguage, resolveAnswers } from '../src/triage.js'
 
 const BIN = fileURLToPath(new URL('../bin/uxtospec.js', import.meta.url))
 const dirs = []
@@ -16,7 +17,11 @@ function tmp() {
 }
 
 function run(dir, ...args) {
-  return spawnSync(process.execPath, [BIN, ...args, '--dir', dir], { encoding: 'utf8' })
+  return runEnv({}, dir, ...args)
+}
+
+function runEnv(env, dir, ...args) {
+  return spawnSync(process.execPath, [BIN, ...args, '--dir', dir], { encoding: 'utf8', env: { ...process.env, ...env } })
 }
 
 function installBrownfield(dir, ...extra) {
@@ -31,7 +36,7 @@ const read = (dir, path) => readFileSync(join(dir, path), 'utf8')
 after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })))
 
 describe('uxtospec install', () => {
-  it('cria a estrutura do método numa pasta vazia', () => {
+  it('creates the method structure in an empty folder', () => {
     const dir = tmp()
     installBrownfield(dir)
 
@@ -52,15 +57,15 @@ describe('uxtospec install', () => {
       'CLAUDE.md',
       '.claude/settings.json',
     ]) {
-      assert.ok(existsSync(join(dir, path)), `faltou ${path}`)
+      assert.ok(existsSync(join(dir, path)), `missing ${path}`)
     }
 
-    // A estrutura nasce com o trabalho: nada de fontes nem fatias ainda.
+    // The structure is born with the work: no sources or slices yet.
     assert.ok(!existsSync(join(dir, 'discover/sources')))
-    assert.ok(!existsSync(join(dir, 'validate')), 'validate/ mora dentro do ciclo')
+    assert.ok(!existsSync(join(dir, 'validate')), 'validate/ lives inside the cycle')
   })
 
-  it('grava a triagem no config.yaml e no cycle.yaml', () => {
+  it('writes the triage to config.yaml and cycle.yaml', () => {
     const dir = tmp()
     installBrownfield(dir)
     const config = read(dir, '.uxtospec/config.yaml')
@@ -76,7 +81,37 @@ describe('uxtospec install', () => {
     assert.match(cycle, /^status: active\s/m)
   })
 
-  it('greenfield usa as fontes equivalentes e abre o ciclo como produto novo', () => {
+  it('writes the content language from --language or from the environment', () => {
+    let dir = tmp()
+    installBrownfield(dir, '--language', 'pt-BR')
+    assert.match(read(dir, '.uxtospec/config.yaml'), /^language: pt-BR\s/m)
+
+    dir = tmp()
+    let r = runEnv({ LC_ALL: '', LANG: 'pt_BR.UTF-8' }, dir, 'install', '--yes')
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(read(dir, '.uxtospec/config.yaml'), /^language: pt-BR\s/m)
+
+    dir = tmp()
+    r = runEnv({ LC_ALL: '', LANG: 'C.UTF-8' }, dir, 'install', '--yes')
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(read(dir, '.uxtospec/config.yaml'), /^language: en\s/m)
+
+    r = run(tmp(), 'install', '--yes', '--language', 'english')
+    assert.equal(r.status, 1)
+    assert.match(r.stderr, /Invalid content language/)
+  })
+
+  it('derives the default language from LC_ALL or LANG', () => {
+    assert.equal(defaultLanguage({ LANG: 'pt_BR.UTF-8' }), 'pt-BR')
+    assert.equal(defaultLanguage({ LC_ALL: 'pt_PT.UTF-8', LANG: 'en_US.UTF-8' }), 'pt-BR')
+    assert.equal(defaultLanguage({ LC_ALL: 'en_US.UTF-8', LANG: 'pt_BR.UTF-8' }), 'en')
+    assert.equal(defaultLanguage({}), 'en')
+    const base = { terrain: 'brownfield', scope: 'system', projectType: 'system', target: 'dev-team', demand: 'adjustment' }
+    assert.equal(resolveAnswers({ ...base, language: 'es' }).language, 'es')
+    assert.throws(() => resolveAnswers({ ...base, language: 'pt_BR' }), /Invalid content language/)
+  })
+
+  it('greenfield uses the equivalent sources and opens the cycle as a new product', () => {
     const dir = tmp()
     const r = run(dir, 'install', '--yes', '--terrain', 'greenfield', '--project-type', 'e-commerce')
     assert.equal(r.status, 0, r.stderr)
@@ -85,47 +120,47 @@ describe('uxtospec install', () => {
     assert.match(cycles, /^\d{4}-\d{2}-\d{2}-new-product$/)
   })
 
-  it('recusa combinações que não se aplicam e slugs inválidos', () => {
+  it('refuses combinations that do not apply and invalid slugs', () => {
     let r = run(tmp(), 'install', '--yes', '--project-type', 'site', '--demand', 'full-redesign')
     assert.equal(r.status, 1)
-    assert.match(r.stderr, /não se aplica/)
+    assert.match(r.stderr, /does not apply/)
 
-    r = run(tmp(), 'install', '--yes', '--cycle', 'Redesenho Completo')
+    r = run(tmp(), 'install', '--yes', '--cycle', 'Full Redesign')
     assert.equal(r.status, 1)
-    assert.match(r.stderr, /Slug de ciclo inválido/)
+    assert.match(r.stderr, /Invalid cycle slug/)
 
     r = run(tmp(), 'install', '--yes', '--terrain', 'greenfield', '--demand', 'adjustment')
     assert.equal(r.status, 1)
     assert.match(r.stderr, /greenfield/)
   })
 
-  it('sem terminal e sem --yes, pede as flags em vez de travar', () => {
+  it('without a terminal and without --yes, asks for the flags instead of hanging', () => {
     const r = run(tmp(), 'install')
     assert.equal(r.status, 1)
     assert.match(r.stderr, /--yes/)
   })
 
-  it('é idempotente: rodar de novo não duplica nem apaga nada', () => {
+  it('is idempotent: running again duplicates or deletes nothing', () => {
     const dir = tmp()
     installBrownfield(dir)
     const snapshot = ['.gitignore', 'CLAUDE.md', '.claude/settings.json', '.uxtospec/manifest.json'].map((p) => read(dir, p))
 
     const r = run(dir, 'install')
     assert.equal(r.status, 0, r.stderr)
-    assert.match(r.stdout, /Nada a fazer/)
+    assert.match(r.stdout, /Nothing to do/)
     assert.deepEqual(['.gitignore', 'CLAUDE.md', '.claude/settings.json', '.uxtospec/manifest.json'].map((p) => read(dir, p)), snapshot)
   })
 
-  it('preserva o que o projeto já tinha e o que o usuário editou', () => {
+  it('keeps what the project already had and what the user edited', () => {
     const dir = tmp()
     writeFileSync(join(dir, '.gitignore'), 'node_modules/\n')
-    writeFileSync(join(dir, 'CLAUDE.md'), '# Regras do meu projeto\n\nNão apague isto.\n')
+    writeFileSync(join(dir, 'CLAUDE.md'), '# My project rules\n\nDo not delete this.\n')
     mkdirSync(join(dir, '.claude'))
     writeFileSync(join(dir, '.claude/settings.json'), JSON.stringify({ permissions: { allow: ['Bash(npm test)'] }, model: 'x' }))
     installBrownfield(dir)
 
     assert.match(read(dir, '.gitignore'), /^node_modules\/$/m)
-    assert.match(read(dir, 'CLAUDE.md'), /Não apague isto\./)
+    assert.match(read(dir, 'CLAUDE.md'), /Do not delete this\./)
     assert.match(read(dir, 'CLAUDE.md'), /@\.uxtospec\/AGENTS\.md/)
     const settings = JSON.parse(read(dir, '.claude/settings.json'))
     assert.deepEqual(settings.permissions.allow, ['Bash(npm test)'])
@@ -133,26 +168,26 @@ describe('uxtospec install', () => {
     assert.ok(settings.permissions.deny.includes('Edit(**/raw/**)'))
     assert.equal(settings.hooks.PreToolUse.length, 1)
 
-    // O usuário edita a config e um arquivo do método; a reinstalação respeita os dois.
-    writeFileSync(join(dir, '.uxtospec/config.yaml'), read(dir, '.uxtospec/config.yaml') + '# nota minha\n')
-    writeFileSync(join(dir, '.uxtospec/AGENTS.md'), 'versão local\n')
+    // The user edits the config and a method file; the reinstall respects both.
+    writeFileSync(join(dir, '.uxtospec/config.yaml'), read(dir, '.uxtospec/config.yaml') + '# my note\n')
+    writeFileSync(join(dir, '.uxtospec/AGENTS.md'), 'local version\n')
     const r = run(dir, 'install')
     assert.equal(r.status, 0, r.stderr)
-    assert.match(read(dir, '.uxtospec/config.yaml'), /# nota minha/)
-    assert.equal(read(dir, '.uxtospec/AGENTS.md'), 'versão local\n')
-    assert.match(r.stdout, /mantido \(editado localmente\)/)
+    assert.match(read(dir, '.uxtospec/config.yaml'), /# my note/)
+    assert.equal(read(dir, '.uxtospec/AGENTS.md'), 'local version\n')
+    assert.match(r.stdout, /kept \(edited locally\)/)
   })
 
-  it('mantém raw/ e .uxtospec/local/ fora do Git', () => {
+  it('keeps raw/ and .uxtospec/local/ out of Git', () => {
     const dir = tmp()
     installBrownfield(dir)
     execFileSync('git', ['init', '-q'], { cwd: dir })
     const raw = join(dir, 'discover/sources/interviews/raw')
     mkdirSync(raw, { recursive: true })
     writeFileSync(join(raw, '.gitkeep'), '')
-    writeFileSync(join(raw, '2026-11-03_interview_U-04.md'), 'transcrição com nomes reais')
+    writeFileSync(join(raw, '2026-11-03_interview_U-04.md'), 'transcript with real names')
     mkdirSync(join(dir, 'discover/sources/interviews/processed'))
-    writeFileSync(join(dir, 'discover/sources/interviews/processed/f.md'), 'achado')
+    writeFileSync(join(dir, 'discover/sources/interviews/processed/f.md'), 'finding')
 
     const ignored = (p) => spawnSync('git', ['check-ignore', '-q', p], { cwd: dir }).status === 0
     assert.ok(ignored('discover/sources/interviews/raw/2026-11-03_interview_U-04.md'))

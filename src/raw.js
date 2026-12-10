@@ -1,8 +1,8 @@
-// O raw/ de uma fonte: criação, trava contra escrita (terceira camada) e conversão.
+// A source's raw/: creation, write lock (third layer) and conversion.
 //
-// Só a CLI escreve no raw/. Ela destrava, escreve e trava de novo.
-// No Windows a trava do sistema operacional é pulada: valem as camadas 1 e 2
-// (permissão do agente e hook). TODO(decisão): attrib +R no Windows.
+// Only the CLI writes to raw/. It unlocks, writes and locks again.
+// On Windows the OS lock is skipped: layers 1 and 2 still apply
+// (agent permission and hook). TODO(decision): attrib +R on Windows.
 
 import { spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -14,7 +14,7 @@ export const LOCK_SUPPORTED = process.platform !== 'win32'
 
 const PKG_TEMPLATES = new URL('../core/templates/', import.meta.url)
 
-/** Cria a pasta da fonte (nasce com o material): INSTRUCTIONS.md, raw/ e processed/. */
+/** Creates the source folder (born with the material): INSTRUCTIONS.md, raw/ and processed/. */
 export function ensureSource(root, source) {
   const dir = join(root, 'discover', 'sources', source)
   const created = !existsSync(dir)
@@ -35,14 +35,14 @@ function walkAll(dir, visit) {
   }
 }
 
-/** Devolve a permissão de escrita ao dono, para a CLI poder escrever. */
+/** Gives write permission back to the owner, so the CLI can write. */
 export function unlock(rawDir) {
   if (!LOCK_SUPPORTED || !existsSync(rawDir)) return
   chmodSync(rawDir, lstatSync(rawDir).mode | 0o200)
   walkAll(rawDir, (path, st) => chmodSync(path, st.mode | 0o200))
 }
 
-/** Tira a permissão de escrita de tudo no raw/, inclusive da própria pasta. */
+/** Removes write permission from everything in raw/, including the folder itself. */
 export function lock(rawDir) {
   if (!LOCK_SUPPORTED || !existsSync(rawDir)) return
   walkAll(rawDir, (path, st) => chmodSync(path, st.mode & ~0o222))
@@ -51,7 +51,7 @@ export function lock(rawDir) {
 
 const CONVERTIBLE = new Set(['.pdf', '.docx', '.doc', '.pptx', '.xlsx', '.xls', '.odt', '.rtf', '.html', '.htm', '.epub'])
 
-// Ordem de preferência. markitdown lê PDF; pandoc não.
+// Order of preference. markitdown reads PDF; pandoc does not.
 const CONVERTERS = [
   { tool: 'markitdown', args: (input) => [input], accepts: () => true },
   { tool: 'pandoc', args: (input) => [input, '-t', 'gfm'], accepts: (ext) => ext !== '.pdf' && ext !== '.xlsx' && ext !== '.xls' },
@@ -62,9 +62,9 @@ export function needsConversion(file) {
 }
 
 /**
- * Converte um arquivo do raw/ para markdown em raw/_converted/<mesmo-nome>.md.
- * Conversão continua sendo bruto: não é análise nem anonimização.
- * @returns {{ tool: string, path: string } | null} null se nenhum conversor serviu
+ * Converts a file in raw/ to markdown in raw/_converted/<same-name>.md.
+ * A conversion is still raw material: it is not analysis or anonymization.
+ * @returns {{ tool: string, path: string } | null} null if no converter worked
  */
 export function convert(rawDir, file) {
   const ext = extname(file).toLowerCase()
@@ -76,7 +76,7 @@ export function convert(rawDir, file) {
     const outDir = join(rawDir, '_converted')
     mkdirSync(outDir, { recursive: true })
     const out = join(outDir, `${basename(file, extname(file))}.md`)
-    const header = `<!-- Convertido de ../${file} com ${c.tool} em ${today()}. Continua sendo material bruto: não é análise nem anonimização. -->\n\n`
+    const header = `<!-- Converted from ../${file} with ${c.tool} on ${today()}. Still raw material: not analysis or anonymization. -->\n\n`
     writeFileSync(out, header + r.stdout)
     return { tool: c.tool, path: out }
   }

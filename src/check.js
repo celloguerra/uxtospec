@@ -1,6 +1,6 @@
-// uxtospec check: a constituição aplicada por máquina.
-// Lê os markdown do projeto, monta o índice de IDs e confere a cadeia de rastreabilidade.
-// Regras: docs/pt-BR/traceability.md.
+// uxtospec check: the constitution enforced by machine.
+// Reads the project's markdown, builds the ID index and checks the traceability chain.
+// Rules: docs/traceability.md.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -8,8 +8,8 @@ import { idsIn, parseMarkdown, SOURCE_CODES, typeOf, TYPES } from './ids.js'
 
 const SKIP_ALWAYS = new Set(['.git', 'node_modules', 'dist', '.vite'])
 
-// TODO(decisão): regra do requisito. O 05 exige P **e** V; o registro de 2026-12-10 propôs P **ou** V.
-// Enquanto não há decisão: sem nenhum dos dois é erro; com só um é aviso.
+// TODO(decision): requirement rule. Stage 05 requires P **and** V; the 2026-12-10 log proposed P **or** V.
+// Until there is a decision: neither one is an error; only one is a warning.
 export const REQUIREMENT_RULE = 'p-or-v-with-warning'
 
 function walk(root, dir = root, out = []) {
@@ -26,7 +26,7 @@ function walk(root, dir = root, out = []) {
 
 const isRawPath = (rel) => /(^|\/)raw\//.test(rel)
 
-/** Lê a chave local de participantes: [{ code, name }]. Nunca sai da máquina. */
+/** Reads the local participant key: [{ code, name }]. It never leaves the machine. */
 function loadParticipants(root) {
   const path = join(root, '.uxtospec', 'local', 'participants.csv')
   if (!existsSync(path)) return []
@@ -60,19 +60,19 @@ function escapeRe(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-/** Sem acentos e em minúsculas: "João" e "joao" são o mesmo nome. */
+/** No accents and lowercase: "João" and "joao" are the same name. */
 function fold(s) {
   return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
-/** Casa o nome inteiro, com espaço, hífen, sublinhado ou ponto entre as partes. */
+/** Matches the whole name, with space, hyphen, underscore or dot between the parts. */
 function nameRegex(name) {
   const parts = fold(name).split(/[\s_.-]+/).filter(Boolean).map(escapeRe)
   return new RegExp(`(?<![\\p{L}\\d])${parts.join('[\\s_.-]+')}(?![\\p{L}\\d])`, 'u')
 }
 
 /**
- * Roda o check em `root`.
+ * Runs the check on `root`.
  * @returns {{ errors: object[], warnings: object[], items: Map<string, object[]>, stats: object }}
  */
 export function check(root) {
@@ -93,7 +93,7 @@ export function check(root) {
     texts.set(rel, text)
     const parsed = parseMarkdown(rel, text)
 
-    // Decisões: o ID vem do nome do arquivo (decisions/0007-slug.md → DEC-0007).
+    // Decisions: the ID comes from the file name (decisions/0007-slug.md → DEC-0007).
     const dec = rel.match(/^decisions\/(\d{4,})-[^/]+\.md$/)
     if (dec) {
       const id = `DEC-${dec[1]}`
@@ -110,14 +110,14 @@ export function check(root) {
     refs.push(...parsed.refs)
   }
 
-  // 1. Unicidade. Exceção: um requisito pode aparecer no spec-delta de um ciclo e na spec canônica.
+  // 1. Uniqueness. Exception: a requirement may appear in a cycle's spec-delta and in the canonical spec.
   for (const [id, defs] of all) {
     if (defs.length < 2) continue
     const canonical = defs.filter((d) => !/^cycles\/[^/]+\/spec-delta\//.test(d.path))
     const allowed = defs[0].type === 'R' && canonical.length <= 1
     if (!allowed) {
       const where = defs.map((d) => `${d.path}:${d.line}`).join(', ')
-      err(defs[1].path, defs[1].line, `${id} definido mais de uma vez (${where}). IDs são únicos: renumere o mais novo antes do merge.`)
+      err(defs[1].path, defs[1].line, `${id} defined more than once (${where}). IDs are unique: renumber the newest one before the merge.`)
     }
   }
 
@@ -126,15 +126,15 @@ export function check(root) {
   const deprecated = (id) => /deprecated/i.test(item(id)?.fields.status ?? '')
   const draft = (id) => /^draft\b/i.test(item(id)?.fields.status ?? '')
 
-  // 2. Referências que não existem; e texto corrido (fora de um item) citando achado em draft.
+  // 2. References that do not exist; and running text (outside an item) citing a draft finding.
   for (const ref of refs) {
-    if (!all.has(ref.id)) err(ref.path, ref.line, `${ref.id} citado, mas não definido em nenhum arquivo.`)
+    if (!all.has(ref.id)) err(ref.path, ref.line, `${ref.id} cited, but not defined in any file.`)
     else if (ref.from === null && !ref.path.startsWith('discover/sources/') && draft(ref.id) && ['F', 'D'].includes(typeOf(ref.id))) {
-      warn(ref.path, ref.line, `cita ${ref.id}, ainda em draft (não revisado pelo designer).`)
+      warn(ref.path, ref.line, `cites ${ref.id}, still in draft (not reviewed by the designer).`)
     }
   }
 
-  // 3. Regras por tipo.
+  // 3. Rules per type.
   for (const defs of all.values()) {
     for (const it of defs) {
       const { id, type, path, line, fields } = it
@@ -142,59 +142,59 @@ export function check(root) {
       const cites = (...types) => originIds.filter((o) => types.includes(typeOf(o)))
 
       if (!TYPES[type].home.test(path)) {
-        warn(path, line, `${id} (${TYPES[type].label}) fora do lugar esperado pelo contrato de pastas.`)
+        warn(path, line, `${id} (${TYPES[type].label}) outside the place expected by the folder contract.`)
       }
       if (type === 'F') {
         const folder = path.match(/^discover\/sources\/([^/]+)\//)?.[1]
         const expected = SOURCE_CODES[id.split('-')[1]]
-        if (folder && folder !== expected) warn(path, line, `${id} é de "${expected}", mas está em sources/${folder}/.`)
-        if (!fields.origin) err(path, line, `${id} sem linha "Origem:". Todo achado aponta o trecho do material bruto.`)
+        if (folder && folder !== expected) warn(path, line, `${id} belongs to "${expected}", but is in sources/${folder}/.`)
+        if (!fields.origin) err(path, line, `${id} has no "Origin:" line. Every finding points to the excerpt of the raw material.`)
         else if (!/(^|[\s(`])\S*raw\/\S+/.test(fields.origin) && originIds.length === 0) {
-          err(path, line, `${id}: a origem precisa apontar um caminho em raw/ (ou IDs de origem).`)
+          err(path, line, `${id}: the origin must point to a path in raw/ (or to origin IDs).`)
         }
       }
       if (type === 'D') {
         if (!/^(aligned|gap|conflict|hidden-rule)\b/.test(fields.class)) {
-          err(path, line, `${id} sem classe válida. Use "Classe: aligned | gap | conflict | hidden-rule".`)
+          err(path, line, `${id} has no valid class. Use "Class: aligned | gap | conflict | hidden-rule".`)
         }
-        if (cites('F').length === 0) warn(path, line, `${id} não cita os achados (F) comparados.`)
+        if (cites('F').length === 0) warn(path, line, `${id} does not cite the compared findings (F).`)
       }
       if (type === 'P' && cites('F', 'D').length === 0) {
-        err(path, line, `${id} não cita nenhum achado (F) ou divergência (D) na origem. Problema sem evidência vira pergunta (Q).`)
+        err(path, line, `${id} cites no finding (F) or divergence (D) in its origin. A problem without evidence becomes a question (Q).`)
       }
       if (type === 'R') {
         const p = cites('P').length > 0
         const v = cites('V').length > 0
-        if (!p && !v) err(path, line, `${id} não cita problema (P) nem achado de validação (V) na origem.`)
+        if (!p && !v) err(path, line, `${id} cites neither a problem (P) nor a validation finding (V) in its origin.`)
         else if (!p || !v) {
-          warn(path, line, `${id} cita só ${p ? 'o problema (P)' : 'a validação (V)'}. O critério de saída da especificação pede os dois. TODO(decisão).`)
+          warn(path, line, `${id} cites only ${p ? 'the problem (P)' : 'the validation (V)'}. The specification exit criterion asks for both. TODO(decision).`)
         }
       }
       if (['HMW', 'V', 'XP', 'FL', 'M', 'PER'].includes(type) && !fields.origin) {
-        warn(path, line, `${id} sem linha "Origem:".`)
+        warn(path, line, `${id} has no "Origin:" line.`)
       }
       if (!deprecated(id)) {
         for (const o of it.refs) {
-          if (all.has(o) && deprecated(o)) warn(path, line, `${id} cita ${o}, que está deprecated.`)
-          // Achados e divergências só entram na síntese depois da revisão do designer.
+          if (all.has(o) && deprecated(o)) warn(path, line, `${id} cites ${o}, which is deprecated.`)
+          // Findings and divergences only enter the synthesis after the designer reviews them.
           if (all.has(o) && draft(o) && ['F', 'D'].includes(typeOf(o))) {
-            warn(path, line, `${id} cita ${o}, ainda em draft (não revisado pelo designer).`)
+            warn(path, line, `${id} cites ${o}, still in draft (not reviewed by the designer).`)
           }
         }
       }
     }
   }
 
-  // 4. Nomes da chave local de participantes: nunca em caminhos nem no processado.
+  // 4. Names from the local participant key: never in paths or in processed files.
   const people = loadParticipants(root)
   for (const person of people) {
     const re = nameRegex(person.name)
     for (const rel of files) {
-      if (re.test(fold(rel))) err(rel, 0, `caminho contém o nome do participante ${person.code}. Renomeie com o código.`)
+      if (re.test(fold(rel))) err(rel, 0, `path contains the name of participant ${person.code}. Rename it with the code.`)
     }
     for (const [rel, text] of texts) {
       text.split('\n').forEach((l, i) => {
-        if (re.test(fold(l))) err(rel, i + 1, `nome do participante ${person.code} no texto. Troque pelo papel e pelo código.`)
+        if (re.test(fold(l))) err(rel, i + 1, `name of participant ${person.code} in the text. Replace it with the role and the code.`)
       })
     }
   }
@@ -210,19 +210,19 @@ export function check(root) {
   }
 }
 
-/** Matriz de rastreabilidade, gerada: requisito → problema e validação → achados → origem. */
+/** Generated traceability matrix: requirement → problem and validation → findings → origin. */
 export function matrix(items) {
   const get = (id) => items.get(id)?.[0]
-  const rows = ['| Requisito | Problemas | Validação | Achados | Origem dos achados |', '| --- | --- | --- | --- | --- |']
+  const rows = ['| Requirement | Problems | Validation | Findings | Origin of findings |', '| --- | --- | --- | --- | --- |']
   const reqs = [...items.keys()].filter((id) => id.startsWith('R-')).sort()
-  if (reqs.length === 0) return 'Matriz de rastreabilidade: nenhum requisito (R) ainda.'
+  if (reqs.length === 0) return 'Traceability matrix: no requirement (R) yet.'
   for (const r of reqs) {
     const origin = idsIn(get(r).fields.origin)
     const ps = origin.filter((o) => o.startsWith('P-'))
     const vs = origin.filter((o) => o.startsWith('V-'))
     const fs = [...new Set(ps.flatMap((p) => {
       const ids = idsIn(get(p)?.fields.origin ?? '')
-      // Divergências levam aos achados que elas comparam.
+      // Divergences lead to the findings they compare.
       return ids.flatMap((o) => (o.startsWith('D-') ? idsIn(get(o)?.fields.origin ?? '').filter((x) => x.startsWith('F-')) : [o]))
     }).filter((o) => o.startsWith('F-')))]
     const sources = fs.map((f) => get(f)?.fields.origin || '?')

@@ -13,7 +13,7 @@ const dirs = []
 
 after(() => {
   for (const d of dirs) {
-    // O raw/ fica travado: devolve a escrita antes de apagar.
+    // raw/ stays locked: give write access back before deleting.
     spawnSync('chmod', ['-R', 'u+w', d])
     rmSync(d, { recursive: true, force: true })
   }
@@ -36,7 +36,7 @@ function project(terrain = 'brownfield') {
   return dir
 }
 
-function input(name, content = 'conteúdo') {
+function input(name, content = 'content') {
   const dir = tmp('uxtospec-in-')
   const path = join(dir, name)
   writeFileSync(path, content)
@@ -56,27 +56,27 @@ const writable = (p) => {
 const isRoot = process.getuid?.() === 0
 
 describe('uxtospec import', () => {
-  it('importa a entrevista com o código do participante, sem o nome no caminho', () => {
+  it('imports the interview with the participant code, without the name in the path', () => {
     const dir = project()
-    ok(cli(dir, ['import', input('reunião com Ana Souza.md', 'Ana Souza: eu refaço tudo'), '--source', 'interviews',
-      '--new-participant', 'user', '--name', 'Ana Souza', '--date', '2026-11-03', '--consent', 'uso interno']))
+    ok(cli(dir, ['import', input('meeting with Ana Souza.md', 'Ana Souza: I redo everything'), '--source', 'interviews',
+      '--new-participant', 'user', '--name', 'Ana Souza', '--date', '2026-11-03', '--consent', 'internal use']))
 
     const raw = 'discover/sources/interviews/raw/2026-11-03_interview_U-01.md'
-    assert.equal(read(dir, raw), 'Ana Souza: eu refaço tudo')
-    assert.match(read(dir, '.uxtospec/local/participants.csv'), /^U-01,user,Ana Souza,,uso interno,$/m)
+    assert.equal(read(dir, raw), 'Ana Souza: I redo everything')
+    assert.match(read(dir, '.uxtospec/local/participants.csv'), /^U-01,user,Ana Souza,,internal use,$/m)
     for (const p of ['INSTRUCTIONS.md', 'raw/.gitkeep', 'processed/.gitkeep']) {
       assert.ok(existsSync(join(dir, 'discover/sources/interviews', p)), p)
     }
-    assert.match(read(dir, 'discover/sources/interviews/INSTRUCTIONS.md'), /# Fonte: interviews/)
-    // O nome está no conteúdo do raw/ (permitido), mas em nenhum caminho: o check passa.
+    assert.match(read(dir, 'discover/sources/interviews/INSTRUCTIONS.md'), /^# .*: interviews$/m)
+    // The name is in the raw/ content (allowed), but in no path: the check passes.
     assert.deepEqual(check(dir).errors, [])
   })
 
-  it('numera participantes por tipo e aceita quem já está registrado', () => {
+  it('numbers participants per type and accepts those already registered', () => {
     const dir = project()
-    ok(cli(dir, ['import', input('a.md'), '--source', 'interviews', '--new-participant', 'user', '--name', 'Pessoa Um', '--date', '2026-11-01']))
-    ok(cli(dir, ['import', input('b.md'), '--source', 'interviews', '--new-participant', 'stakeholder', '--name', 'Pessoa Dois', '--date', '2026-11-02']))
-    ok(cli(dir, ['import', input('c.md'), '--source', 'interviews', '--new-participant', 'user', '--name', 'Pessoa Três', '--date', '2026-11-03']))
+    ok(cli(dir, ['import', input('a.md'), '--source', 'interviews', '--new-participant', 'user', '--name', 'Person One', '--date', '2026-11-01']))
+    ok(cli(dir, ['import', input('b.md'), '--source', 'interviews', '--new-participant', 'stakeholder', '--name', 'Person Two', '--date', '2026-11-02']))
+    ok(cli(dir, ['import', input('c.md'), '--source', 'interviews', '--new-participant', 'user', '--name', 'Person Three', '--date', '2026-11-03']))
     ok(cli(dir, ['import', input('d.md'), '--source', 'interviews', '--participant', 'u-01', '--kind', 'follow-up', '--date', '2026-11-20']))
 
     for (const f of ['2026-11-01_interview_U-01.md', '2026-11-02_interview_S-01.md', '2026-11-03_interview_U-02.md', '2026-11-20_follow-up_U-01.md']) {
@@ -84,75 +84,75 @@ describe('uxtospec import', () => {
     }
   })
 
-  it('recusa o que não fecha, sem escrever nada', () => {
+  it('refuses what does not fit, without writing anything', () => {
     const dir = project()
     const cases = [
-      [['import', input('a.md'), '--source', 'competitors'], /não está ativa/],
-      [['import', input('a.md'), '--source', 'interviews', '--participant', 'U-09'], /não está na chave local/],
-      [['import', input('a.md'), '--source', 'interviews', '--new-participant', 'user'], /Informe o nome/],
-      [['import', input('a.md'), input('b.md'), '--source', 'interviews', '--new-participant', 'user', '--name', 'X Y'], /um arquivo por vez/],
-      [['import', '/nao/existe.md', '--source', 'documentation'], /Arquivo não encontrado/],
-      [['import', input('a.md'), '--source', 'documentation', '--date', '03/11/2026'], /Data inválida/],
+      [['import', input('a.md'), '--source', 'competitors'], /is not active/],
+      [['import', input('a.md'), '--source', 'interviews', '--participant', 'U-09'], /is not in the local key/],
+      [['import', input('a.md'), '--source', 'interviews', '--new-participant', 'user'], /Give the person's name/],
+      [['import', input('a.md'), input('b.md'), '--source', 'interviews', '--new-participant', 'user', '--name', 'X Y'], /one file at a time/],
+      [['import', '/does/not/exist.md', '--source', 'documentation'], /File not found/],
+      [['import', input('a.md'), '--source', 'documentation', '--date', '03/11/2026'], /Invalid date/],
     ]
     for (const [args, msg] of cases) {
       const r = cli(dir, args)
       assert.equal(r.status, 1, args.join(' '))
       assert.match(r.stderr, msg)
     }
-    assert.ok(!existsSync(join(dir, 'discover/sources')), 'nada deveria ter sido criado')
+    assert.ok(!existsSync(join(dir, 'discover/sources')), 'nothing should have been created')
   })
 
-  it('não sobrescreve um bruto que já existe', () => {
+  it('does not overwrite raw material that already exists', () => {
     const dir = project()
     const f = input('manual.md')
     ok(cli(dir, ['import', f, '--source', 'documentation']))
     const r = cli(dir, ['import', f, '--source', 'documentation'])
     assert.equal(r.status, 1)
-    assert.match(r.stderr, /Nada foi sobrescrito/)
+    assert.match(r.stderr, /Nothing was overwritten/)
   })
 
-  it('trava o raw/ contra escrita e destrava só durante a importação', { skip: !LOCK_SUPPORTED || isRoot }, () => {
+  it('locks raw/ against writes and unlocks it only during the import', { skip: !LOCK_SUPPORTED || isRoot }, () => {
     const dir = project()
     ok(cli(dir, ['import', input('a.md'), '--source', 'documentation']))
     const raw = join(dir, 'discover/sources/documentation/raw')
-    assert.ok(!writable(raw), 'a pasta raw/ deveria estar travada')
-    assert.ok(!writable(join(raw, 'a.md')), 'o arquivo deveria estar travado')
+    assert.ok(!writable(raw), 'the raw/ folder should be locked')
+    assert.ok(!writable(join(raw, 'a.md')), 'the file should be locked')
     ok(cli(dir, ['import', input('b.md'), '--source', 'documentation']))
     assert.ok(existsSync(join(raw, 'b.md')))
     assert.ok(!writable(raw))
   })
 
-  it('converte com markitdown quando ele existe, e avisa quando não há conversor', () => {
+  it('converts with markitdown when it exists, and warns when there is no converter', () => {
     const dir = project()
     const bin = tmp('uxtospec-bin-')
-    writeFileSync(join(bin, 'markitdown'), '#!/bin/sh\necho "# Manual convertido"\n')
+    writeFileSync(join(bin, 'markitdown'), '#!/bin/sh\necho "# Converted manual"\n')
     chmodSync(join(bin, 'markitdown'), 0o755)
 
     const withTool = cli(dir, ['import', input('manual.pdf', '%PDF'), '--source', 'documentation'], { PATH: `${bin}:${process.env.PATH}` })
     ok(withTool)
     const converted = read(dir, 'discover/sources/documentation/raw/_converted/manual.md')
-    assert.match(converted, /Convertido de \.\.\/manual\.pdf com markitdown/)
-    assert.match(converted, /# Manual convertido/)
+    assert.match(converted, /Converted from \.\.\/manual\.pdf with markitdown/)
+    assert.match(converted, /# Converted manual/)
 
     const empty = tmp('uxtospec-nobin-')
-    const without = cli(dir, ['import', input('outro.docx', 'x'), '--source', 'documentation'], { PATH: empty })
+    const without = cli(dir, ['import', input('other.docx', 'x'), '--source', 'documentation'], { PATH: empty })
     ok(without)
-    assert.match(without.stdout, /sem conversor/)
+    assert.match(without.stdout, /no converter/)
   })
 
-  it('registra links em raw/links.md com a data de acesso', () => {
+  it('records links in raw/links.md with the access date', () => {
     const dir = project()
-    ok(cli(dir, ['import', '--source', 'documentation', '--link', 'https://example.com/a', '--link', 'https://example.com/b', '--note', 'ajuda']))
+    ok(cli(dir, ['import', '--source', 'documentation', '--link', 'https://example.com/a', '--link', 'https://example.com/b', '--note', 'help']))
     const links = read(dir, 'discover/sources/documentation/raw/links.md')
-    assert.match(links, /^- https:\/\/example\.com\/a \(acesso em \d{4}-\d{2}-\d{2}\) — ajuda$/m)
+    assert.match(links, /^- https:\/\/example\.com\/a \(accessed \d{4}-\d{2}-\d{2}\) — help$/m)
     assert.match(links, /example\.com\/b/)
     assert.equal(cli(dir, ['import', '--source', 'documentation', '--link', 'ftp://x']).status, 1)
   })
 
-  it('greenfield importa nas fontes equivalentes', () => {
+  it('greenfield imports into the equivalent sources', () => {
     const dir = project('greenfield')
-    ok(cli(dir, ['import', input('concorrente.md'), '--source', 'competitors']))
-    assert.ok(existsSync(join(dir, 'discover/sources/competitors/raw/concorrente.md')))
+    ok(cli(dir, ['import', input('competitor.md'), '--source', 'competitors']))
+    assert.ok(existsSync(join(dir, 'discover/sources/competitors/raw/competitor.md')))
     assert.equal(cli(dir, ['import', input('x.md'), '--source', 'support-tickets']).status, 1)
   })
 })
@@ -164,11 +164,11 @@ describe('uxtospec source update code', () => {
     git('init', '-q', '-b', 'main')
     writeFileSync(join(dir, 'service.js'), 'export const rule = 1\n')
     git('add', '.')
-    git('commit', '-q', '-m', 'um')
+    git('commit', '-q', '-m', 'one')
     return { dir, commit: (file) => { writeFileSync(join(dir, file), 'x\n'); git('add', '.'); git('commit', '-q', '-m', file) } }
   }
 
-  it('clona, grava o SHA no source.yaml e atualiza depois', () => {
+  it('clones, records the SHA in source.yaml and updates later', () => {
     const dir = project()
     const repo = remote()
     ok(cli(dir, ['source', 'update', 'code', '--repo', repo.dir, '--as', 'backend']))
@@ -178,22 +178,22 @@ describe('uxtospec source update code', () => {
     assert.ok(existsSync(join(dir, 'discover/sources/code/raw/backend/service.js')))
     assert.match(yaml(), new RegExp(`backend:\\n    url: .+\\n    branch: main\\n    sha: ${sha()}`))
 
-    repo.commit('novo.js')
+    repo.commit('new.js')
     const r = cli(dir, ['source', 'update', 'code'])
     ok(r)
     assert.match(r.stdout, /SHA [0-9a-f]{7} → [0-9a-f]{7}/)
-    assert.ok(existsSync(join(dir, 'discover/sources/code/raw/backend/novo.js')))
+    assert.ok(existsSync(join(dir, 'discover/sources/code/raw/backend/new.js')))
     assert.match(yaml(), new RegExp(`sha: ${sha()}`))
   })
 
-  it('recusa sem repositório registrado e em projeto sem a fonte de código', () => {
-    assert.match(cli(project(), ['source', 'update', 'code']).stderr, /Nenhum repositório registrado/)
-    assert.match(cli(project('greenfield'), ['source', 'update', 'code', '--repo', '/x']).stderr, /não está ativa/)
+  it('refuses with no registered repository and in a project without the code source', () => {
+    assert.match(cli(project(), ['source', 'update', 'code']).stderr, /No repository registered/)
+    assert.match(cli(project('greenfield'), ['source', 'update', 'code', '--repo', '/x']).stderr, /is not active/)
   })
 })
 
-describe('instalação das skills e regra de draft', () => {
-  it('instala as skills do Claude Code e os procedimentos da descoberta', () => {
+describe('skills install and draft rule', () => {
+  it('installs the Claude Code skills and the discovery procedures', () => {
     const dir = project()
     for (const p of [
       '.claude/skills/uxtospec-discover/SKILL.md',
@@ -210,29 +210,29 @@ describe('instalação das skills e regra de draft', () => {
     assert.ok(manifest.files['.uxtospec/AGENTS.md'])
   })
 
-  it('atualiza projetos do M1, cujo manifesto não tinha o prefixo .uxtospec/', () => {
+  it('updates M1 projects, whose manifest had no .uxtospec/ prefix', () => {
     const dir = project()
     const manifestPath = join(dir, '.uxtospec/manifest.json')
     const m = JSON.parse(readFileSync(manifestPath, 'utf8'))
     const old = Object.fromEntries(Object.entries(m.files).filter(([k]) => k.startsWith('.uxtospec/')).map(([k, v]) => [k.slice('.uxtospec/'.length), v]))
     writeFileSync(manifestPath, JSON.stringify({ uxtospec: '0.1.0', files: old }))
-    writeFileSync(join(dir, '.uxtospec/constitution.md'), 'versão antiga do método\n')
-    // A constituição antiga, registrada no manifesto antigo, é atualizada (não confundida com edição local).
+    writeFileSync(join(dir, '.uxtospec/constitution.md'), 'old version of the method\n')
+    // The old constitution, recorded in the old manifest, is updated (not mistaken for a local edit).
     const oldHash = execFileSync('sha256sum', [join(dir, '.uxtospec/constitution.md')], { encoding: 'utf8' }).split(' ')[0]
     writeFileSync(manifestPath, JSON.stringify({ uxtospec: '0.1.0', files: { ...old, 'constitution.md': oldHash } }))
     const r = cli(dir, ['install'])
     ok(r)
-    assert.match(r.stdout, /atualizado\s+\.uxtospec\/constitution\.md/)
+    assert.match(r.stdout, /updated\s+\.uxtospec\/constitution\.md/)
   })
 
-  it('avisa quando um problema ou o relatório cita achado ainda em draft', () => {
+  it('warns when a problem or the report cites a finding still in draft', () => {
     const dir = project()
     const w = (p, c) => { mkdirSync(join(dir, p, '..'), { recursive: true }); writeFileSync(join(dir, p), c) }
-    w('discover/sources/interviews/processed/a.md', '### F-INT-001 — X\n\nStatus: draft\nOrigem: discover/sources/interviews/raw/a.md\n')
-    w('define/problem-statements.md', '### P-01 — Y\n\nOrigem: F-INT-001\n')
-    w('discover/discovery-report.md', '# Relatório\n\n1. Dor forte. Evidência: F-INT-001\n')
+    w('discover/sources/interviews/processed/a.md', '### F-INT-001 — X\n\nStatus: draft\nOrigin: discover/sources/interviews/raw/a.md\n')
+    w('define/problem-statements.md', '### P-01 — Y\n\nOrigin: F-INT-001\n')
+    w('discover/discovery-report.md', '# Report\n\n1. Strong pain. Evidence: F-INT-001\n')
     const msgs = check(dir).warnings.map((x) => `${x.path}: ${x.message}`).join('\n')
-    assert.match(msgs, /problem-statements\.md: P-01 cita F-INT-001, ainda em draft/)
-    assert.match(msgs, /discovery-report\.md: cita F-INT-001, ainda em draft/)
+    assert.match(msgs, /problem-statements\.md: P-01 cites F-INT-001, still in draft/)
+    assert.match(msgs, /discovery-report\.md: cites F-INT-001, still in draft/)
   })
 })

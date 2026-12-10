@@ -1,4 +1,4 @@
-// Perguntas no terminal, sem dependências: lista numerada, Enter aceita o padrão.
+// Terminal questions, no dependencies: numbered list, Enter accepts the default.
 
 import { createInterface } from 'node:readline/promises'
 import { stdin, stdout } from 'node:process'
@@ -8,13 +8,13 @@ export function createPrompter() {
 
   async function choose(text, options, defaultIndex = 0) {
     stdout.write(`\n${text}\n`)
-    options.forEach((o, i) => stdout.write(`  ${i + 1}. ${o.label}${i === defaultIndex ? '  (padrão)' : ''}\n`))
+    options.forEach((o, i) => stdout.write(`  ${i + 1}. ${o.label}${i === defaultIndex ? '  (default)' : ''}\n`))
     for (;;) {
-      const raw = (await rl.question(`Escolha [${defaultIndex + 1}]: `)).trim()
+      const raw = (await rl.question(`Choose [${defaultIndex + 1}]: `)).trim()
       if (raw === '') return options[defaultIndex].value
       const n = Number(raw)
       if (Number.isInteger(n) && n >= 1 && n <= options.length) return options[n - 1].value
-      stdout.write(`Digite um número de 1 a ${options.length}.\n`)
+      stdout.write(`Type a number from 1 to ${options.length}.\n`)
     }
   }
 
@@ -29,9 +29,9 @@ export function createPrompter() {
   }
 
   async function confirm(text, defaultYes = true) {
-    const raw = (await rl.question(`\n${text} [${defaultYes ? 'S/n' : 's/N'}]: `)).trim().toLowerCase()
+    const raw = (await rl.question(`\n${text} [${defaultYes ? 'Y/n' : 'y/N'}]: `)).trim().toLowerCase()
     if (raw === '') return defaultYes
-    return raw === 's' || raw === 'sim' || raw === 'y' || raw === 'yes'
+    return raw === 'y' || raw === 'yes'
   }
 
   return { choose, ask, confirm, close: () => rl.close() }

@@ -1,4 +1,4 @@
-// Utilitários de arquivo do instalador.
+// File utilities for the installer.
 
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -8,7 +8,7 @@ export function sha256(content) {
   return createHash('sha256').update(content).digest('hex')
 }
 
-/** Cria o arquivo só se ele não existir. Retorna true se criou. */
+/** Creates the file only if it does not exist. Returns true if it created it. */
 export function writeIfMissing(path, content) {
   if (existsSync(path)) return false
   mkdirSync(dirname(path), { recursive: true })
@@ -16,15 +16,15 @@ export function writeIfMissing(path, content) {
   return true
 }
 
-/** Cria a pasta com um .gitkeep, para ela existir no repositório desde o clone. */
+/** Creates the folder with a .gitkeep, so it exists in the repository from the clone on. */
 export function ensureKeptDir(path) {
   mkdirSync(path, { recursive: true })
   return writeIfMissing(`${path}/.gitkeep`, '')
 }
 
 /**
- * Troca o bloco entre os marcadores pelo conteúdo novo; se não houver bloco,
- * acrescenta no fim. O resto do arquivo não é tocado.
+ * Replaces the block between the markers with the new content; if there is no block,
+ * appends it at the end. The rest of the file is not touched.
  */
 export function replaceBlock(text, body, { start, end }) {
   const block = `${start}\n${body.trim()}\n${end}`

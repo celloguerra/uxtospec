@@ -1,8 +1,8 @@
-// Trilhas: quais etapas rodam num ciclo, do cruzamento tipo de projeto × demanda.
+// Tracks: which stages run in a cycle, from crossing project type × demand.
 //
-// TODO(decisão): rascunho da pendência 3 (taxonomia de tamanho de projeto e
-// calibração das trilhas), copiado de docs/pt-BR/method.md. Os valores vão
-// mudar; a forma (projeto × demanda → etapas) fica.
+// TODO(decision): draft of open item 3 (project size taxonomy and
+// track calibration), copied from docs/method.md. The values will
+// change; the shape (project × demand → stages) stays.
 
 export const STAGES = ['discover', 'define', 'prototype', 'validate', 'specify']
 
@@ -12,28 +12,28 @@ const DRAFT = {
   adjustment: {
     site: ['prototype', 'validate'],
     'e-commerce': ['prototype', 'validate'],
-    system: ['discover', 'prototype', 'validate'], // descoberta focada
+    system: ['discover', 'prototype', 'validate'], // focused discovery
   },
   'new-feature': {
     site: ['define', 'prototype'],
     'e-commerce': ['define', 'prototype', 'validate'],
-    system: ALL, // todas as etapas, só na fatia
+    system: ALL, // all stages, only on the slice
   },
   'new-product': {
-    site: ALL, // leves
+    site: ALL, // light
     'e-commerce': ALL,
     system: ALL,
   },
   'full-redesign': {
-    site: null, // não se aplica
+    site: null, // does not apply
     'e-commerce': ALL,
-    system: ALL, // fatiamento obrigatório
+    system: ALL, // slicing required
   },
 }
 
 /**
- * Sugere a trilha de um ciclo.
- * @returns {{ track: 'full' | 'partial', stages: string[] } | null} null quando a combinação não se aplica
+ * Suggests the track of a cycle.
+ * @returns {{ track: 'full' | 'partial', stages: string[] } | null} null when the combination does not apply
  */
 export function suggestTrack(projectType, demand) {
   const stages = DRAFT[demand]?.[projectType]

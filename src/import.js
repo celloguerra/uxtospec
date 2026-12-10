@@ -1,11 +1,11 @@
-// uxtospec import: a única porta de entrada do material bruto.
+// uxtospec import: the only way in for raw material.
 //
-// - Copia o arquivo para discover/sources/<fonte>/raw/ (o original fica onde estava).
-// - Material de pessoa: renomeia para AAAA-MM-DD_<tipo>_<código>.<ext>, sem nome de pessoa,
-//   e registra o participante na chave local (.uxtospec/local/participants.csv).
-// - Converte PDF, .docx e afins para raw/_converted/, se houver conversor.
-// - Links vão para raw/links.md, com data de acesso.
-// - Trava o raw/ contra escrita no fim.
+// - Copies the file to discover/sources/<source>/raw/ (the original stays where it was).
+// - Material from a person: renames it to YYYY-MM-DD_<kind>_<code>.<ext>, with no person name,
+//   and registers the participant in the local key (.uxtospec/local/participants.csv).
+// - Converts PDF, .docx and the like to raw/_converted/, if a converter is available.
+// - Links go to raw/links.md, with the access date.
+// - Locks raw/ against writes at the end.
 
 import { appendFileSync, copyFileSync, existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, extname, join, resolve } from 'node:path'
@@ -14,7 +14,7 @@ import { writeIfMissing } from './fsutil.js'
 import { convert, ensureSource, lock, needsConversion, unlock } from './raw.js'
 import { today } from './triage.js'
 
-// Tipo de material padrão por fonte, usado no nome do arquivo.
+// Default material kind per source, used in the file name.
 const DEFAULT_KIND = {
   interviews: 'interview',
   documentation: 'doc',
@@ -46,10 +46,10 @@ function csvField(v = '') {
   return /[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v
 }
 
-/** Registra uma pessoa nova na chave local e devolve o código (U-NN ou S-NN). */
+/** Registers a new person in the local key and returns the code (U-NN or S-NN). */
 export function addParticipant(root, { type, name, contact = '', consent = '', discardBy = '' }) {
-  if (type !== 'user' && type !== 'stakeholder') throw new Error('Tipo de participante: user ou stakeholder.')
-  if (!name?.trim()) throw new Error('Informe o nome da pessoa (--name). Ele fica só na chave local, fora do Git.')
+  if (type !== 'user' && type !== 'stakeholder') throw new Error('Participant type: user or stakeholder.')
+  if (!name?.trim()) throw new Error('Give the person\'s name (--name). It stays only in the local key, out of Git.')
   const prefix = type === 'user' ? 'U' : 'S'
   const max = readParticipants(root)
     .filter((c) => c.startsWith(`${prefix}-`))
@@ -65,40 +65,40 @@ export function addParticipant(root, { type, name, contact = '', consent = '', d
 
 function checkSource(root, source) {
   const { sources = [] } = readConfig(root)
-  if (!source) throw new Error(`Informe a fonte (--source). Fontes deste projeto: ${sources.join(', ')}`)
+  if (!source) throw new Error(`Give the source (--source). Sources of this project: ${sources.join(', ')}`)
   if (!sources.includes(source)) {
-    throw new Error(`A fonte "${source}" não está ativa neste projeto. Fontes ativas (config.yaml): ${sources.join(', ')}`)
+    throw new Error(`The source "${source}" is not active in this project. Active sources (config.yaml): ${sources.join(', ')}`)
   }
 }
 
 /**
- * Importa arquivos para o raw/ de uma fonte.
- * @returns {Array<[string, string]>} relatório: [ação, caminho relativo]
+ * Imports files into a source's raw/.
+ * @returns {Array<[string, string]>} report: [action, relative path]
  */
 export function importFiles(root, files, opts) {
   const { source, kind = DEFAULT_KIND[opts.source], date, participant, newParticipant, name, contact, consent, discardBy } = opts
   checkSource(root, source)
-  if (!files.length) throw new Error('Informe ao menos um arquivo para importar.')
-  if (!KIND_RE.test(kind)) throw new Error(`Tipo de material inválido: "${kind}". Use kebab-case em inglês (ex.: interview, workshop).`)
-  if (date && !DATE_RE.test(date)) throw new Error(`Data inválida: "${date}". Use AAAA-MM-DD.`)
-  if (participant && newParticipant) throw new Error('Use --participant (pessoa já registrada) ou --new-participant (pessoa nova), não os dois.')
+  if (!files.length) throw new Error('Give at least one file to import.')
+  if (!KIND_RE.test(kind)) throw new Error(`Invalid material kind: "${kind}". Use kebab-case in English (e.g. interview, workshop).`)
+  if (date && !DATE_RE.test(date)) throw new Error(`Invalid date: "${date}". Use YYYY-MM-DD.`)
+  if (participant && newParticipant) throw new Error('Use --participant (person already registered) or --new-participant (new person), not both.')
   if (newParticipant && newParticipant !== 'user' && newParticipant !== 'stakeholder') {
-    throw new Error('Tipo de participante: user ou stakeholder.')
+    throw new Error('Participant type: user or stakeholder.')
   }
   if (newParticipant && !name?.trim()) {
-    throw new Error('Informe o nome da pessoa (--name). Ele fica só na chave local, fora do Git.')
+    throw new Error('Give the person\'s name (--name). It stays only in the local key, out of Git.')
   }
   if (participant) {
     const known = readParticipants(root)
     if (!known.includes(participant)) {
-      throw new Error(`Participante ${participant} não está na chave local. Registrados: ${known.join(', ') || 'nenhum'}. Para uma pessoa nova, use --new-participant user|stakeholder --name "…".`)
+      throw new Error(`Participant ${participant} is not in the local key. Registered: ${known.join(', ') || 'none'}. For a new person, use --new-participant user|stakeholder --name "…".`)
     }
   }
   if ((participant || newParticipant) && files.length > 1) {
-    throw new Error('Material de pessoa entra um arquivo por vez, para cada um receber o código certo.')
+    throw new Error('Material from a person comes in one file at a time, so each one gets the right code.')
   }
   for (const f of files) {
-    if (!existsSync(f) || !statSync(f).isFile()) throw new Error(`Arquivo não encontrado: ${f}`)
+    if (!existsSync(f) || !statSync(f).isFile()) throw new Error(`File not found: ${f}`)
   }
 
   const report = []
@@ -106,27 +106,27 @@ export function importFiles(root, files, opts) {
   unlock(rawDir)
   try {
     const { created } = ensureSource(root, source)
-    if (created) report.push(['criado', `discover/sources/${source}/ (INSTRUCTIONS.md, raw/, processed/)`])
+    if (created) report.push(['created', `discover/sources/${source}/ (INSTRUCTIONS.md, raw/, processed/)`])
 
     const code = newParticipant
       ? addParticipant(root, { type: newParticipant, name, contact, consent, discardBy })
       : participant
-    if (newParticipant) report.push(['participante registrado (local)', code])
+    if (newParticipant) report.push(['participant registered (local)', code])
 
     for (const file of files) {
       const ext = extname(file).toLowerCase()
       const day = date ?? statSync(file).mtime.toISOString().slice(0, 10)
-      // Sem pessoa, o nome original é mantido; o check acusa se ele trouxer um nome da chave.
+      // Without a person, the original name is kept; the check flags it if it carries a name from the key.
       const target = code ? `${day}_${kind}_${code}${ext}` : basename(file)
       const dest = join(rawDir, target)
-      if (existsSync(dest)) throw new Error(`Já existe discover/sources/${source}/raw/${target}. Nada foi sobrescrito.`)
+      if (existsSync(dest)) throw new Error(`discover/sources/${source}/raw/${target} already exists. Nothing was overwritten.`)
       copyFileSync(resolve(file), dest)
-      report.push(['importado', `discover/sources/${source}/raw/${target}`])
+      report.push(['imported', `discover/sources/${source}/raw/${target}`])
 
       if (needsConversion(target)) {
         const conv = convert(rawDir, target)
-        if (conv) report.push([`convertido (${conv.tool})`, `discover/sources/${source}/raw/_converted/${basename(conv.path)}`])
-        else report.push(['sem conversor', `instale markitdown ou pandoc para converter ${ext}; o agente lê PDF direto`])
+        if (conv) report.push([`converted (${conv.tool})`, `discover/sources/${source}/raw/_converted/${basename(conv.path)}`])
+        else report.push(['no converter', `install markitdown or pandoc to convert ${ext}; the agent reads PDF directly`])
       }
     }
   } finally {
@@ -135,12 +135,12 @@ export function importFiles(root, files, opts) {
   return report
 }
 
-/** Registra links em raw/links.md, um por linha, com a data de acesso. */
+/** Records links in raw/links.md, one per line, with the access date. */
 export function importLinks(root, links, { source, note = '' }) {
   checkSource(root, source)
-  if (!links.length) throw new Error('Informe ao menos um link (--link).')
+  if (!links.length) throw new Error('Give at least one link (--link).')
   for (const l of links) {
-    if (!/^https?:\/\/\S+$/.test(l)) throw new Error(`Link inválido: ${l}`)
+    if (!/^https?:\/\/\S+$/.test(l)) throw new Error(`Invalid link: ${l}`)
   }
   const rawDir = join(root, 'discover', 'sources', source, 'raw')
   unlock(rawDir)
@@ -148,10 +148,10 @@ export function importLinks(root, links, { source, note = '' }) {
   try {
     ensureSource(root, source)
     const path = join(rawDir, 'links.md')
-    writeIfMissing(path, '# Links\n\nUm link por linha, com a data de acesso. Páginas importantes ganham uma cópia em .md neste raw/, porque a web muda.\n\n')
-    const lines = links.map((l) => `- ${l} (acesso em ${today()})${note ? ` — ${note}` : ''}`).join('\n')
+    writeIfMissing(path, '# Links\n\nOne link per line, with the access date. Important pages get a .md copy in this raw/, because the web changes.\n\n')
+    const lines = links.map((l) => `- ${l} (accessed ${today()})${note ? ` — ${note}` : ''}`).join('\n')
     appendFileSync(path, lines + '\n')
-    report.push(['links registrados', `discover/sources/${source}/raw/links.md (${links.length})`])
+    report.push(['links recorded', `discover/sources/${source}/raw/links.md (${links.length})`])
   } finally {
     lock(rawDir)
   }
