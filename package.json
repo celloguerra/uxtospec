@@ -1,7 +1,6 @@
 {
   "name": "uxtospec",
   "version": "0.1.0",
-  "private": true,
   "description": "Método de UX guiado por evidências que termina numa especificação de software rastreável.",
   "keywords": [
     "ux",

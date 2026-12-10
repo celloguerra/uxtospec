@@ -26,6 +26,7 @@ Antes de começar qualquer tarefa, leia o `config.yaml` e o `cycle.yaml` do cicl
 - **Cite a origem.** Cada item processado é um título com ID (`### F-INT-012 — …`) e uma linha `Origem:` com o caminho relativo ao projeto e o trecho, ou com os IDs de origem.
 - **IDs são imutáveis.** Nunca renumere nem reaproveite um ID. Item descartado recebe `Status: deprecated` e continua no arquivo. Para criar um ID, use `uxtospec next-id <prefixo>` (ex.: `F-INT`, `P`, `R`), nunca conte à mão.
 - **Confira a cadeia.** Depois de criar ou mudar itens, rode `uxtospec check` e corrija os erros antes de entregar. Avisos você mostra à pessoa.
+- **Se o comando `uxtospec` não existir** no terminal, use `npx uxtospec …` e sugira à pessoa `npm install -g uxtospec`.
 - **Sem evidência, pergunte.** Lacuna vira `Q-NN`; suposição vira `H-NN`, com o que precisaria ser verdade e como verificar.
 - **Não decida pela pessoa.** Escopo, priorização, fatiamento, base visual e aprovação de fatia são decisões humanas. Proponha opções; registre a decisão em `decisions/` só depois do aceite.
 - **Caminhos são contrato.** Não renomeie nem mova pastas do método.

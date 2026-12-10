@@ -2,7 +2,7 @@
 
 **Da pesquisa de UX à especificação.** Um método de processo de UX, guiado por evidências, que termina numa especificação de software em que cada requisito aponta o problema e a evidência que o justificam.
 
-> Status: **v0.1, em construção.** O método já está em uso num projeto real, e esta documentação vem sendo escrita a partir dessa prática. O instalador ainda não foi publicado.
+> Status: **v0.1, em construção.** O método já está em uso num projeto real, e esta documentação vem sendo escrita a partir dessa prática.
 
 ---
 
@@ -72,19 +72,15 @@ Quem só tem o Git vê o caminho da prova, mas não o conteúdo. A prova existe,
 
 ## Como usar
 
-O pacote ainda não foi publicado no npm. Quando for:
+Requer Node 22 ou mais novo. Instale o comando `uxtospec` uma vez; ele passa a existir no seu terminal e no do agente, que usa `uxtospec check` e `uxtospec next-id` durante o trabalho:
 
 ```bash
-npx uxtospec install
-```
-
-Enquanto isso, para testar a partir de um clone deste repositório (Node 22 ou mais novo), registre o comando `uxtospec` uma vez com o `npm link`. Ele passa a existir no seu terminal e no do agente:
-
-```bash
-cd /caminho/do/clone/uxtospec && npm link
+npm install -g uxtospec
 cd /pasta/do/seu/projeto
 uxtospec install
 ```
+
+Para só experimentar, sem instalar: `npx uxtospec install`. Para desenvolver a partir de um clone deste repositório, use `npm link` na pasta do clone.
 
 A instalação começa com a triagem: terreno (greenfield ou brownfield), escopo, tipo de projeto, destino da spec e a demanda do primeiro ciclo. Depois ela cria:
 
