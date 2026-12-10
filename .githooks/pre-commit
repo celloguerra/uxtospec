@@ -1,4 +1,4 @@
 #!/bin/sh
-# Recusa o commit se algum arquivo do commit tiver termo proibido ou grafia errada do nome.
-# Ative uma vez por clone: git config core.hooksPath .githooks
+# Refuses the commit if any file in it has a forbidden term or a wrong spelling of the name.
+# Enable once per clone: git config core.hooksPath .githooks
 exec node scripts/check-text.mjs --staged

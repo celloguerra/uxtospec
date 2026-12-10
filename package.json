@@ -1,7 +1,7 @@
 {
   "name": "uxtospec",
   "version": "0.1.0",
-  "description": "Método de UX guiado por evidências que termina numa especificação de software rastreável.",
+  "description": "An evidence-based UX process that ends in a traceable software spec: the step before Spec-Driven Development.",
   "keywords": [
     "ux",
     "ux-research",

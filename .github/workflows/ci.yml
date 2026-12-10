@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      # A lista de termos proibidos vem de um secret e nunca aparece no log.
+      # The forbidden terms list comes from a secret and never shows up in the log.
       - run: npm test
         env:
           UXTOSPEC_FORBIDDEN_TERMS: ${{ secrets.UXTOSPEC_FORBIDDEN_TERMS }}

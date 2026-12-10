@@ -1,23 +1,23 @@
 #!/usr/bin/env node
-// Checagem de texto do repositório, sem dependências.
+// Repository text check, no dependencies.
 //
-// 1. Termos proibidos: nomes de clientes, sistemas e pessoas que nunca podem
-//    entrar no repositório público. A lista NUNCA é versionada: vem de
-//    `_private/forbidden-terms.txt` (local, um termo por linha, `#` comenta)
-//    e/ou da variável UXTOSPEC_FORBIDDEN_TERMS (secret da CI, um termo por linha).
-// 2. Nome do projeto: só "UXtoSpec" (prosa) e "uxtospec" (técnico).
-//    Variantes como "UX to Spec" ou "UXtoSPEC" são recusadas.
+// 1. Forbidden terms: names of clients, systems and people that must never
+//    enter the public repository. The list is NEVER versioned: it comes from
+//    `_private/forbidden-terms.txt` (local, one term per line, `#` comments)
+//    and/or the UXTOSPEC_FORBIDDEN_TERMS variable (CI secret, one term per line).
+// 2. Project name: only "UXtoSpec" (prose) and "uxtospec" (technical).
+//    Variants like "UX to Spec" or "UXtoSPEC" are refused.
 //
-// Uso:
-//   node scripts/check-text.mjs           # todos os arquivos versionados
-//   node scripts/check-text.mjs --staged  # só os arquivos do commit (pre-commit)
+// Usage:
+//   node scripts/check-text.mjs           # all versioned files
+//   node scripts/check-text.mjs --staged  # only the files in the commit (pre-commit)
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 
 const staged = process.argv.includes('--staged')
 
-// Documentos históricos mantêm a grafia original; este script cita as variantes.
+// Historical documents keep the original spelling; this script quotes the variants.
 const NAME_CHECK_EXCLUDES = ['docs/reference/', 'scripts/check-text.mjs']
 
 function git(args) {
@@ -32,11 +32,11 @@ function listFiles() {
 }
 
 function readContent(path) {
-  // No modo --staged, lê o que vai para o commit, não a cópia de trabalho.
+  // In --staged mode, reads what goes into the commit, not the working copy.
   const buf = staged
     ? execFileSync('git', ['show', `:${path}`])
     : existsSync(path) ? readFileSync(path) : null
-  if (!buf || buf.includes(0)) return null // binário ou removido
+  if (!buf || buf.includes(0)) return null // binary or deleted
   return buf.toString('utf8')
 }
 
@@ -61,7 +61,7 @@ for (const path of listFiles()) {
   const lowerPath = path.toLowerCase()
   for (const term of terms) {
     if (lowerPath.includes(term.toLowerCase())) {
-      problems.push(`${path}: termo proibido no caminho`)
+      problems.push(`${path}: forbidden term in the path`)
     }
   }
 
@@ -71,29 +71,29 @@ for (const path of listFiles()) {
 
   for (const term of terms) {
     const i = lower.indexOf(term.toLowerCase())
-    // Não repete o termo na saída: o log da CI pode ser público.
-    if (i !== -1) problems.push(`${path}:${lineOf(text, i)}: termo proibido`)
+    // Does not repeat the term in the output: the CI log may be public.
+    if (i !== -1) problems.push(`${path}:${lineOf(text, i)}: forbidden term`)
   }
 
   if (NAME_CHECK_EXCLUDES.some((p) => path.startsWith(p))) continue
 
   for (const m of text.matchAll(/\bUX[ -]to[ -]Spec\b/gi)) {
-    problems.push(`${path}:${lineOf(text, m.index)}: use "UXtoSpec" em vez de "${m[0]}"`)
+    problems.push(`${path}:${lineOf(text, m.index)}: use "UXtoSpec" instead of "${m[0]}"`)
   }
   for (const m of text.matchAll(/\buxtospec\b/gi)) {
     if (m[0] !== 'UXtoSpec' && m[0] !== 'uxtospec') {
-      problems.push(`${path}:${lineOf(text, m.index)}: use "UXtoSpec" ou "uxtospec" em vez de "${m[0]}"`)
+      problems.push(`${path}:${lineOf(text, m.index)}: use "UXtoSpec" or "uxtospec" instead of "${m[0]}"`)
     }
   }
 }
 
 if (terms.length === 0) {
-  console.warn('Aviso: nenhuma lista de termos proibidos (_private/forbidden-terms.txt ou UXTOSPEC_FORBIDDEN_TERMS).')
+  console.warn('Warning: no forbidden terms list (_private/forbidden-terms.txt or UXTOSPEC_FORBIDDEN_TERMS).')
 }
 
 if (problems.length > 0) {
   console.error(problems.join('\n'))
-  console.error(`\n${problems.length} problema(s) de texto.`)
+  console.error(`\n${problems.length} text problem(s).`)
   process.exit(1)
 }
-console.log('Checagem de texto: ok.')
+console.log('Text check: ok.')

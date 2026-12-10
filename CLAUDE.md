@@ -1,33 +1,34 @@
-# UXtoSpec: regras para o Claude Code
+# UXtoSpec: rules for Claude Code
 
-Repositório da ferramenta UXtoSpec (método + CLI `uxtospec`). Público, licença MIT.
+Repository of the UXtoSpec tool (method + `uxtospec` CLI). Public, MIT license.
 
-## Fonte da verdade
+## Source of truth
 
-- O método está em `docs/pt-BR/` (`method.md` é o índice). `docs/reference/` é histórico: não edite, só consulte.
-- A árvore de `docs/pt-BR/folder-structure.md` é **contrato**. Caminhos, slugs, parâmetros e IDs não mudam sem decisão do autor e nota de migração.
-- Pendências marcadas `TODO(decisão)` são do autor. Não decida sozinho: pergunte, ou deixe o ponto de extensão marcado.
-- Se encontrar contradição entre documentos, liste e pergunte.
+- The method lives in `docs/` (`method.md` is the index). `docs/reference/` is historical: do not edit it, only consult it.
+- The tree in `docs/folder-structure.md` is a **contract**. Paths, slugs, parameters and IDs do not change without an author decision and a migration note.
+- Open items marked `TODO(decision)` belong to the author. Do not decide alone: ask, or leave the extension point marked.
+- If you find a contradiction between documents, list it and ask.
 
-## Confidencialidade
+## Confidentiality
 
-- Nunca escreva neste repositório nomes de clientes, empresas, pessoas ou sistemas reais, nem dados ou trechos de entrevistas. Generalize o padrão e descarte o conteúdo.
-- `_private/` e `CLAUDE.local.md` são locais e nunca sobem.
-- O pre-commit (`.githooks/pre-commit`) roda `scripts/check-text.mjs`, que recusa termos da lista local `_private/forbidden-terms.txt`. Ative por clone: `git config core.hooksPath .githooks`.
+- Never write names of real clients, companies, people or systems in this repository, nor interview data or excerpts. Generalize the pattern and discard the content.
+- `_private/` and `CLAUDE.local.md` are local and never get pushed.
+- The pre-commit hook (`.githooks/pre-commit`) runs `scripts/check-text.mjs`, which refuses terms from the local list `_private/forbidden-terms.txt`. Enable it per clone: `git config core.hooksPath .githooks`.
 
-## Idioma e nomes
+## Language and names
 
-- Pastas, arquivos, comandos, identificadores de agentes, parâmetros e IDs em inglês, kebab-case (`INSTRUCTIONS.md` em maiúsculas).
-- Conteúdo de templates, instruções e documentação em português do Brasil, com frases curtas.
-- "UXtoSpec" na prosa, "uxtospec" no técnico. Termos consagrados de UX com o nome canônico em inglês.
+- Folders, files, commands, agent identifiers, parameters and IDs in English, kebab-case (`INSTRUCTIONS.md` in uppercase).
+- Tool content (docs, templates, agent procedures, CLI messages, tests) is English only, in short sentences.
+- Content written inside a user's project follows its `language` setting in `.uxtospec/config.yaml`.
+- "UXtoSpec" in prose, "uxtospec" in technical contexts. Established UX terms use their canonical English name.
 
-## Código
+## Code
 
-- Node >= 22 (desenvolvimento e CI em 24), ESM, sem etapa de build. Prefira zero dependências de runtime.
-- Testes com `node:test` em `test/`. `npm test` roda a checagem de texto e os testes.
-- O método genérico (sequência, regras de evidência, templates, formatos) fica separado da configuração de cada projeto (fontes, stack, design system, convenções).
+- Node >= 22 (development and CI on 24), ESM, no build step. Prefer zero runtime dependencies.
+- Tests with `node:test` in `test/`. `npm test` runs the text check and the tests.
+- The generic method (sequence, evidence rules, templates, formats) stays separate from each project's configuration (sources, stack, design system, conventions).
 
 ## Git
 
-- Commits pequenos e descritivos, em português.
-- Nunca faça push sem o autor pedir.
+- Small, descriptive commits, in English.
+- Never push unless the author asks.
