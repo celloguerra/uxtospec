@@ -1,5 +1,5 @@
 {
-  "uxtospec": "0.2.0",
+  "uxtospec": "0.3.0",
   "files": {
     ".uxtospec/AGENTS.md": "e52f3ae831523a25a840f5b30d80b45bdead392ff96a29fa5f1125e0710f7bbf",
     ".uxtospec/agents/define/define.md": "37a3aaa5efa5321d7333007fe51e7798a59cbfd4d59cd6a5d84b5f36f0f20ed4",
@@ -20,7 +20,7 @@
     ".uxtospec/agents/discover/steps/divergence-map.md": "7739e9d532699d1537766f61ab309e34cffcfda8ccf55b1f3acd7abfa746130b",
     ".uxtospec/agents/discover/steps/inventory.md": "7441b743d6aae690afd73a47b23cb2ef2817e8af50069f17d780e9fccbb196af",
     ".uxtospec/agents/prototype/prototype.md": "5eb046be2294317a06652c9ddc30c5f9a8ffea43f535fa07892481927808df02",
-    ".uxtospec/agents/specify/specify.md": "68121dc2ffe77c8f75e9903117df797db52569571e7003afffff5d6f8dd2b59e",
+    ".uxtospec/agents/specify/specify.md": "236b7d63dadada81084a8e8fb8eebb394e78e8d5f66358fd5f08c10ca96642c5",
     ".uxtospec/agents/validate/validate.md": "caa41fda781438808aa66cb63189fb15496aa8aad4a01c2e405c1e51efe28254",
     ".uxtospec/constitution.md": "8045fa016236dcad493b84f52991e926dca4cc644858547dd2033981ca50582c",
     ".uxtospec/scripts/guard-raw.mjs": "f44a64bc2afd3935cc86958b3d4cea13ea66733bd0294a6c6f5887edaa69f5ab",

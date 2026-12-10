@@ -21,3 +21,11 @@ What the material hides, and the method should find:
 - a cancellation rule that management states as 24 hours, while the manual and the code say 2 hours;
 - a nightly job that cancels unconfirmed appointments, which the manual says does not exist;
 - vet blocks that the manual says show up immediately, and the front desk says do not.
+
+What the cycle delivers:
+
+- two slices, each published as one `prototype.html` per round (`cycles/<cycle>/validate/<slice>/round-NN/`):
+  - `owner-confirmation`: back to the prototype after round 01 (an owner paid a fee by mistake), approved in round 02;
+  - `front-desk-schedule`: approved in round 01;
+- validation sessions that are fictional and marked as such;
+- the canonical spec in `specify/` (`appointment-confirmation` and `schedule`), merged by `uxtospec cycle close`. Each requirement traces back to a problem, a validation finding and the raw source: run `uxtospec check --matrix`.
