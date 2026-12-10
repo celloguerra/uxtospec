@@ -128,7 +128,8 @@ uxtospec install --yes --terrain brownfield --project-type system --demand full-
 - [x] **M4:** prototype starter (`uxtospec prototype init`), slicing plan and single-file publishing (`uxtospec publish`)
 - [x] **M5:** validation stage (`uxtospec import --round`)
 - [x] **M6:** specification, with output for a dev team without an SDD method
-- [ ] Closing a cycle: merge the spec delta into the canonical spec
+- [x] Closing a cycle (`uxtospec cycle close`): the spec delta of a new capability becomes the canonical spec
+- [ ] Changes to an existing capability: delta format and merge
 - [ ] Later: adapters (OpenSpec, Spec Kit, BMAD, Lovable), integration with other tools
 
 ## Inspirations

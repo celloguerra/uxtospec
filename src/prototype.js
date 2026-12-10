@@ -25,7 +25,7 @@ export function activeCycle(root) {
     return existsSync(file) && parseFlatYaml(readFileSync(file, 'utf8')).status === 'active'
   })
   if (active.length !== 1) {
-    throw new Error(active.length ? `More than one active cycle: ${active.join(', ')}.` : 'No active cycle in cycles/.')
+    throw new Error(active.length ? `More than one active cycle: ${active.join(', ')}.` : 'No active cycle in cycles/. Open one with a cycles/<slug>/cycle.yaml that has status: active.')
   }
   return active[0]
 }

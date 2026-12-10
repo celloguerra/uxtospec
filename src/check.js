@@ -109,17 +109,23 @@ export function check(root) {
     refs.push(...parsed.refs)
   }
 
-  // 1. Uniqueness. Exception: a requirement may appear in a cycle's spec-delta and in the canonical spec.
+  // 1. Uniqueness. Exception: what a cycle's spec-delta defines appears again in the canonical spec once
+  // the cycle closes. A requirement may also appear in several deltas (one per cycle that changes it).
   for (const [id, defs] of all) {
     if (defs.length < 2) continue
     const canonical = defs.filter((d) => !/^cycles\/[^/]+\/spec-delta\//.test(d.path))
-    const allowed = defs[0].type === 'R' && canonical.length <= 1
+    const merged = canonical.length === 1 && canonical[0].path.startsWith('specify/')
+    const allowed = canonical.length <= 1 && (defs[0].type === 'R' || merged)
     if (!allowed) {
       const where = defs.map((d) => `${d.path}:${d.line}`).join(', ')
       err(defs[1].path, defs[1].line, `${id} defined more than once (${where}). IDs are unique: renumber the newest one before the merge.`)
     }
   }
 
+
+  // Once merged, the canonical definition in specify/ comes first: it is the one read from now on.
+  for (const defs of all.values()) defs.sort((a, b) => Number(b.path.startsWith('specify/')) - Number(a.path.startsWith('specify/')))
+  const inDelta = (path) => /^cycles\/[^/]+\/spec-delta\//.test(path)
 
   const item = (id) => all.get(id)?.[0]
   const deprecated = (id) => /deprecated/i.test(item(id)?.fields.status ?? '')
@@ -142,6 +148,8 @@ export function check(root) {
   // 3. Rules per type.
   for (const defs of all.values()) {
     for (const it of defs) {
+      // A delta already merged into specify/ is an audit trail: the canonical copy is checked instead.
+      if (inDelta(it.path) && defs[0].path.startsWith('specify/')) continue
       const { id, type, path, line, fields } = it
       const originIds = idsIn(fields.origin)
       const cites = (...types) => originIds.filter((o) => types.includes(typeOf(o)))

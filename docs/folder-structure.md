@@ -124,7 +124,11 @@ Sources keep the same internal contract (`INSTRUCTIONS.md`, `raw/`, `processed/`
 | Canonical spec (`specify/<capability>/`) | `validate/<slice>/round-NN/`: test rounds |
 | Decisions (`decisions/`) | `spec-delta/<capability>/`: what the cycle changes in the spec |
 
-**Closing the cycle:** the `spec-delta/` is merged into the canonical spec in `specify/`, the `status` in `cycle.yaml` becomes `closed`, and the cycle folder is frozen as an audit trail. A closed cycle folder is never edited.
+**Closing the cycle** (`uxtospec cycle close`): the `spec-delta/` is merged into the canonical spec in `specify/`, the `status` in `cycle.yaml` becomes `closed`, and the cycle folder is frozen as an audit trail. A closed cycle folder is never edited.
+
+The command refuses while a slice is not `specified` or `uxtospec check` finds errors. It copies each capability's delta to `specify/<capability>/`, rewrites the relative links for the new depth and adds a History table to the spec. The delta stays in the cycle: `check` accepts an ID defined both there and in `specify/`.
+
+TODO(decision): a delta for a capability that already exists in `specify/` (the command refuses it for now), and how a slice that is not specified leaves the cycle.
 
 ## `.uxtospec/`
 

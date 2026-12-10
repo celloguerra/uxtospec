@@ -4,7 +4,7 @@ Second diamond, convergent side: turn each validated slice into a specification 
 
 - **Input:** the slice approved in validation, with the prototype and the rounds' `findings.md`. A slice that did not go through validation does not get in.
 - **Unit of work:** the canonical spec is organized by system **capability** (`specify/<capability>/`), not by slice. One slice may touch several capabilities, and one capability is built by several slices over the cycles. `slices/<slice>.md` lists the capabilities the slice touches.
-- **During the cycle:** what the slice changes in the spec is written as a delta in `cycles/<cycle>/spec-delta/<capability>/`, with added, modified and removed requirements. When the cycle closes, the delta is merged into the canonical spec.
+- **During the cycle:** what the slice changes in the spec is written as a delta in `cycles/<cycle>/spec-delta/<capability>/`, with added, modified and removed requirements. When the cycle closes (`uxtospec cycle close`), the delta is merged into the canonical spec.
 - **Output:** the canonical spec, then converted into the format of the target chosen at setup.
 - **AI's role:** extract from the prototype and draft. Decisions and final acceptance belong to people.
 

@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { check, matrix } from './check.js'
+import { closeCycle } from './cycle.js'
 import { nextId } from './ids.js'
 import { importFiles, importLinks } from './import.js'
 import { initPrototype, publish } from './prototype.js'
@@ -26,6 +27,7 @@ Usage:
   npx uxtospec prototype init       create the prototype app in prototype/app/
   npx uxtospec publish <slice> [--round <n>]
                                     build the slice into one prototype.html for a validation round
+  npx uxtospec cycle close          merge the cycle's spec delta into specify/ and close the cycle
 
 install options:
   --dir <folder>           project folder (default: current folder)
@@ -229,6 +231,14 @@ function runPublish(flags, slice) {
   return 0
 }
 
+function runCycle(flags, args) {
+  if (args[0] !== 'close') throw new Error('Usage: uxtospec cycle close')
+  const { cycle, report } = closeCycle(projectRoot(flags))
+  printReport(report)
+  console.log(`\nCycle ${cycle} is closed: its folder is now an audit trail and is no longer edited. Commit the result.`)
+  return 0
+}
+
 function runSource(flags, args) {
   const [action, source] = args
   if (action !== 'update' || source !== 'code') {
@@ -299,6 +309,7 @@ export async function main(argv) {
     if (command === 'source') return runSource(flags, positionals.slice(1))
     if (command === 'prototype') return runPrototype(flags, positionals.slice(1))
     if (command === 'publish') return runPublish(flags, positionals[1])
+    if (command === 'cycle') return runCycle(flags, positionals.slice(1))
     console.error(`Unknown command: ${command}\n`)
     console.log(HELP)
     return 1

@@ -15,7 +15,7 @@ Turn each approved slice into a specification ready for development, in which ev
 - **During the cycle:** `cycles/<cycle>/spec-delta/<capability>/` with `spec.md` and `behavior-record.md`.
   - New capability: the delta is the whole spec (`Delta type: new capability`).
   - Existing capability (already in `specify/<capability>/`): the delta lists `## ADDED Requirements`, `## MODIFIED Requirements` and `## REMOVED Requirements`, keeping the existing R IDs. TODO(decision): delta format for existing capabilities.
-- **When the cycle closes:** the delta is merged into `specify/<capability>/`.
+- **When the cycle closes:** `uxtospec cycle close` merges the delta into `specify/<capability>/`, once every slice is `specified` and `check` has no errors. It is the designer's call: suggest it, never run it on your own.
 
 Templates: `.uxtospec/templates/specify/`.
 
