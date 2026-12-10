@@ -1,8 +1,8 @@
 # DEC-0002 — Scope of the schedule redesign cycle
 
-Status: proposed
+Status: accepted
 Date: 2026-12-10
-Decided by: <!-- role, once accepted -->
+Decided by: managing partner
 
 ## Context and problem
 

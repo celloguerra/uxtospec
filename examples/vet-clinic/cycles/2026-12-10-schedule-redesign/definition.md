@@ -1,7 +1,7 @@
 # Definition — schedule redesign
 
 Cycle: 2026-12-10-schedule-redesign
-Validated: <!-- YYYY-MM-DD by <role> -->
+Validated: 2026-12-10 by designer and managing partner
 Scope: DEC-0002
 
 ## The problem to solve
