@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(**/raw/**)",
+      "Read(.uxtospec/local/**)",
+      "Edit(.uxtospec/local/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.uxtospec/scripts/guard-raw.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}

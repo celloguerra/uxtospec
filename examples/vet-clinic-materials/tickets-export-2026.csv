@@ -1,0 +1,11 @@
+id,date,module,subject,status
+2201,2026-09-02,schedule,Appointment vanished from the schedule with no one cancelling,closed
+2207,2026-09-05,schedule,Double booking with a vet's block,closed
+2215,2026-09-11,schedule,Appointment disappeared overnight,open
+2219,2026-09-14,billing,Charge for an appointment that is not on the schedule,closed
+2224,2026-09-20,schedule,Block made in the app does not show at the front desk,open
+2231,2026-09-27,schedule,Does an appointment vanish if the owner does not confirm?,open
+2240,2026-10-03,registration,Cannot edit the owner's phone number,closed
+2246,2026-10-09,schedule,Another vanished appointment,open
+2251,2026-10-15,schedule,Front desk schedule out of sync with the app,open
+2258,2026-10-22,billing,No-show fee charged wrong,closed

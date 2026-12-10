@@ -1,0 +1,7 @@
+# uxtospec:start
+# Raw material: stays only on the machine of whoever works on the project
+**/raw/*
+!**/raw/.gitkeep
+# Participant key and other local method files
+.uxtospec/local/
+# uxtospec:end
