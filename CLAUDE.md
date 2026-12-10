@@ -24,6 +24,7 @@ Repositório da ferramenta UXtoSpec (método + CLI `uxtospec`). Público, licen�
 ## Código
 
 - Node >= 22 (desenvolvimento e CI em 24), ESM, sem etapa de build. Prefira zero dependências de runtime.
+- Testes com `node:test` em `test/`. `npm test` roda a checagem de texto e os testes.
 - O método genérico (sequência, regras de evidência, templates, formatos) fica separado da configuração de cada projeto (fontes, stack, design system, convenções).
 
 ## Git

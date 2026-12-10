@@ -72,13 +72,31 @@ Quem só tem o Git vê o caminho da prova, mas não o conteúdo. A prova existe,
 
 ## Como usar
 
-O instalador está em construção. Quando publicado:
+O pacote ainda não foi publicado no npm. Quando for:
 
 ```bash
 npx uxtospec install
 ```
 
-Ele vai fazer a triagem (terreno, escopo, tamanho do projeto e destino da spec) e criar a estrutura do método na pasta do projeto: os arquivos do método em `.uxtospec/`, separados do trabalho em `discover/`, `define/`, `prototype/`, `specify/`, `decisions/` e `cycles/`. O primeiro agente suportado é o [Claude Code](https://claude.com/claude-code).
+Enquanto isso, para testar a partir de um clone deste repositório (Node 22 ou mais novo):
+
+```bash
+cd /pasta/do/seu/projeto
+node /caminho/do/clone/uxtospec/bin/uxtospec.js install
+```
+
+A instalação começa com a triagem: terreno (greenfield ou brownfield), escopo, tipo de projeto, destino da spec e a demanda do primeiro ciclo. Depois ela cria:
+
+- `.uxtospec/`: o método (constituição, instruções para agentes, scripts) e a configuração do projeto (`config.yaml`), separados do trabalho;
+- as pastas de etapa (`discover/`, `define/`, `prototype/`, `specify/`, `decisions/`) e o primeiro ciclo em `cycles/<cycle>/cycle.yaml`;
+- um bloco no `.gitignore` que mantém o material bruto (`raw/`) e a chave de participantes fora do Git;
+- a ligação com o [Claude Code](https://claude.com/claude-code): um bloco no `CLAUDE.md` que carrega o método e a proteção do `raw/` no `.claude/settings.json`.
+
+Rodar de novo atualiza os arquivos do método sem tocar no trabalho nem na configuração. Para rodar sem perguntas, use flags (`--help` lista todas):
+
+```bash
+node bin/uxtospec.js install --yes --terrain brownfield --project-type system --demand full-redesign
+```
 
 ## Documentação
 
@@ -92,7 +110,7 @@ A documentação está em português por enquanto. A estrutura já está pronta 
 ## Roadmap
 
 - [x] **M0:** repositório, licença, documento mestre do método
-- [ ] **M1:** `npx uxtospec install` com triagem e criação da estrutura
+- [x] **M1:** `npx uxtospec install` com triagem e criação da estrutura
 - [ ] **M1.5:** IDs de rastreabilidade e `uxtospec check`
 - [ ] **M2:** etapa de descoberta com agentes
 - [ ] **M3:** etapa de definição

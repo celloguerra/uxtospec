@@ -20,6 +20,8 @@ Itens marcados `(local)` estão no `.gitignore` e nunca saem da máquina de quem
 ├── .uxtospec/                         # método + configuração do projeto
 │   ├── config.yaml                    # do projeto: terreno, escopo, tipo, destino, fontes (nunca sobrescrito)
 │   ├── constitution.md                # princípios do método (substituído na atualização)
+│   ├── AGENTS.md                      # instruções gerais para agentes (substituído na atualização)
+│   ├── manifest.json                  # versão do método e hash de cada arquivo instalado
 │   ├── templates/                     # templates dos documentos (substituído na atualização)
 │   ├── agents/                        # instruções dos agentes por etapa (substituído na atualização)
 │   ├── scripts/                       # scripts do método (substituído na atualização)
@@ -125,17 +127,19 @@ As fontes mantêm o mesmo contrato interno (`INSTRUCTIONS.md`, `raw/`, `processe
 | --- | --- | --- |
 | `config.yaml` | Projeto | Nunca tocado |
 | `local/` | Pessoa que trabalha no projeto | Nunca tocado (e nunca versionado) |
-| `constitution.md`, `templates/`, `agents/`, `scripts/` | Método | Substituídos pela nova versão |
+| `constitution.md`, `AGENTS.md`, `templates/`, `agents/`, `scripts/` | Método | Substituídos pela nova versão, exceto os arquivos editados localmente (detectados pelo `manifest.json`), que são mantidos com aviso |
+| `manifest.json` | Instalador | Regravado a cada instalação |
 
 Exemplo de `config.yaml`. O esquema exato é definido no M1.
 
 ```yaml
-uxtospec: 0.1.0              # versão do método instalada
+created_with: 0.1.0          # versão do UXtoSpec que criou o projeto (a versão instalada fica no manifest.json)
 language: pt-BR              # idioma do conteúdo do projeto
 terrain: brownfield          # greenfield | brownfield
 scope: system                # system | feature
 project_type: system         # TODO(decisão): taxonomia de tamanho de projeto
 target: dev-team             # dev-team | openspec | spec-kit | bmad | vibe-coding
+agents: [claude-code]
 sources: [code, documentation, interviews, support-tickets, heuristic-evaluation, usage-data]
 ```
 
@@ -143,6 +147,7 @@ Exemplo de `cycle.yaml`:
 
 ```yaml
 id: 2026-11-03-full-redesign
+opened: 2026-11-03
 demand: full-redesign        # adjustment | new-feature | new-product | full-redesign
 track: full                  # sugerida por projeto × demanda; trocar exige decisão registrada
 stages: [discover, define, prototype, validate, specify]
@@ -180,7 +185,7 @@ O mesmo slug de fatia é usado em `cycles/<cycle>/slices/`, em `prototype/app/sr
 - **Links** ficam em `raw/links.md`, um por linha, com data de acesso. Páginas importantes ganham uma cópia em `.md` no `raw/`, porque a web muda.
 - **Conversões** de PDF, .docx e planilhas vão para `raw/_converted/<mesmo-nome>.md`. Conversão continua sendo bruto: não é análise nem anonimização. O cabeçalho aponta o original e a ferramenta usada.
 
-O `.gitignore` do template sai com:
+O instalador acrescenta ao `.gitignore` um bloco marcado (`# uxtospec:start` … `# uxtospec:end`), sem tocar no resto do arquivo:
 
 ```
 **/raw/*
@@ -194,8 +199,8 @@ O `.gitkeep` mantém a pasta vazia no repositório, para que a estrutura exista 
 
 O agente só lê o `raw/`. Três camadas garantem isso:
 
-1. **Permissão do agente.** No Claude Code, uma regra `deny` de `Edit` para `**/raw/**` no `.claude/settings.json`. O adaptador de cada ferramenta traduz esta camada.
-2. **Hook.** Um `PreToolUse` que recusa escrita em `raw/`, inclusive por comando de shell (`sed -i`, `mv`, `cp`), que a regra de permissão não cobre.
+1. **Permissão do agente.** No Claude Code, regras `deny` no `.claude/settings.json`: `Edit(**/raw/**)`, e `Read` e `Edit` de `.uxtospec/local/**` (a chave de participantes). O adaptador de cada ferramenta traduz esta camada.
+2. **Hook.** Um `PreToolUse` (`.uxtospec/scripts/guard-raw.mjs`) que recusa escrita em `raw/` e em `.uxtospec/local/`, inclusive por comando de shell (`sed -i`, `mv`, `cp`, redirecionamento), que a regra de permissão não cobre.
 3. **Sistema operacional.** A CLI tira a permissão de escrita do `raw/` depois de importar (`chmod -R a-w`) e devolve só durante `uxtospec import` e `uxtospec source update`. No Windows, `attrib +R` se for simples; senão, valem só as camadas 1 e 2. TODO(decisão): confirmar no M1.
 
 ## Rastreabilidade
