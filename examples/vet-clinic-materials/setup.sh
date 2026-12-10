@@ -39,3 +39,9 @@ if [ -f cycles/2026-12-10-schedule-redesign/validate/owner-confirmation/round-02
   $UX import "$M/sessions/r02/r02 session June Park.md" --round owner-confirmation/02 \
     --new-participant user --name "June Park" --date 2026-12-17 --consent "notes and internal use"
 fi
+if [ -f cycles/2026-12-10-schedule-redesign/validate/front-desk-schedule/round-01/round.yaml ]; then
+  $UX import "$M/sessions/fd-r01/fd-r01 session Rosa Lima.md" --round front-desk-schedule/01 \
+    --new-participant user --name "Rosa Lima" --date 2026-12-21 --consent "notes and internal use"
+  $UX import "$M/sessions/fd-r01/fd-r01 session Caio Nunes.md" --round front-desk-schedule/01 \
+    --new-participant user --name "Caio Nunes" --date 2026-12-21 --consent "notes and internal use"
+fi

@@ -1,7 +1,7 @@
 # Spec: appointment-confirmation
 
 Cycle: 2026-12-10-schedule-redesign. Delta type: new capability (the whole spec is added).
-Slices: owner-confirmation (approved, round 02). front-desk-schedule: planned.
+Slices: owner-confirmation (approved, round 02).
 Prototype: `cycles/2026-12-10-schedule-redesign/validate/owner-confirmation/round-02/prototype.html` (tag `proto/2026-12-10-schedule-redesign/owner-confirmation/r02`).
 Behavior record: [behavior-record.md](behavior-record.md).
 
@@ -92,7 +92,7 @@ Origin: P-02, FL-01
 1. Free cancellation until 24 hours before the start; after that, half the visit fee (DEC-0001).
 2. The link is open while the visit is ahead and not cancelled.
 3. Cancelling with a fee always takes a second, deliberate tap on a button that names the cost (DEC-0005).
-4. The system never cancels an appointment on its own (FL-01 rule 5): specified with slice front-desk-schedule.
+4. The system never cancels an appointment on its own (FL-01 rule 5): see [schedule](../schedule/spec.md), R-010.
 
 ## States and exceptions
 

@@ -1,6 +1,6 @@
 # Slice: front-desk-schedule
 
-Status: validating
+Status: specified
 
 ## Goal
 
