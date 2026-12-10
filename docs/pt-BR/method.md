@@ -102,6 +102,7 @@ Marcadas no texto como `TODO(decisão)`:
 4. Coleta de dados de uso ([01-discover.md](01-discover.md#3-fontes)).
 5. Formato de cada adaptador de destino ([05-specify.md](05-specify.md#saída-por-destino)).
 6. Templates de `spec.md`, `behavior-record.md` e `spec-delta/` ([05-specify.md](05-specify.md#conteúdo-da-spec)).
-7. Registro central de perguntas em aberto e a regra R → P e/ou V no `check` ([traceability.md](traceability.md)).
+7. Registro central de perguntas em aberto e a regra R → P e/ou V no `check` ([traceability.md](traceability.md#uxtospec-check)).
 8. Escopo no projeto ou no ciclo (acima).
 9. Proteção do `raw/` no Windows ([folder-structure.md](folder-structure.md#proteção-do-raw-contra-escrita)).
+10. Nome canônico dos campos dos itens (`Origem:` ou `Origin:`) ([traceability.md](traceability.md#formato-de-um-item)).

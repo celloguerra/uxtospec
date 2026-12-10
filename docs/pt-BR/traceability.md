@@ -48,7 +48,7 @@ Todo item rastreável tem um ID imutável, com prefixo por tipo. Os links entre 
 
 Códigos de fonte: `INT` (interviews), `DOC` (documentation), `COD` (code), `SUP` (support-tickets), `HEU` (heuristic-evaluation), `USE` (usage-data). No greenfield: `CON` (constraints), `REV` (reviews), `CMP` (competitors), `CUR` (current-solution).
 
-TODO(decisão): as perguntas em aberto (Q) nascem onde a lacuna aparece. Falta decidir se existe também um registro central de perguntas (por exemplo `discover/questions.md`) ou só o índice gerado pelo `uxtospec check`.
+TODO(decisão): as perguntas em aberto (Q) nascem onde a lacuna aparece. Falta decidir se existe também um registro central de perguntas (por exemplo `discover/questions.md`) ou só um índice gerado pelo `uxtospec check`.
 
 ### Regras dos IDs
 
@@ -72,6 +72,10 @@ Usuários do financeiro refazem a aprovação quando o pedido muda de centro de 
 Origem: discover/sources/interviews/raw/2026-11-03_interview_U-04.md (12:40–14:05)
 ```
 
+Campos que o `check` lê dentro de um item: `Origem:`, `Status:` (`active` ou `deprecated`) e, nas divergências, `Classe:` (`aligned`, `gap`, `conflict` ou `hidden-rule`). Os campos podem vir em negrito (`**Origem:**`) e também são aceitos em inglês (`Origin:`, `Class:`). TODO(decisão): nome canônico dos campos. A regra de idioma pede inglês para o que é contrato, e os documentos usam `Origem:` desde o início.
+
+O item vai do título com ID até o próximo título do mesmo nível ou acima. Decisões são a exceção: o ID vem do nome do arquivo (`decisions/0007-orders-slice-scope.md` é `DEC-0007`). IDs dentro de blocos de código são exemplos e não contam como definição nem como referência.
+
 Formatos da linha `Origem:`:
 
 | De onde vem | Formato |
@@ -84,16 +88,31 @@ Formatos da linha `Origem:`:
 
 ## `uxtospec check`
 
-O `check` é a constituição do método aplicada por máquina. Ele confere:
+O `check` é a constituição do método aplicada por máquina. Ele lê todos os markdown do projeto, menos `raw/` e `.uxtospec/`, e sai com código 1 se houver erro.
 
-- que cada ID é único no projeto;
-- que cada ID citado existe;
-- que todo F aponta para um caminho de `raw/` (o arquivo pode não existir na máquina de quem só tem o Git);
-- que todo P aponta para pelo menos um F ou D;
-- que todo R aponta para pelo menos um P e pelo menos um V, como pede o critério de saída da especificação. TODO(decisão): o registro de resolução das contradições propôs "pelo menos um P **ou** um V", e o `05` exige os dois. Falta escolher;
-- que nenhum caminho citado leva nome de pessoa, e que nenhum arquivo processado contém nomes listados na chave local de participantes.
+| Regra | Nível |
+| --- | --- |
+| Cada ID é definido uma vez só. Exceção: um requisito pode aparecer no `spec-delta/` de um ciclo e na spec canônica | Erro |
+| Todo ID citado existe | Erro |
+| Todo F tem `Origem:` com um caminho em `raw/` (o arquivo pode não existir na máquina de quem só tem o Git) | Erro |
+| Todo D tem uma classe válida | Erro |
+| Todo P cita pelo menos um F ou D | Erro |
+| Todo R cita pelo menos um P ou V | Erro |
+| Todo R cita um P **e** um V, como pede o critério de saída da especificação. TODO(decisão): o registro de 2026-12-10 propôs P **ou** V; o `05` exige os dois | Aviso |
+| Nenhum caminho do projeto (inclusive em `raw/`) e nenhum markdown processado contém um nome da chave local de participantes. A comparação ignora acentos, maiúsculas e separadores (`Ana Souza`, `ana-souza`). A mensagem cita o código, nunca o nome | Erro |
+| O item nasceu no lugar previsto pelo contrato de pastas (P em `define/problem-statements.md`, V em `findings.md` etc.) e o F está na pasta da sua fonte | Aviso |
+| D cita os F comparados; HMW, V, XP, FL, M e PER têm `Origem:` | Aviso |
+| Um item ativo cita um item `deprecated` | Aviso |
 
-O resultado inclui a matriz de rastreabilidade (R → P → F → origem), gerada, e não mantida à mão.
+```
+uxtospec check              # erros e avisos, com arquivo e linha
+uxtospec check --matrix     # e a matriz de rastreabilidade em markdown
+uxtospec next-id F-INT      # próximo ID livre do prefixo (F-INT-013, P-08, DEC-0003…)
+```
+
+A matriz (R → P e V → F → origem) é gerada a cada execução, e não mantida à mão. Para guardá-la, redirecione a saída para um arquivo.
+
+O `next-id` olha só a cópia local. Duas pessoas em branches diferentes ainda podem criar o mesmo ID: o `check` acusa a colisão depois do merge das duas, e a renumeração é manual.
 
 ## Anonimização
 

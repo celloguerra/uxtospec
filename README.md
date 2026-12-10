@@ -78,11 +78,12 @@ O pacote ainda não foi publicado no npm. Quando for:
 npx uxtospec install
 ```
 
-Enquanto isso, para testar a partir de um clone deste repositório (Node 22 ou mais novo):
+Enquanto isso, para testar a partir de um clone deste repositório (Node 22 ou mais novo), registre o comando `uxtospec` uma vez com o `npm link`. Ele passa a existir no seu terminal e no do agente:
 
 ```bash
+cd /caminho/do/clone/uxtospec && npm link
 cd /pasta/do/seu/projeto
-node /caminho/do/clone/uxtospec/bin/uxtospec.js install
+uxtospec install
 ```
 
 A instalação começa com a triagem: terreno (greenfield ou brownfield), escopo, tipo de projeto, destino da spec e a demanda do primeiro ciclo. Depois ela cria:
@@ -92,10 +93,16 @@ A instalação começa com a triagem: terreno (greenfield ou brownfield), escopo
 - um bloco no `.gitignore` que mantém o material bruto (`raw/`) e a chave de participantes fora do Git;
 - a ligação com o [Claude Code](https://claude.com/claude-code): um bloco no `CLAUDE.md` que carrega o método e a proteção do `raw/` no `.claude/settings.json`.
 
-Rodar de novo atualiza os arquivos do método sem tocar no trabalho nem na configuração. Para rodar sem perguntas, use flags (`--help` lista todas):
+Com o projeto andando, o `check` confere a cadeia de rastreabilidade (IDs únicos, origens, evidência dos problemas e requisitos, nomes de participantes vazando) e gera a matriz:
 
 ```bash
-node bin/uxtospec.js install --yes --terrain brownfield --project-type system --demand full-redesign
+uxtospec check --matrix
+```
+
+Rodar a instalação de novo atualiza os arquivos do método sem tocar no trabalho nem na configuração. Para rodar sem perguntas, use flags (`--help` lista todas):
+
+```bash
+uxtospec install --yes --terrain brownfield --project-type system --demand full-redesign
 ```
 
 ## Documentação
@@ -111,7 +118,7 @@ A documentação está em português por enquanto. A estrutura já está pronta 
 
 - [x] **M0:** repositório, licença, documento mestre do método
 - [x] **M1:** `npx uxtospec install` com triagem e criação da estrutura
-- [ ] **M1.5:** IDs de rastreabilidade e `uxtospec check`
+- [x] **M1.5:** IDs de rastreabilidade e `uxtospec check`
 - [ ] **M2:** etapa de descoberta com agentes
 - [ ] **M3:** etapa de definição
 - [ ] **M4:** starter de protótipo e plano de fatiamento
