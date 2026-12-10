@@ -5,6 +5,9 @@ import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { check, matrix } from './check.js'
 import { nextId } from './ids.js'
+import { importFiles, importLinks } from './import.js'
+import { LOCK_SUPPORTED } from './raw.js'
+import { updateCode } from './source.js'
 import { install, isInstalled, VERSION } from './install.js'
 import { createPrompter } from './prompt.js'
 import { defaultCycleSlug, isSlug, QUESTIONS, resolveAnswers } from './triage.js'
@@ -15,6 +18,10 @@ Uso:
   npx uxtospec install [opções]     instala ou atualiza o método no projeto
   npx uxtospec check [--matrix]     confere IDs, origens e anonimização
   npx uxtospec next-id <prefixo>    próximo ID livre (ex.: F-INT, P, R, DEC)
+  npx uxtospec import <arquivo...> --source <fonte> [opções]
+                                    traz material bruto para o raw/ da fonte
+  npx uxtospec source update code [--repo <url>]
+                                    clona ou atualiza o código analisado
 
 Opções do install:
   --dir <pasta>            pasta do projeto (padrão: a pasta atual)
@@ -25,6 +32,23 @@ Opções do install:
   --demand <valor>         adjustment | new-feature | new-product | full-redesign
   --cycle <slug>           slug do primeiro ciclo (padrão: <data>-<demanda>)
   --yes                    não perguntar nada: usa as flags e, onde faltar, o padrão
+
+Opções do import:
+  --source <fonte>         fonte ativa no config.yaml (interviews, documentation…)
+  --new-participant <tipo> pessoa nova: user | stakeholder (recebe U-NN ou S-NN)
+  --name "<nome>"          nome da pessoa nova; fica só na chave local, fora do Git
+  --participant <código>   pessoa já registrada (ex.: U-04)
+  --consent "<texto>"      o que a pessoa autorizou (chave local)
+  --discard-by <data>      data prevista de descarte do bruto (chave local)
+  --kind <tipo>            tipo do material no nome do arquivo (padrão pela fonte)
+  --date <AAAA-MM-DD>      data do material (padrão: data do arquivo)
+  --link <url>             registra um link em raw/links.md (pode repetir)
+  --note "<texto>"         nota curta junto aos links
+
+Opções do source update code:
+  --repo <url>             repositório a clonar (sem --repo, atualiza todos os registrados)
+  --as <nome>              nome da pasta em raw/ (padrão: nome do repositório)
+  --ref <branch|tag>       branch ou tag a analisar
 
 Opções do check:
   --dir <pasta>            pasta do projeto (padrão: a pasta atual)
@@ -149,6 +173,40 @@ function runNextId(flags, prefix) {
   return 0
 }
 
+function printReport(report) {
+  for (const [action, path] of report) console.log(`  ${action.padEnd(32)} ${path}`)
+  if (!LOCK_SUPPORTED) console.log('\nAviso: no Windows o raw/ não é travado pelo sistema; valem a permissão do agente e o hook.')
+}
+
+function runImport(flags, files) {
+  const root = projectRoot(flags)
+  const report = flags.link
+    ? importLinks(root, flags.link, { source: flags.source, note: flags.note })
+    : importFiles(root, files, {
+        source: flags.source,
+        kind: flags.kind,
+        date: flags.date,
+        participant: flags.participant?.toUpperCase(),
+        newParticipant: flags['new-participant'],
+        name: flags.name,
+        contact: flags.contact,
+        consent: flags.consent,
+        discardBy: flags['discard-by'],
+      })
+  printReport(report)
+  console.log('\nO raw/ continua fora do Git e travado contra escrita. Próximo passo: processar o material (skill uxtospec-process-source).')
+  return 0
+}
+
+function runSource(flags, args) {
+  const [action, source] = args
+  if (action !== 'update' || source !== 'code') {
+    throw new Error('Uso: uxtospec source update code [--repo <url>] [--as <nome>] [--ref <branch>]')
+  }
+  printReport(updateCode(projectRoot(flags), { repo: flags.repo, name: flags.as, ref: flags.ref }))
+  return 0
+}
+
 export async function main(argv) {
   let parsed
   try {
@@ -165,6 +223,20 @@ export async function main(argv) {
         cycle: { type: 'string' },
         yes: { type: 'boolean', short: 'y' },
         matrix: { type: 'boolean' },
+        source: { type: 'string' },
+        'new-participant': { type: 'string' },
+        name: { type: 'string' },
+        participant: { type: 'string' },
+        contact: { type: 'string' },
+        consent: { type: 'string' },
+        'discard-by': { type: 'string' },
+        kind: { type: 'string' },
+        date: { type: 'string' },
+        link: { type: 'string', multiple: true },
+        note: { type: 'string' },
+        repo: { type: 'string' },
+        as: { type: 'string' },
+        ref: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
         version: { type: 'boolean', short: 'v' },
       },
@@ -190,6 +262,8 @@ export async function main(argv) {
     if (command === 'install') return await runInstall(flags)
     if (command === 'check') return runCheck(flags)
     if (command === 'next-id') return runNextId(flags, positionals[1])
+    if (command === 'import') return runImport(flags, positionals.slice(1))
+    if (command === 'source') return runSource(flags, positionals.slice(1))
     console.error(`Comando desconhecido: ${command}\n`)
     console.log(HELP)
     return 1
