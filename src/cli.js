@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util'
 import { check, matrix } from './check.js'
 import { nextId } from './ids.js'
 import { importFiles, importLinks } from './import.js'
+import { initPrototype, publish } from './prototype.js'
 import { LOCK_SUPPORTED } from './raw.js'
 import { updateCode } from './source.js'
 import { install, isInstalled, VERSION } from './install.js'
@@ -22,6 +23,9 @@ Usage:
                                     bring raw material into the source's raw/
   npx uxtospec source update code [--repo <url>]
                                     clone or update the analyzed code
+  npx uxtospec prototype init       create the prototype app in prototype/app/
+  npx uxtospec publish <slice> [--round <n>]
+                                    build the slice into one prototype.html for a validation round
 
 install options:
   --dir <folder>           project folder (default: current folder)
@@ -50,6 +54,9 @@ source update code options:
   --repo <url>             repository to clone (without --repo, updates all registered ones)
   --as <name>              folder name in raw/ (default: repository name)
   --ref <branch|tag>       branch or tag to analyze
+
+publish options:
+  --round <n>              round number (default: the next one)
 
 check options:
   --dir <folder>           project folder (default: current folder)
@@ -206,6 +213,19 @@ function runImport(flags, files) {
   return 0
 }
 
+function runPrototype(flags, args) {
+  if (args[0] !== 'init') throw new Error('Usage: uxtospec prototype init')
+  printReport(initPrototype(projectRoot(flags)))
+  console.log('\nNext: cd prototype/app && npm install && npm run dev')
+  return 0
+}
+
+function runPublish(flags, slice) {
+  printReport(publish(projectRoot(flags), slice, { round: flags.round }))
+  console.log('\nCommit the round folder. Send prototype.html to the participants, or open it yourself: it runs from disk.')
+  return 0
+}
+
 function runSource(flags, args) {
   const [action, source] = args
   if (action !== 'update' || source !== 'code') {
@@ -246,6 +266,7 @@ export async function main(argv) {
         repo: { type: 'string' },
         as: { type: 'string' },
         ref: { type: 'string' },
+        round: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
         version: { type: 'boolean', short: 'v' },
       },
@@ -273,6 +294,8 @@ export async function main(argv) {
     if (command === 'next-id') return runNextId(flags, positionals[1])
     if (command === 'import') return runImport(flags, positionals.slice(1))
     if (command === 'source') return runSource(flags, positionals.slice(1))
+    if (command === 'prototype') return runPrototype(flags, positionals.slice(1))
+    if (command === 'publish') return runPublish(flags, positionals[1])
     console.error(`Unknown command: ${command}\n`)
     console.log(HELP)
     return 1
