@@ -1,0 +1,35 @@
+{
+  "name": "uxtospec",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Método de UX guiado por evidências que termina numa especificação de software rastreável.",
+  "keywords": [
+    "ux",
+    "ux-research",
+    "double-diamond",
+    "spec-driven-development",
+    "specification",
+    "prototyping",
+    "usability-testing",
+    "claude-code"
+  ],
+  "license": "MIT",
+  "author": "Marcelo Guerra (https://github.com/celloguerra)",
+  "homepage": "https://github.com/celloguerra/uxtospec#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/celloguerra/uxtospec.git"
+  },
+  "bugs": {
+    "url": "https://github.com/celloguerra/uxtospec/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [],
+  "scripts": {
+    "test": "node scripts/check-text.mjs",
+    "check:text": "node scripts/check-text.mjs"
+  }
+}
