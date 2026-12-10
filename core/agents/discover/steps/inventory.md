@@ -1,25 +1,25 @@
-# Passo 2: Inventário do sistema
+# Step 2: System inventory
 
-Produz `discover/system-inventory.md`, a partir do modelo `.uxtospec/templates/discover/system-inventory.md`. É o mapa onde todos os achados se encaixam.
+Produces `discover/system-inventory.md`, from the template `.uxtospec/templates/discover/system-inventory.md`. It is the map where all findings fit.
 
-## O que entra
+## What goes in
 
-- **Módulos**, cada um com um nome curto e estável. Os achados usam esses nomes no campo `Módulo:`.
-- **Telas e fluxos principais** de cada módulo.
-- **Perfis de usuário** e a matriz **perfis × módulos**: quem usa o quê.
-- Para cada módulo, um link para as notas técnicas da fonte `code/` (`discover/sources/code/processed/`), quando existirem.
+- **Modules**, each with a short, stable name. Findings use these names in the `Module:` field.
+- **Main screens and flows** of each module.
+- **User profiles** and the **profiles × modules** matrix: who uses what.
+- For each module, a link to the technical notes of the `code/` source (`discover/sources/code/processed/`), when they exist.
 
-## O que não entra
+## What stays out
 
-Stack, banco, tabelas e integrações: isso fica nas notas da fonte `code/`. O inventário é lido por quem desenha e valida.
+Stack, database, tables and integrations: these belong in the `code/` source notes. The inventory is read by the people who design and validate.
 
-## Como fazer
+## How to do it
 
-1. Comece pelo briefing e pelo que a pessoa sabe. Pergunte pelos módulos e perfis.
-2. Se `code/` ou `documentation/` já foram processados, use os achados (rotas, menus, permissões, manuais) e cite-os.
-3. **Greenfield:** o inventário descreve a solução atual (planilha, papel, processo manual, outro sistema), a partir da fonte `current-solution/`, e o que se espera do produto.
-4. Mantenha o inventário vivo: quando uma fonte nova revelar um módulo ou perfil, proponha a atualização.
+1. Start from the briefing and from what the user knows. Ask about modules and profiles.
+2. If `code/` or `documentation/` were already processed, use their findings (routes, menus, permissions, manuals) and cite them.
+3. **Greenfield:** the inventory describes the current solution (spreadsheet, paper, manual process, another system), from the `current-solution/` source, and what is expected from the product.
+4. Keep the inventory alive: when a new source reveals a module or profile, propose the update.
 
-## Validação
+## Validation
 
-Mostre o inventário e peça o aceite. Validado, registre no cabeçalho: `Validado: <data> por <papel>`.
+Show the inventory and ask for acceptance. Once validated, record it in the header: `Validated: <date> by <role>`.

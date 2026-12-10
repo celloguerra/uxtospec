@@ -1,19 +1,19 @@
-# Fonte: usage-data (F-USE)
+# Source: usage-data (F-USE)
 
-Analytics, logs, funis, abandono, telas pouco usadas.
+Analytics, logs, funnels, drop-off, rarely used screens.
 
-TODO(decisão): como coletar os dados de uso. Por enquanto, processe o que a pessoa importar.
+TODO(decision): how to collect usage data. For now, process what the user imports.
 
-> Arquivo do método: é substituído quando o UXtoSpec é atualizado. O que é específico do projeto vai no `INSTRUCTIONS.md` da pasta da fonte.
+> Method file: it is replaced when UXtoSpec is updated. What is specific to the project goes in the `INSTRUCTIONS.md` of the source folder.
 
-## O que extrair
+## What to extract
 
-- Um achado por fato quantitativo: a métrica, o valor, o período, o recorte (perfil, módulo, tela) e de onde veio (ferramenta, consulta).
-- Funis: em que passo as pessoas abandonam, e quantas.
-- O que **não é usado** também é achado.
+- One finding per quantitative fact: the metric, the value, the period, the segment (profile, module, screen) and where it came from (tool, query).
+- Funnels: at which step people drop off, and how many.
+- What is **not used** is also a finding.
 
-## Cuidados
+## Watch out
 
-- Nada de identificador de usuário, e-mail ou IP no processado: só agregados.
-- Número sem contexto engana. Registre o período e o tamanho da amostra.
-- Esses números são a linha de base das métricas HEART da Definição: guarde o valor exato.
+- No user identifier, email or IP in the processed file: aggregates only.
+- A number without context misleads. Record the period and the sample size.
+- These numbers are the baseline for the HEART metrics in Definition: keep the exact value.

@@ -1,14 +1,14 @@
-# Fonte: reviews (F-REV) — greenfield
+# Source: reviews (F-REV) — greenfield
 
-Avaliações de concorrentes em lojas de apps, fóruns, reclamações públicas: as dores do mercado.
+Competitor reviews in app stores, forums, public complaints: the market's pain points.
 
-> Arquivo do método: é substituído quando o UXtoSpec é atualizado. O que é específico do projeto vai no `INSTRUCTIONS.md` da pasta da fonte.
+> Method file: it is replaced when UXtoSpec is updated. What is specific to the project goes in the `INSTRUCTIONS.md` of the source folder.
 
-## O que extrair
+## What to extract
 
-- Agrupe por tema e produto, com a frequência, como nos tickets de suporte.
-- Um achado por tema, com 2 ou 3 exemplos curtos e anonimizados (sem nome de quem escreveu).
+- Group by theme and product, with frequency, as with support tickets.
+- One finding per theme, with 2 or 3 short, anonymized examples (no author names).
 
-## Cuidados
+## Watch out
 
-- Avaliação pública tem viés: quem escreve costuma estar muito satisfeito ou muito insatisfeito. Registre isso como limite da fonte.
+- Public reviews are biased: those who write tend to be very satisfied or very dissatisfied. Record this as a limit of the source.

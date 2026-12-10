@@ -1,62 +1,63 @@
-# Processar material bruto (raw/ → processed/)
+# Process raw material (raw/ → processed/)
 
-O procedimento é o mesmo para todas as fontes. O que muda de uma fonte para outra está em `sources/<fonte>.md` e no `INSTRUCTIONS.md` da pasta da fonte, que traz o que é específico do projeto.
+The procedure is the same for every source. What changes from one source to another is in `sources/<source>.md` and in the source folder's `INSTRUCTIONS.md`, which holds what is specific to the project.
 
-> Arquivo do método: é substituído quando o UXtoSpec é atualizado.
+> Method file: it is replaced when UXtoSpec is updated.
 
-## Antes de começar
+## Before you start
 
-1. Pergunte qual fonte e qual material processar, se a pessoa não disse. Liste o que está em `discover/sources/<fonte>/raw/` e ainda não tem arquivo correspondente em `processed/`.
-2. Leia, nesta ordem: `sources/<fonte>.md` (deste método), `discover/sources/<fonte>/INSTRUCTIONS.md` (do projeto) e `discover/briefing.md` (para saber o que a descoberta precisa responder).
-3. **Um arquivo por vez.** Processe um, mostre o resultado, espere a revisão e só então passe ao próximo.
+1. If the user did not say, ask which source and which material to process. List what is in `discover/sources/<source>/raw/` and has no matching file in `processed/` yet.
+2. Read, in this order: `sources/<source>.md` (from this method), `discover/sources/<source>/INSTRUCTIONS.md` (from the project) and `discover/briefing.md` (to know what discovery needs to answer).
+3. **One file at a time.** Process one, show the result, wait for the review, and only then move to the next.
 
-## Leitura
+## Reading
 
-- Leia o arquivo em `raw/`. Se existir uma versão em `raw/_converted/` (PDF, .docx e afins já convertidos), leia essa. Se não houver conversão e você não conseguir ler o formato, peça à pessoa para instalar `markitdown` ou `pandoc` e importar de novo, ou para exportar em .md ou .txt.
-- **Nunca escreva em `raw/`** e nunca leia `.uxtospec/local/`.
+- Read the file in `raw/`. If there is a version in `raw/_converted/` (PDF, .docx and similar, already converted), read that one. If there is no conversion and you cannot read the format, ask the user to install `markitdown` or `pandoc` and import again, or to export as .md or .txt.
+- **Never write to `raw/`** and never read `.uxtospec/local/`.
 
-## Escrita
+## Writing
 
-Um arquivo processado por arquivo bruto, em `discover/sources/<fonte>/processed/`, com o nome do bruto em kebab-case e minúsculas: `2026-11-03_interview_U-04.md` vira `2026-11-03-interview-u-04.md`. Use o modelo `.uxtospec/templates/discover/processed.md`.
+One processed file per raw file, in `discover/sources/<source>/processed/`, named after the raw file in lowercase kebab-case: `2026-11-03_interview_U-04.md` becomes `2026-11-03-interview-u-04.md`. Use the template `.uxtospec/templates/discover/processed.md`.
 
-Cada achado:
+Each finding:
 
 ```markdown
-### F-INT-012 — Título curto que diz o achado
+### F-INT-012 — Short title that states the finding
 
-Participante: U-04 (usuário, papel: analista financeiro)
-Módulo: aprovação de pedidos
+Participant: U-04 (user, role: financial analyst)
+Module: order approval
 Status: draft
 
-O que foi dito, observado ou encontrado, em poucas frases, no idioma do projeto.
+What was said, observed or found, in a few sentences, in the project's language.
 
-> "Trecho curto, literal, com nomes trocados por [papel]."
+> "Short, literal excerpt, with names replaced by [role]."
 
-Origem: discover/sources/interviews/raw/2026-11-03_interview_U-04.md (12:40–14:05)
+Origin: discover/sources/interviews/raw/2026-11-03_interview_U-04.md (12:40–14:05)
 ```
 
-- **ID:** rode `uxtospec next-id F-<CÓDIGO>` para cada achado. Nunca conte à mão. Códigos: INT, DOC, COD, SUP, HEU, USE, CON, REV, CMP, CUR.
-- **Status: draft.** Todo achado nasce em `draft`. Só a pessoa promove para `active`, depois de revisar. Nunca marque `active` por conta própria.
-- **Origem:** o caminho do arquivo **original** em `raw/`, relativo ao projeto, mais o trecho: tempo (entrevistas e gravações), página ou seção (documentos), linha (código, planilhas). Se você leu a versão convertida, cite o original e a página ou seção.
-- **Módulo:** use os nomes do `system-inventory.md`, quando ele existir.
-- **Um achado, uma ideia.** Achados pequenos se combinam depois; achados grandes não se separam bem.
+- **ID:** run `uxtospec next-id F-<CODE>` for each finding. Never count by hand. Codes: INT, DOC, COD, SUP, HEU, USE, CON, REV, CMP, CUR.
+- **Status: draft.** Every finding starts as `draft`. Only the user promotes it to `active`, after review. Never mark `active` on your own.
+- **Origin:** the path of the **original** file in `raw/`, relative to the project, plus the excerpt: time (interviews and recordings), page or section (documents), line (code, spreadsheets). If you read the converted version, cite the original and the page or section.
+- **Module:** use the names from `system-inventory.md`, when it exists.
+- **One finding, one idea.** Small findings combine later. Large findings do not split well.
+- **Language:** write the finding content in the project's language (`language` in `.uxtospec/config.yaml`). Field names (`Participant`, `Module`, `Type`, `Status`, `Origin`) stay in English.
 
-## Anonimização
+## Anonymization
 
-- Pessoas viram papéis e códigos. O participante do arquivo é o código no nome do arquivo (`U-04`). Pergunte à pessoa o papel dele, se não estiver claro no material.
-- Outras pessoas citadas no material viram papéis: "o gestor da área", "uma colega do financeiro". Nunca o nome.
-- Cuidado com grupos pequenos: "o diretor financeiro" identifica uma pessoa só. Prefira um papel mais genérico.
-- Citações literais só curtas, e com nomes trocados por `[papel]`.
-- Nada de e-mail, telefone, documento, endereço ou identificador de usuário no processado.
+- People become roles and codes. The file's participant is the code in the file name (`U-04`). Ask the user for their role if the material does not make it clear.
+- Other people mentioned in the material become roles: "the area manager", "a colleague from finance". Never the name.
+- Watch out for small groups: "the CFO" identifies a single person. Prefer a more generic role.
+- Literal quotes only if short, with names replaced by `[role]`.
+- No email, phone, ID document, address or user identifier in the processed file.
 
-## Evidência
+## Evidence
 
-- Só é achado o que está no material. Interpretação sua vai como hipótese (`H-NN`, no relatório) ou pergunta (`Q-NN`), nunca como achado.
-- Achado que contradiz outro achado não é corrigido: os dois ficam, e a contradição vai para o mapa de divergências.
-- Se o material não responde a uma pergunta do briefing, registre isso no fim do arquivo processado, na seção "Lacunas".
+- Only what is in the material is a finding. Your interpretation goes in as a hypothesis (`H-NN`, in the report) or a question (`Q-NN`), never as a finding.
+- A finding that contradicts another finding is not corrected: both stay, and the contradiction goes to the divergence map.
+- If the material does not answer a briefing question, record it at the end of the processed file, in the "Gaps" section.
 
-## Ao terminar o arquivo
+## When the file is done
 
-1. Rode `uxtospec check` e corrija os erros.
-2. Mostre à pessoa: quantos achados, os títulos e as lacunas.
-3. Peça a revisão: ela pode corrigir, descartar (`Status: deprecated`) ou aprovar. Aprovado, troque os achados revisados para `Status: active`, só os que ela aprovou.
+1. Run `uxtospec check` and fix the errors.
+2. Show the user: how many findings, their titles and the gaps.
+3. Ask for review: the user can correct, discard (`Status: deprecated`) or approve. Once approved, switch the reviewed findings to `Status: active`, only the ones the user approved.

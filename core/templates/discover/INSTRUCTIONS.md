@@ -1,18 +1,18 @@
-# Fonte: {{source}}
+# Source: {{source}}
 
-Instruções do **projeto** para esta fonte. O procedimento geral está no método, em `.uxtospec/agents/discover/process-source.md` e `.uxtospec/agents/discover/sources/{{source}}.md`: o agente segue os dois e depois estas notas.
+**Project** instructions for this source. The general procedure is in the method, in `.uxtospec/agents/discover/process-source.md` and `.uxtospec/agents/discover/sources/{{source}}.md`: the agent follows both, then these notes.
 
-Este arquivo é do projeto e pode ser editado à vontade. O atualizador do método nunca o altera.
+This file belongs to the project and can be edited freely. The method updater never changes it.
 
 ## Material
 
-- `raw/`: material bruto, só local e somente leitura. Entra pela CLI: `uxtospec import <arquivo> --source {{source}}`.
-- `processed/`: achados anonimizados, com origem. É o que sobe para o repositório.
+- `raw/`: raw material, local only and read-only. It enters through the CLI: `uxtospec import <file> --source {{source}}`.
+- `processed/`: anonymized findings, with origin. This is what goes into the repository.
 
-## Notas do projeto
+## Project notes
 
-<!-- O que é específico deste projeto. Exemplos:
-- Termos e siglas do domínio e o que significam.
-- Recortes: "considerar só os tickets de 2025 em diante".
-- O que ignorar: "as reuniões de status semanais não são entrevistas".
+<!-- What is specific to this project. Examples:
+- Domain terms and acronyms and what they mean.
+- Cuts: "consider only tickets from 2025 onward".
+- What to ignore: "the weekly status meetings are not interviews".
 -->

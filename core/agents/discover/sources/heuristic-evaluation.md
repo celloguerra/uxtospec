@@ -1,20 +1,20 @@
-# Fonte: heuristic-evaluation (F-HEU)
+# Source: heuristic-evaluation (F-HEU)
 
-Avaliação heurística (as 10 heurísticas de Nielsen) e percurso cognitivo nas telas existentes; idealmente, também observação de uso real, mesmo por gravação de tela.
+Heuristic evaluation (Nielsen's 10 heuristics) and cognitive walkthrough of the existing screens. Ideally, also observation of real use, even through screen recordings.
 
-> Arquivo do método: é substituído quando o UXtoSpec é atualizado. O que é específico do projeto vai no `INSTRUCTIONS.md` da pasta da fonte.
+> Method file: it is replaced when UXtoSpec is updated. What is specific to the project goes in the `INSTRUCTIONS.md` of the source folder.
 
-## O que extrair
+## What to extract
 
-Um achado por problema de usabilidade, com:
+One finding per usability problem, with:
 
-- tela e módulo;
-- heurística violada (número e nome, ex.: `4. Consistência e padrões`) ou o passo do percurso cognitivo em que a pessoa falharia;
-- severidade na escala 0–4 de Nielsen (0 não é problema, 1 cosmético, 2 menor, 3 maior, 4 catastrófico);
-- avaliador: `designer` ou `agente (IA)`.
+- screen and module;
+- violated heuristic (number and name, e.g. `4. Consistency and standards`) or the cognitive walkthrough step where the user would fail;
+- severity on Nielsen's 0–4 scale (0 not a problem, 1 cosmetic, 2 minor, 3 major, 4 catastrophic);
+- evaluator: `designer` or `agent (AI)`.
 
-## Cuidados
+## Watch out
 
-- O material bruto é a avaliação do designer (notas, prints, gravação). Você organiza e redige.
-- Você pode ser o **segundo avaliador**, a partir dos prints: marque a nota como sua (`Avaliador: agente (IA)`). Notas 3 e 4 pedem pelo menos dois avaliadores.
-- Print com dado pessoal na tela: descreva sem reproduzir o dado.
+- The raw material is the designer's evaluation (notes, screenshots, recording). You organize and draft.
+- You can be the **second evaluator**, from the screenshots: mark the rating as yours (`Evaluator: agent (AI)`). Ratings 3 and 4 need at least two evaluators.
+- A screenshot with personal data on screen: describe it without reproducing the data.

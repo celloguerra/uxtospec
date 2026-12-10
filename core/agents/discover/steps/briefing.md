@@ -1,21 +1,21 @@
-# Passo 1: Briefing
+# Step 1: Briefing
 
-Produz `discover/briefing.md`, a partir do modelo `.uxtospec/templates/discover/briefing.md`.
+Produces `discover/briefing.md`, from the template `.uxtospec/templates/discover/briefing.md`.
 
-Sem briefing, a análise das fontes não prioriza nada. É o primeiro passo, e não depende de nenhuma fonte processada.
+Without a briefing, source analysis prioritizes nothing. It is the first step, and it does not depend on any processed source.
 
-## Como fazer
+## How to do it
 
-1. Entreviste a pessoa, uma pergunta por vez, e escreva com as palavras dela:
-   - Por que o projeto existe? Qual é o objetivo de negócio?
-   - Quais perguntas a descoberta precisa responder? (Peça de 3 a 7, concretas.)
-   - O que está fora do escopo?
-   - Quem são os stakeholders? (Como papéis, nunca nomes.)
-   - Quais são as restrições: prazo, tecnologia, regulação, orçamento, acesso a usuários?
-   - Quais fontes existem e quais não existem? (Compare com as fontes ativas no `config.yaml`.)
-2. Se ela já tiver um documento de briefing, peça para importar em `documentation/` e use como ponto de partida, citando-o.
-3. O que ela não souber responder vira pergunta (`Q-NN`) na seção "Perguntas em aberto".
+1. Interview the user, one question at a time, and write in their words:
+   - Why does the project exist? What is the business goal?
+   - Which questions must discovery answer? (Ask for 3 to 7, concrete.)
+   - What is out of scope?
+   - Who are the stakeholders? (As roles, never names.)
+   - What are the constraints: deadline, technology, regulation, budget, access to users?
+   - Which sources exist and which do not? (Compare with the active sources in `config.yaml`.)
+2. If the user already has a briefing document, ask them to import it into `documentation/` and use it as a starting point, citing it.
+3. What the user cannot answer becomes a question (`Q-NN`) in the "Open questions" section.
 
-## Validação
+## Validation
 
-Mostre o briefing e peça o aceite. Validado, registre no cabeçalho: `Validado: <data> por <papel>`.
+Show the briefing and ask for acceptance. Once validated, record it in the header: `Validated: <date> by <role>`.

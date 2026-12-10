@@ -1,10 +1,10 @@
-# Fonte: constraints (F-CON) — greenfield
+# Source: constraints (F-CON) — greenfield
 
-O que limita a solução de um produto novo: stack já decidida, integrações obrigatórias, normas técnicas, sistemas com que o produto precisa conversar.
+What limits the solution of a new product: a stack already decided, mandatory integrations, technical standards, systems the product must talk to.
 
-> Arquivo do método: é substituído quando o UXtoSpec é atualizado. O que é específico do projeto vai no `INSTRUCTIONS.md` da pasta da fonte.
+> Method file: it is replaced when UXtoSpec is updated. What is specific to the project goes in the `INSTRUCTIONS.md` of the source folder.
 
-## O que extrair
+## What to extract
 
-- Uma restrição por achado, com o motivo e quem a impõe (por papel).
-- Restrição negociável e restrição fixa são diferentes: registre qual é, ou crie uma pergunta.
+- One constraint per finding, with the reason and who imposes it (by role).
+- A negotiable constraint and a fixed constraint are different: record which one it is, or create a question.

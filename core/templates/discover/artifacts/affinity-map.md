@@ -1,7 +1,7 @@
-# Mapa de afinidade
+# Affinity map
 
-## <!-- Nome do grupo -->
+## <!-- Group name -->
 
-<!-- O que une os achados deste grupo, em uma frase. -->
+<!-- What ties this group's findings together, in one sentence. -->
 
-Achados: <!-- F-…, F-…, F-… -->
+Findings: <!-- F-…, F-…, F-… -->

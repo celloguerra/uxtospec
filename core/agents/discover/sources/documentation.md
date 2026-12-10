@@ -1,16 +1,16 @@
-# Fonte: documentation (F-DOC)
+# Source: documentation (F-DOC)
 
-Documentação do sistema: docs do repositório, ajuda, manuais, vídeos, especificações antigas, documentos de processo.
+System documentation: repository docs, help, manuals, videos, old specifications, process documents.
 
-> Arquivo do método: é substituído quando o UXtoSpec é atualizado. O que é específico do projeto vai no `INSTRUCTIONS.md` da pasta da fonte.
+> Method file: it is replaced when UXtoSpec is updated. What is specific to the project goes in the `INSTRUCTIONS.md` of the source folder.
 
-## O que extrair
+## What to extract
 
-- O que o sistema **deveria** fazer: regras, fluxos, permissões, cálculos, mensagens.
-- Quem é o público de cada documento e de quando ele é (data, versão). Documento desatualizado continua sendo evidência, mas do que se pensava na época: registre a data no achado.
+- What the system **should** do: rules, flows, permissions, calculations, messages.
+- Who each document is for and when it is from (date, version). An outdated document is still evidence, but of what people thought at the time: record the date in the finding.
 
-## Cuidados
+## Watch out
 
-- Uma regra por achado, com a página ou a seção na origem.
-- Documentação descreve intenção. Ela vai ser comparada com o código e com as conversas no mapa de divergências: não "corrija" um documento com o que você sabe de outra fonte.
-- Vídeos: trabalhe a partir da transcrição importada; a origem leva o tempo.
+- One rule per finding, with the page or section in the origin.
+- Documentation describes intent. It will be compared with the code and with conversations in the divergence map: do not "correct" a document with what you know from another source.
+- Videos: work from the imported transcript. The origin carries the timestamp.

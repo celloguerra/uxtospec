@@ -1,45 +1,45 @@
-# Relatório de descoberta
+# Discovery report
 
-Validado: <!-- AAAA-MM-DD por <papel> -->
+Validated: <!-- YYYY-MM-DD by <role> -->
 
-## 1. Objetivo e perguntas da descoberta
+## 1. Discovery goal and questions
 
-| Pergunta (do briefing) | Resposta curta | Evidência |
+| Question (from the briefing) | Short answer | Evidence |
 | --- | --- | --- |
-| | <!-- ou "lacuna: Q-NN" --> | <!-- IDs --> |
+| | <!-- or "gap: Q-NN" --> | <!-- IDs --> |
 
-## 2. Cobertura das fontes
+## 2. Source coverage
 
-| Fonte | Situação | Achados | Observação |
+| Source | State | Findings | Note |
 | --- | --- | --- | --- |
-| <!-- uma linha por fonte ativa --> | <!-- processada | parcial | indisponível --> | | <!-- motivo, se indisponível --> |
+| <!-- one line per active source --> | <!-- processed | partial | unavailable --> | | <!-- reason, if unavailable --> |
 
-## 3. Dores priorizadas
+## 3. Prioritized pain points
 
-1. **<!-- dor -->** — <!-- quem sofre, onde, impacto -->. Evidência: <!-- F-…, D-… -->
+1. **<!-- pain point -->** — <!-- who suffers, where, impact -->. Evidence: <!-- F-…, D-… -->
 
-## 4. Divergências
+## 4. Divergences
 
-<!-- Resumo por classe, com as regras escondidas em destaque. Link para divergence-map.md. -->
+<!-- Summary by class, with the hidden rules highlighted. Link to divergence-map.md. -->
 
-## 5. Artefatos
+## 5. Artifacts
 
-- [Mapa de afinidade](artifacts/affinity-map.md)
-- [Jornada atual](artifacts/current-journey.md)
-- Personas: <!-- links para artifacts/personas/ -->
+- [Affinity map](artifacts/affinity-map.md)
+- [Current journey](artifacts/current-journey.md)
+- Personas: <!-- links to artifacts/personas/ -->
 
-## 6. Lacunas e hipóteses
+## 6. Gaps and hypotheses
 
-### Perguntas em aberto
+### Open questions
 
-<!-- ### Q-NN — Pergunta
-Público: negócio | desenvolvimento | usuários
+<!-- ### Q-NN — Question
+Audience: business | development | users
 Status: open
 -->
 
-### Hipóteses
+### Hypotheses
 
-<!-- ### H-NN — Hipótese
-O que precisaria ser verdade: …
-Como verificar: …
+<!-- ### H-NN — Hypothesis
+What would have to be true: …
+How to verify: …
 -->

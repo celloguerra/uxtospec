@@ -1,15 +1,15 @@
-# Fonte: competitors (F-CMP) — greenfield
+# Source: competitors (F-CMP) — greenfield
 
-Avaliação competitiva de 2 a 4 concorrentes: como outros resolvem o mesmo problema.
+Competitive evaluation of 2 to 4 competitors: how others solve the same problem.
 
-> Arquivo do método: é substituído quando o UXtoSpec é atualizado. O que é específico do projeto vai no `INSTRUCTIONS.md` da pasta da fonte.
+> Method file: it is replaced when UXtoSpec is updated. What is specific to the project goes in the `INSTRUCTIONS.md` of the source folder.
 
-## O que extrair
+## What to extract
 
-- Por concorrente e por tarefa-chave do briefing: como ele resolve, onde funciona, onde falha (com heurística e severidade, como na avaliação heurística).
-- Um achado por padrão relevante, a favor ou contra.
+- Per competitor and per key task from the briefing: how it solves it, where it works, where it fails (with heuristic and severity, as in the heuristic evaluation).
+- One finding per relevant pattern, for or against.
 
-## Cuidados
+## Watch out
 
-- Mais de 4 concorrentes fica caro e confuso. Foque nos que o público de fato usa.
-- Padrão de concorrente é referência, não requisito.
+- More than 4 competitors gets costly and confusing. Focus on the ones the audience actually uses.
+- A competitor's pattern is a reference, not a requirement.

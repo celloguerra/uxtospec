@@ -1,36 +1,36 @@
-# Passo 5: Artefatos e relatório de descoberta
+# Step 5: Artifacts and discovery report
 
-Produz os artefatos em `discover/artifacts/` e o entregável da etapa, `discover/discovery-report.md`, a partir dos modelos em `.uxtospec/templates/discover/`.
+Produces the artifacts in `discover/artifacts/` and the stage deliverable, `discover/discovery-report.md`, from the templates in `.uxtospec/templates/discover/`.
 
-## Pré-requisitos
+## Prerequisites
 
-- Fontes processadas ou marcadas como indisponíveis.
-- Mapa de divergências validado.
-- Os achados que o relatório vai citar estão `active`. Liste os que ainda estão em `draft` e peça a revisão antes.
+- Sources processed or marked unavailable.
+- Divergence map validated.
+- The findings the report will cite are `active`. List the ones still in `draft` and ask for their review first.
 
-## 5a. Artefatos
+## 5a. Artifacts
 
-Um arquivo por artefato, todos com origem por ID. Proponha à pessoa quais fazem sentido para o projeto:
+One file per artifact, all with origin by ID. Propose to the user which ones make sense for the project:
 
-- `artifacts/affinity-map.md`: agrupamento dos achados por afinidade, com o nome de cada grupo e os F que ele reúne.
-- `artifacts/current-journey.md`: a jornada atual, passo a passo, com as dores de cada passo citando os achados.
-- `artifacts/personas/PER-NN.md` (`uxtospec next-id PER`): personas ou jobs to be done, cada uma apoiada em achados de mais de um participante. Persona sem evidência é hipótese.
+- `artifacts/affinity-map.md`: findings grouped by affinity, with each group's name and the F items it gathers.
+- `artifacts/current-journey.md`: the current journey, step by step, with each step's pain points citing the findings.
+- `artifacts/personas/PER-NN.md` (`uxtospec next-id PER`): personas or jobs to be done, each backed by findings from more than one participant. A persona without evidence is a hypothesis.
 
-## 5b. Relatório
+## 5b. Report
 
-O equivalente ao brief do BMAD. Seções:
+The equivalent of the BMAD brief. Sections:
 
-1. **Objetivo e perguntas da descoberta**, do briefing, com a resposta curta a cada pergunta (ou a lacuna).
-2. **Cobertura das fontes:** uma linha por fonte ativa: processada, parcial ou indisponível (com o motivo), número de achados.
-3. **Dores priorizadas:** as dores mais fortes, cada uma citando os achados e divergências que a sustentam. Critério de força: quantas fontes confirmam, frequência (tickets, dados de uso) e impacto relatado.
-4. **Divergências:** resumo por classe, com as regras escondidas em destaque.
-5. **Artefatos:** links para `artifacts/`.
-6. **Lacunas e hipóteses:** o que ainda não se sabe (`Q-NN`, com o público: negócio, desenvolvimento ou usuários) e o que se supõe (`H-NN`, com o que precisaria ser verdade e como verificar).
+1. **Discovery goal and questions**, from the briefing, with a short answer to each question (or the gap).
+2. **Source coverage:** one line per active source: processed, partial or unavailable (with the reason), number of findings.
+3. **Prioritized pain points:** the strongest pain points, each citing the findings and divergences that support it. Strength criteria: how many sources confirm it, frequency (tickets, usage data) and reported impact.
+4. **Divergences:** summary by class, with the hidden rules highlighted.
+5. **Artifacts:** links to `artifacts/`.
+6. **Gaps and hypotheses:** what is still unknown (`Q-NN`, with the audience: business, development or users) and what is assumed (`H-NN`, with what would have to be true and how to verify it).
 
-Tudo cita IDs. Nada entra sem origem.
+Everything cites IDs. Nothing goes in without an origin.
 
-## Validação
+## Validation
 
-1. Rode `uxtospec check`: nenhum erro, e nenhum aviso de item citando achado em `draft`.
-2. Repasse o critério de saída da etapa (em `discover.md`).
-3. Peça a validação do designer. Validado, registre no cabeçalho: `Validado: <data> por <papel>`.
+1. Run `uxtospec check`: no errors, and no warning about an item citing a finding in `draft`.
+2. Go over the stage exit criteria (in `discover.md`).
+3. Ask the designer for validation. Once validated, record it in the header: `Validated: <date> by <role>`.

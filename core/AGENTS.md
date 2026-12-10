@@ -1,33 +1,33 @@
-# UXtoSpec: instruções para agentes
+# UXtoSpec: instructions for agents
 
-Este projeto segue o método UXtoSpec: um processo de UX guiado por evidências que termina numa especificação de software rastreável. Siga a constituição (`.uxtospec/constitution.md`) em todo o trabalho.
+This project follows the UXtoSpec method: an evidence-driven UX process that ends in a traceable software specification. Follow the constitution (`.uxtospec/constitution.md`) in all work.
 
-> Arquivo do método: é substituído quando o UXtoSpec é atualizado.
+> Method file: it is replaced when UXtoSpec is updated.
 
-## Onde está cada coisa
+## Where things are
 
-| Caminho | O que é |
+| Path | What it is |
 | --- | --- |
-| `.uxtospec/config.yaml` | Configuração do projeto: terreno, escopo, tipo, destino da spec, fontes ativas |
-| `cycles/<cycle>/cycle.yaml` | A demanda atual: tipo, trilha, etapas ativas, fatias, status |
-| `discover/` | Descoberta: briefing, inventário, fontes (`sources/<fonte>/raw/` e `processed/`), divergências, relatório |
-| `define/` | Problemas (P), princípios de experiência (XP), mapa de processos (FL) |
-| `prototype/app/` | O app de protótipo, com uma pasta por fatia |
-| `specify/<capability>/` | Spec canônica e registro de comportamento |
-| `decisions/` | Decisões no formato MADR (DEC-NNNN) |
+| `.uxtospec/config.yaml` | Project configuration: terrain, scope, type, spec target, active sources |
+| `cycles/<cycle>/cycle.yaml` | The current demand: type, track, active stages, slices, status |
+| `discover/` | Discovery: briefing, inventory, sources (`sources/<source>/raw/` and `processed/`), divergences, report |
+| `define/` | Problems (P), experience principles (XP), process map (FL) |
+| `prototype/app/` | The prototype app, with one folder per slice |
+| `specify/<capability>/` | Canonical spec and behavior log |
+| `decisions/` | Decisions in MADR format (DEC-NNNN) |
 
-Antes de começar qualquer tarefa, leia o `config.yaml` e o `cycle.yaml` do ciclo ativo (`status: active`). Rode só as etapas listadas em `stages`.
+Before any task, read `config.yaml` and the `cycle.yaml` of the active cycle (`status: active`). Run only the stages listed in `stages`.
 
-## Regras
+## Rules
 
-- **Nunca escreva em `raw/`.** Material bruto entra só pela CLI (`uxtospec import`). Se precisar de um arquivo no `raw/`, peça à pessoa.
-- **Nunca leia `.uxtospec/local/`.** Ali fica a chave que liga códigos de participante a pessoas reais.
-- **Anonimize.** No processado, pessoas viram papéis e códigos (`U-04`, `S-02`). Nenhum nome real.
-- **Cite a origem.** Cada item processado é um título com ID (`### F-INT-012 — …`) e uma linha `Origem:` com o caminho relativo ao projeto e o trecho, ou com os IDs de origem.
-- **IDs são imutáveis.** Nunca renumere nem reaproveite um ID. Item descartado recebe `Status: deprecated` e continua no arquivo. Para criar um ID, use `uxtospec next-id <prefixo>` (ex.: `F-INT`, `P`, `R`), nunca conte à mão.
-- **Confira a cadeia.** Depois de criar ou mudar itens, rode `uxtospec check` e corrija os erros antes de entregar. Avisos você mostra à pessoa.
-- **Se o comando `uxtospec` não existir** no terminal, use `npx uxtospec …` e sugira à pessoa `npm install -g uxtospec`.
-- **Sem evidência, pergunte.** Lacuna vira `Q-NN`; suposição vira `H-NN`, com o que precisaria ser verdade e como verificar.
-- **Não decida pela pessoa.** Escopo, priorização, fatiamento, base visual e aprovação de fatia são decisões humanas. Proponha opções; registre a decisão em `decisions/` só depois do aceite.
-- **Caminhos são contrato.** Não renomeie nem mova pastas do método.
-- **Idioma.** Nomes de pastas, arquivos, slugs e IDs em inglês (kebab-case). Conteúdo no idioma do projeto (`language` no `config.yaml`).
+- **Never write to `raw/`.** Raw material enters only through the CLI (`uxtospec import`). If you need a file in `raw/`, ask the user.
+- **Never read `.uxtospec/local/`.** It holds the key that links participant codes to real people.
+- **Anonymize.** In processed files, people become roles and codes (`U-04`, `S-02`). No real names.
+- **Cite the origin.** Each processed item is a heading with an ID (`### F-INT-012 — …`) and an `Origin:` line with the project-relative path and the excerpt, or with the origin IDs.
+- **IDs are immutable.** Never renumber or reuse an ID. A discarded item gets `Status: deprecated` and stays in the file. To create an ID, run `uxtospec next-id <prefix>` (e.g. `F-INT`, `P`, `R`). Never count by hand.
+- **Check the chain.** After creating or changing items, run `uxtospec check` and fix the errors before you deliver. Show warnings to the user.
+- **If the `uxtospec` command does not exist** in the terminal, use `npx uxtospec …` and suggest `npm install -g uxtospec` to the user.
+- **No evidence, ask.** A gap becomes `Q-NN`. An assumption becomes `H-NN`, with what would have to be true and how to verify it.
+- **Do not decide for the user.** Scope, prioritization, slicing, visual base and slice approval are human decisions. Propose options. Record the decision in `decisions/` only after it is accepted.
+- **Paths are a contract.** Do not rename or move method folders.
+- **Language.** Write project content in the language set by `language` in `.uxtospec/config.yaml`. Names of folders, files, slugs, IDs and field names (`Origin`, `Status`, `Class`) stay in English (kebab-case for folders, files and slugs).

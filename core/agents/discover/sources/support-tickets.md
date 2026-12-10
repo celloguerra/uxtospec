@@ -1,17 +1,17 @@
-# Fonte: support-tickets (F-SUP)
+# Source: support-tickets (F-SUP)
 
-Tickets de suporte, normalmente exportados em planilha ou CSV.
+Support tickets, usually exported as a spreadsheet or CSV.
 
-> Arquivo do método: é substituído quando o UXtoSpec é atualizado. O que é específico do projeto vai no `INSTRUCTIONS.md` da pasta da fonte.
+> Method file: it is replaced when UXtoSpec is updated. What is specific to the project goes in the `INSTRUCTIONS.md` of the source folder.
 
-## O que extrair
+## What to extract
 
-- Agrupe os tickets por **tema**, **área do sistema** (módulo do inventário) e **frequência**.
-- Um achado por tema, com o número de tickets, o período e de 2 a 5 números de ticket como exemplo.
-- Feche o arquivo processado com o **ranking de dores**: temas ordenados por frequência, com o impacto quando o material permitir (tempo de resolução, reabertura, urgência).
+- Group the tickets by **theme**, **system area** (inventory module) and **frequency**.
+- One finding per theme, with the number of tickets, the period and 2 to 5 ticket numbers as examples.
+- Close the processed file with the **pain point ranking**: themes ordered by frequency, with impact when the material allows (resolution time, reopening, urgency).
 
-## Cuidados
+## Watch out
 
-- Nada de nome, e-mail ou empresa de cliente no processado. Número de ticket pode ficar.
-- Tickets medem o que chega ao suporte, não tudo o que dói: quem desiste não abre ticket. Registre isso como limite da fonte.
-- Origem com o arquivo e as linhas ou os números de ticket.
+- No customer name, email or company in the processed file. Ticket numbers can stay.
+- Tickets measure what reaches support, not everything that hurts: people who give up do not open tickets. Record this as a limit of the source.
+- Origin with the file and the lines or ticket numbers.

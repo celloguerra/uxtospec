@@ -1,8 +1,8 @@
-# Jornada atual
+# Current journey
 
-Perfil: <!-- perfil do inventário -->
-Processo: <!-- processo ou objetivo -->
+Profile: <!-- profile from the inventory -->
+Process: <!-- process or goal -->
 
-| Passo | O que a pessoa faz | Onde (módulo, tela, ferramenta) | Dores | Evidência |
+| Step | What the person does | Where (module, screen, tool) | Pain points | Evidence |
 | --- | --- | --- | --- | --- |
 | 1 | | | | <!-- F-… --> |

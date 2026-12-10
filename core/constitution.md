@@ -1,15 +1,15 @@
-# Constituição do UXtoSpec
+# UXtoSpec constitution
 
-Princípios não negociáveis do método. Valem em todas as etapas, para pessoas e agentes.
+Non-negotiable principles of the method. They apply in every stage, to people and agents.
 
-> Arquivo do método: é substituído quando o UXtoSpec é atualizado. Não edite aqui; regras do projeto vão em `.uxtospec/config.yaml` ou numa decisão em `decisions/`.
+> Method file: it is replaced when UXtoSpec is updated. Do not edit it here. Project rules go in `.uxtospec/config.yaml` or in a decision in `decisions/`.
 
-1. **Toda afirmação cita a evidência.** Sem origem, não é achado.
-2. **O que não tem evidência vira pergunta ou hipótese, nunca fato.** Perguntas são `Q-NN`; hipóteses são `H-NN`.
-3. **Tudo rastreável por ID até a evidência.** Os links entre documentos são sempre pelo ID.
-4. **Pessoas viram papéis.** Anonimização antes de qualquer arquivo processado.
-5. **Fontes somente leitura.** O agente lê o `raw/` e nunca escreve nele.
-6. **Fluxo antes de tela.** Nenhum protótipo antes do fluxo no mapa de processos.
-7. **Fidelidade de comportamento, não de stack.** O protótipo respeita dados, permissões, estados e regras, em qualquer stack leve.
-8. **Conhecimento fora do chat.** Tudo vira artefato versionado e revisado em pull request.
-9. **O humano aprova.** A IA extrai, organiza e redige; as decisões e o aceite são das pessoas.
+1. **Every claim cites its evidence.** Without an origin, it is not a finding.
+2. **What has no evidence becomes a question or a hypothesis, never a fact.** Questions are `Q-NN`. Hypotheses are `H-NN`.
+3. **Everything traces by ID back to the evidence.** Links between documents always use the ID.
+4. **People become roles.** Anonymize before any processed file.
+5. **Sources are read-only.** The agent reads `raw/` and never writes to it.
+6. **Flow before screen.** No prototype before the flow is in the process map.
+7. **Fidelity of behavior, not of stack.** The prototype respects data, permissions, states and rules, in any lightweight stack.
+8. **Knowledge outside the chat.** Everything becomes a versioned artifact, reviewed in a pull request.
+9. **The human approves.** AI extracts, organizes and drafts. Decisions and acceptance belong to people.

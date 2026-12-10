@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Hook PreToolUse do UXtoSpec (segunda camada de proteção do raw/).
+// UXtoSpec PreToolUse hook (second layer of protection for raw/).
 //
-// Recusa que o agente escreva em `raw/` ou mexa em `.uxtospec/local/`,
-// pelas ferramentas de arquivo ou por comandos de shell. A primeira camada
-// é a regra `deny` do settings.json; a terceira, a permissão de escrita do
-// sistema operacional, aplicada pela CLI na importação.
+// Stops the agent from writing to `raw/` or touching `.uxtospec/local/`,
+// through file tools or shell commands. The first layer is the `deny` rule
+// in settings.json. The third is the operating system write permission,
+// set by the CLI on import.
 //
-// Protocolo: recebe o evento em JSON pela entrada padrão. Sai com código 2
-// para bloquear (a mensagem em stderr volta para o agente) e 0 para liberar.
+// Protocol: reads the event as JSON from standard input. Exits with code 2
+// to block (the stderr message goes back to the agent) and 0 to allow.
 //
-// Arquivo do método: é substituído quando o UXtoSpec é atualizado.
+// Method file: it is replaced when UXtoSpec is updated.
 
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
@@ -17,11 +17,11 @@ import { pathToFileURL } from 'node:url'
 const RAW = /(^|[\\/])raw([\\/]|$)/
 const LOCAL = /\.uxtospec[\\/]local([\\/]|$)/
 
-// No shell: o comando cita raw/ ou .uxtospec/local e faz algo que escreve.
+// Shell: the command mentions raw/ or .uxtospec/local and does something that writes.
 const SHELL_REF = /(^|[\s'"=:\\/])raw([\\/\s'"]|$)|\.uxtospec[\\/]local/
 const SHELL_WRITE =
   />|\btee\b|\bsed\s+(-[a-zA-Z]*i|--in-place)|\b(mv|cp|rm|rmdir|touch|mkdir|chmod|chown|ln|truncate|dd|rsync|install|unzip|tar|curl|wget|patch)\b|\bgit\s+(checkout|restore|reset|clean|pull|stash|apply|am|merge|rebase)\b/
-// Redirecionamentos inofensivos não contam como escrita.
+// Harmless redirections do not count as writes.
 const BENIGN_REDIRECTS = /\d?>&\d|\d?>\s*\/dev\/null/g
 
 const WRITE_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit'])
@@ -33,7 +33,7 @@ export function verdict(event) {
   if (tool === 'Bash') {
     const cmd = String(input.command ?? '').replace(BENIGN_REDIRECTS, '')
     if (SHELL_REF.test(cmd) && SHELL_WRITE.test(cmd)) {
-      return 'UXtoSpec: o agente não escreve em raw/ nem em .uxtospec/local/, nem pelo shell. Material bruto entra pela CLI (uxtospec import). Peça à pessoa.'
+      return 'UXtoSpec: the agent does not write to raw/ or .uxtospec/local/, not even through the shell. Raw material enters through the CLI (uxtospec import). Ask the user.'
     }
     return null
   }
@@ -43,21 +43,21 @@ export function verdict(event) {
   const path = String(input.file_path ?? input.notebook_path ?? input.path ?? '')
   if (!path) return null
   if (LOCAL.test(path)) {
-    return 'UXtoSpec: .uxtospec/local/ guarda a chave de participantes e é intocável pelo agente.'
+    return 'UXtoSpec: .uxtospec/local/ holds the participant key and is off-limits to the agent.'
   }
   if (RAW.test(path)) {
-    return 'UXtoSpec: raw/ é somente leitura para o agente. Material bruto entra pela CLI (uxtospec import). Escreva o resultado em processed/.'
+    return 'UXtoSpec: raw/ is read-only for the agent. Raw material enters through the CLI (uxtospec import). Write the result to processed/.'
   }
   return null
 }
 
-// Executa só quando chamado como hook, não quando importado pelos testes.
+// Runs only when called as a hook, not when imported by the tests.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   let event = {}
   try {
     event = JSON.parse(readFileSync(0, 'utf8') || '{}')
   } catch {
-    process.exit(0) // evento ilegível: não bloqueia o trabalho por erro do hook
+    process.exit(0) // unreadable event: do not block work because of a hook error
   }
   const reason = verdict(event)
   if (reason) {

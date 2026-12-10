@@ -1,21 +1,21 @@
-# PER-NN — <!-- nome do papel, nunca nome de pessoa -->
+# PER-NN — <!-- role name, never a person's name -->
 
 Status: draft
 
-## Quem é
+## Who they are
 
-<!-- Papel, contexto de trabalho, frequência de uso. -->
+<!-- Role, work context, frequency of use. -->
 
-## Objetivos
+## Goals
 
 - <!-- … -->
 
-## Dores
+## Pain points
 
 - <!-- … (F-…) -->
 
-## Contornos
+## Workarounds
 
-- <!-- O que faz para driblar o sistema (F-…) -->
+- <!-- What they do to get around the system (F-…) -->
 
-Origem: <!-- achados de mais de um participante: F-…, F-… -->
+Origin: <!-- findings from more than one participant: F-…, F-… -->

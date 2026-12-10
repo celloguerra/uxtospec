@@ -1,16 +1,17 @@
 ---
 name: uxtospec-discover
-description: Conduz a etapa de Descoberta do UXtoSpec (briefing, inventário do sistema, fontes, mapa de divergências e relatório de descoberta). Use quando a pessoa pedir para começar ou continuar a descoberta, perguntar em que ponto ela está, ou pedir o briefing, o inventário, o mapa de divergências, os artefatos (afinidade, jornada atual, personas) ou o relatório de descoberta.
+description: Runs the UXtoSpec Discovery stage (briefing, system inventory, sources, divergence map and discovery report). Use when the user asks to start or continue discovery, asks where discovery stands, or asks for the briefing, the inventory, the divergence map, the artifacts (affinity map, current journey, personas) or the discovery report.
 ---
 
-# UXtoSpec: Descoberta
+# UXtoSpec: Discovery
 
-Siga o procedimento em `.uxtospec/agents/discover/discover.md`. Ele diz como diagnosticar onde a descoberta está e qual arquivo de passo ler em seguida. Leia só o passo da vez.
+Follow the procedure in `.uxtospec/agents/discover/discover.md`. It tells you how to diagnose where discovery stands and which step file to read next. Read only the current step.
 
-Regras que valem o tempo todo (detalhe em `.uxtospec/AGENTS.md` e `.uxtospec/constitution.md`):
+Rules that always apply (details in `.uxtospec/AGENTS.md` and `.uxtospec/constitution.md`):
 
-- Um passo por vez, com a validação da pessoa ao fim de cada um.
-- Nunca escreva em `raw/` nem leia `.uxtospec/local/`. Material novo entra pela pessoa, com `uxtospec import`.
-- Toda afirmação cita a origem por ID ou caminho. Sem evidência, vira pergunta (Q) ou hipótese (H).
-- IDs novos com `uxtospec next-id <prefixo>`. Feche cada passo com `uxtospec check`.
-- Para processar material bruto de uma fonte, use a skill `uxtospec-process-source`.
+- One step at a time, with the user's validation at the end of each.
+- Never write to `raw/` or read `.uxtospec/local/`. New material comes in through the user, with `uxtospec import`.
+- Every claim cites its origin by ID or path. Without evidence, it becomes a question (Q) or hypothesis (H).
+- New IDs with `uxtospec next-id <prefix>`. Close each step with `uxtospec check`.
+- Write project content in the project's `language` (`.uxtospec/config.yaml`).
+- To process a source's raw material, use the `uxtospec-process-source` skill.

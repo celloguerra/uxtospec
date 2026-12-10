@@ -1,15 +1,15 @@
-# Fonte: current-solution (F-CUR) — greenfield
+# Source: current-solution (F-CUR) — greenfield
 
-A solução que o produto vai substituir: planilha, papel, processo manual, outro sistema. Quase todo produto novo substitui alguma coisa.
+The solution the product will replace: spreadsheet, paper, manual process, another system. Almost every new product replaces something.
 
-> Arquivo do método: é substituído quando o UXtoSpec é atualizado. O que é específico do projeto vai no `INSTRUCTIONS.md` da pasta da fonte.
+> Method file: it is replaced when UXtoSpec is updated. What is specific to the project goes in the `INSTRUCTIONS.md` of the source folder.
 
-## O que extrair
+## What to extract
 
-- Como a tarefa é feita hoje, passo a passo, com quem faz (por papel), quanto tempo leva e onde dá errado.
-- Os dados que circulam (colunas da planilha, campos do formulário de papel): viram base do inventário e do modelo de dados.
-- Contornos e gambiarras: mostram o que a solução atual não resolve.
+- How the task is done today, step by step, with who does it (by role), how long it takes and where it goes wrong.
+- The data that flows (spreadsheet columns, paper form fields): it becomes the basis of the inventory and the data model.
+- Workarounds and hacks: they show what the current solution does not solve.
 
-## Cuidados
+## Watch out
 
-- Planilha real tem dado real: descreva a estrutura e os padrões, nunca copie as linhas.
+- A real spreadsheet holds real data: describe the structure and the patterns, never copy the rows.

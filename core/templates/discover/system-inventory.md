@@ -1,25 +1,25 @@
-# Inventário do sistema
+# System inventory
 
-Validado: <!-- AAAA-MM-DD por <papel> -->
+Validated: <!-- YYYY-MM-DD by <role> -->
 
-## Módulos
+## Modules
 
-| Módulo | O que faz | Telas e fluxos principais | Notas técnicas |
+| Module | What it does | Main screens and flows | Technical notes |
 | --- | --- | --- | --- |
-| <!-- nome curto e estável --> | | | <!-- link para discover/sources/code/processed/ --> |
+| <!-- short, stable name --> | | | <!-- link to discover/sources/code/processed/ --> |
 
-## Perfis de usuário
+## User profiles
 
-| Perfil | Quem é (papel) | Objetivo principal |
+| Profile | Who they are (role) | Main goal |
 | --- | --- | --- |
 | | | |
 
-## Perfis × módulos
+## Profiles × modules
 
-| Perfil \ Módulo | <!-- módulo --> |
+| Profile \ Module | <!-- module --> |
 | --- | --- |
-| <!-- perfil --> | <!-- usa, administra, só consulta… --> |
+| <!-- profile --> | <!-- uses, administers, view only… --> |
 
-## Origem
+## Origin
 
-<!-- Achados e documentos que sustentam este inventário: IDs F e caminhos. -->
+<!-- Findings and documents that support this inventory: F IDs and paths. -->

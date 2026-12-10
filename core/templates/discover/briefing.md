@@ -1,38 +1,38 @@
-# Briefing da descoberta
+# Discovery briefing
 
-Validado: <!-- AAAA-MM-DD por <papel> -->
+Validated: <!-- YYYY-MM-DD by <role> -->
 
-## Por que o projeto existe
+## Why the project exists
 
-<!-- Objetivo de negócio, em poucas frases, com as palavras de quem pediu. -->
+<!-- Business goal, in a few sentences, in the words of whoever asked for it. -->
 
-## Perguntas que a descoberta precisa responder
+## Questions discovery must answer
 
-1. <!-- Pergunta concreta -->
+1. <!-- Concrete question -->
 
-## Fora do escopo
+## Out of scope
 
-- <!-- O que não será investigado nem mudado -->
+- <!-- What will not be investigated or changed -->
 
 ## Stakeholders
 
-| Papel | Interesse | Como participa |
+| Role | Interest | How they take part |
 | --- | --- | --- |
-| <!-- ex.: gestor da área --> | | |
+| <!-- e.g. area manager --> | | |
 
-## Restrições
+## Constraints
 
-- <!-- Prazo, tecnologia, regulação, orçamento, acesso a usuários -->
+- <!-- Deadline, technology, regulation, budget, access to users -->
 
-## Fontes
+## Sources
 
-| Fonte | Existe? | Observação |
+| Source | Exists? | Note |
 | --- | --- | --- |
-| <!-- uma linha por fonte ativa no config.yaml --> | | |
+| <!-- one line per active source in config.yaml --> | | |
 
-## Perguntas em aberto
+## Open questions
 
-<!-- ### Q-NN — Pergunta
-Público: negócio | desenvolvimento | usuários
+<!-- ### Q-NN — Question
+Audience: business | development | users
 Status: open
 -->

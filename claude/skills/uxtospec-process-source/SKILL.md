@@ -1,16 +1,17 @@
 ---
 name: uxtospec-process-source
-description: Processa material bruto de uma fonte do UXtoSpec (discover/sources/<fonte>/raw/ → processed/), anonimizando pessoas e gerando achados F com origem e Status draft. Use quando a pessoa pedir para processar, analisar ou extrair achados de entrevistas, transcrições de reunião, documentação, código, tickets de suporte, avaliação heurística, dados de uso ou das fontes de greenfield (restrições, avaliações públicas, concorrentes, solução atual).
+description: Processes raw material from a UXtoSpec source (discover/sources/<source>/raw/ → processed/), anonymizing people and producing F findings with origin and Status draft. Use when the user asks to process, analyze or extract findings from interviews, meeting transcripts, documentation, code, support tickets, heuristic evaluation, usage data or the greenfield sources (constraints, public reviews, competitors, current solution).
 ---
 
-# UXtoSpec: processar uma fonte
+# UXtoSpec: process a source
 
-Siga o procedimento em `.uxtospec/agents/discover/process-source.md` e, para a fonte em questão, `.uxtospec/agents/discover/sources/<fonte>.md` e `discover/sources/<fonte>/INSTRUCTIONS.md`.
+Follow the procedure in `.uxtospec/agents/discover/process-source.md` and, for the source at hand, `.uxtospec/agents/discover/sources/<source>.md` and `discover/sources/<source>/INSTRUCTIONS.md`.
 
-Regras que valem o tempo todo:
+Rules that always apply:
 
-- Um arquivo bruto por vez. Mostre o resultado e espere a revisão antes do próximo.
-- Nunca escreva em `raw/` nem leia `.uxtospec/local/`.
-- Pessoas viram papéis e códigos. Nenhum nome real no processado.
-- Todo achado nasce com `Status: draft`. Só a pessoa promove para `active`.
-- IDs com `uxtospec next-id F-<CÓDIGO>`. Termine com `uxtospec check`.
+- One raw file at a time. Show the result and wait for review before the next.
+- Never write to `raw/` or read `.uxtospec/local/`.
+- People become roles and codes. No real names in processed files.
+- Every finding starts with `Status: draft`. Only the user promotes it to `active`.
+- Write finding content in the project's `language` (`.uxtospec/config.yaml`). Field names stay in English.
+- IDs with `uxtospec next-id F-<CODE>`. Finish with `uxtospec check`.

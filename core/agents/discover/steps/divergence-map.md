@@ -1,37 +1,37 @@
-# Passo 4: Mapa de divergências
+# Step 4: Divergence map
 
-Produz `discover/divergence-map.md`, a partir do modelo `.uxtospec/templates/discover/divergence-map.md`. É a triangulação: o código mostra o que o sistema faz, a documentação o que deveria fazer, as conversas o que as pessoas vivem, os tickets e os dados o que de fato dói.
+Produces `discover/divergence-map.md`, from the template `.uxtospec/templates/discover/divergence-map.md`. This is triangulation: code shows what the system does, documentation what it should do, conversations what people live through, tickets and data what actually hurts.
 
-## Pré-requisitos
+## Prerequisites
 
-- Pelo menos duas fontes processadas.
-- Achados revisados: use os achados `active`. Se precisar citar um achado ainda em `draft`, avise a pessoa: o `check` vai apontar.
+- At least two processed sources.
+- Reviewed findings: use `active` findings. If you need to cite a finding still in `draft`, warn the user: `check` will flag it.
 
-## Como fazer
+## How to do it
 
-1. Agrupe os achados por tema: módulo, regra de negócio, fluxo ou dor.
-2. Para cada tema com achados de duas ou mais fontes, compare e registre uma divergência `D-NNN` (`uxtospec next-id D`):
+1. Group the findings by theme: module, business rule, flow or pain point.
+2. For each theme with findings from two or more sources, compare and record a divergence `D-NNN` (`uxtospec next-id D`):
 
 ```markdown
-### D-004 — Reaprovação ao mudar o centro de custo
+### D-004 — Re-approval when the cost center changes
 
-Classe: hidden-rule
-Destino: problema
+Class: hidden-rule
+Target: problem
 Status: draft
 
-O código obriga nova aprovação quando o centro de custo muda; nenhum manual registra isso, e os usuários vivem como retrabalho.
+The code requires a new approval when the cost center changes. No manual records this, and users experience it as rework.
 
-Origem: F-COD-031, F-DOC-007, F-INT-012
+Origin: F-COD-031, F-DOC-007, F-INT-012
 ```
 
-3. **Classe** (obrigatória):
-   - `aligned`: as fontes concordam. Registre também: mostra o que foi confirmado por mais de uma fonte.
-   - `gap`: a regra existe numa fonte e falta em outra.
-   - `conflict`: as fontes dizem coisas diferentes.
-   - `hidden-rule`: o sistema faz algo que nenhuma documentação nem fala registra. É o achado mais valioso do brownfield: destaque.
-4. **Destino:** `problema` (vai virar P na Definição), `pergunta` (crie um `Q-NN` dirigido a negócio, desenvolvimento ou usuários), `requisito` (comportamento a preservar, direto para a spec) ou `registro` (só documentado).
-5. Comece pelos temas do briefing e pelas regras escondidas.
+3. **Class** (required):
+   - `aligned`: the sources agree. Record these too: they show what more than one source confirmed.
+   - `gap`: the rule exists in one source and is missing from another.
+   - `conflict`: the sources say different things.
+   - `hidden-rule`: the system does something no documentation or conversation records. It is the most valuable brownfield finding: highlight it.
+4. **Target:** `problem` (becomes a P in Definition), `question` (create a `Q-NN` addressed to business, development or users), `requirement` (behavior to preserve, straight to the spec) or `record` (documented only).
+5. Start with the briefing themes and the hidden rules.
 
-## Validação
+## Validation
 
-Mostre um resumo: quantas divergências por classe, as regras escondidas e as perguntas criadas. Peça a revisão. A pessoa promove as divergências aprovadas para `Status: active`.
+Show a summary: how many divergences per class, the hidden rules and the questions created. Ask for review. The user promotes the approved divergences to `Status: active`.

@@ -1,27 +1,27 @@
-# Mapa de divergências
+# Divergence map
 
-Validado: <!-- AAAA-MM-DD por <papel> -->
+Validated: <!-- YYYY-MM-DD by <role> -->
 
-Classes: `aligned` (as fontes concordam), `gap` (falta numa fonte), `conflict` (as fontes discordam), `hidden-rule` (o sistema faz algo que ninguém registra).
-Destinos: `problema`, `pergunta`, `requisito`, `registro`.
+Classes: `aligned` (the sources agree), `gap` (missing from one source), `conflict` (the sources disagree), `hidden-rule` (the system does something nobody records).
+Targets: `problem`, `question`, `requirement`, `record`.
 
-## Resumo
+## Summary
 
-| Classe | Quantidade |
+| Class | Count |
 | --- | --- |
 | hidden-rule | |
 | conflict | |
 | gap | |
 | aligned | |
 
-## Divergências
+## Divergences
 
-### D-NNN — <!-- tema -->
+### D-NNN — <!-- theme -->
 
-Classe: <!-- aligned | gap | conflict | hidden-rule -->
-Destino: <!-- problema | pergunta | requisito | registro -->
+Class: <!-- aligned | gap | conflict | hidden-rule -->
+Target: <!-- problem | question | requirement | record -->
 Status: draft
 
-<!-- O que cada fonte diz, em uma ou duas frases. -->
+<!-- What each source says, in one or two sentences. -->
 
-Origem: <!-- F-…, F-…, F-… -->
+Origin: <!-- F-…, F-…, F-… -->

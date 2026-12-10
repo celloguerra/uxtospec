@@ -1,28 +1,28 @@
-# <!-- Tipo de material --> <!-- código do participante, se houver --> — <!-- AAAA-MM-DD -->
+# <!-- Material type --> <!-- participant code, if any --> — <!-- YYYY-MM-DD -->
 
-Fonte: <!-- interviews | documentation | … -->
-Arquivo bruto: <!-- discover/sources/<fonte>/raw/<arquivo> -->
-Participante: <!-- U-NN (usuário, papel: …) ou S-NN (stakeholder, papel: …), se houver -->
-Processado por: <!-- agente (IA) | pessoa --> em <!-- AAAA-MM-DD -->
+Source: <!-- interviews | documentation | … -->
+Raw file: <!-- discover/sources/<source>/raw/<file> -->
+Participant: <!-- U-NN (user, role: …) or S-NN (stakeholder, role: …), if any -->
+Processed by: <!-- agent (AI) | person --> on <!-- YYYY-MM-DD -->
 
-## Resumo
+## Summary
 
-<!-- Duas ou três frases sobre o material. -->
+<!-- Two or three sentences about the material. -->
 
-## Achados
+## Findings
 
-### F-XXX-NNN — <!-- título curto que diz o achado -->
+### F-XXX-NNN — <!-- short title that states the finding -->
 
-Módulo: <!-- nome do inventário -->
-Tipo: <!-- dor | comportamento | contorno | objetivo | regra | restrição | … -->
+Module: <!-- name from the inventory -->
+Type: <!-- pain point | behavior | workaround | goal | rule | constraint | … -->
 Status: draft
 
-<!-- O achado, em poucas frases. -->
+<!-- The finding, in a few sentences. -->
 
-> "<!-- trecho curto, literal, com nomes trocados por [papel] -->"
+> "<!-- short, literal excerpt, with names replaced by [role] -->"
 
-Origem: <!-- discover/sources/<fonte>/raw/<arquivo> (trecho: tempo, página, seção ou linha) -->
+Origin: <!-- discover/sources/<source>/raw/<file> (excerpt: time, page, section or line) -->
 
-## Lacunas
+## Gaps
 
-- <!-- Perguntas do briefing que este material não responde -->
+- <!-- Briefing questions this material does not answer -->
