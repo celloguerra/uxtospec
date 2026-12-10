@@ -4,5 +4,5 @@ opened: 2026-12-10
 demand: full-redesign         # adjustment | new-feature | new-product | full-redesign
 track: full                   # suggested by project × demand; changing it needs a decision in decisions/
 stages: [discover, define, prototype, validate, specify]
-slices: []
+slices: [owner-confirmation, front-desk-schedule]
 status: active                # active | closed
