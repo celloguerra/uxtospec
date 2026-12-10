@@ -121,12 +121,17 @@ export function check(root) {
     }
   }
 
+
   const item = (id) => all.get(id)?.[0]
   const deprecated = (id) => /deprecated/i.test(item(id)?.fields.status ?? '')
+  const draft = (id) => /^draft\b/i.test(item(id)?.fields.status ?? '')
 
-  // 2. Referências que não existem.
+  // 2. Referências que não existem; e texto corrido (fora de um item) citando achado em draft.
   for (const ref of refs) {
     if (!all.has(ref.id)) err(ref.path, ref.line, `${ref.id} citado, mas não definido em nenhum arquivo.`)
+    else if (ref.from === null && !ref.path.startsWith('discover/sources/') && draft(ref.id) && ['F', 'D'].includes(typeOf(ref.id))) {
+      warn(ref.path, ref.line, `cita ${ref.id}, ainda em draft (não revisado pelo designer).`)
+    }
   }
 
   // 3. Regras por tipo.
@@ -171,6 +176,10 @@ export function check(root) {
       if (!deprecated(id)) {
         for (const o of it.refs) {
           if (all.has(o) && deprecated(o)) warn(path, line, `${id} cita ${o}, que está deprecated.`)
+          // Achados e divergências só entram na síntese depois da revisão do designer.
+          if (all.has(o) && draft(o) && ['F', 'D'].includes(typeOf(o))) {
+            warn(path, line, `${id} cita ${o}, ainda em draft (não revisado pelo designer).`)
+          }
         }
       }
     }
