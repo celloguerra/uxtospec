@@ -198,6 +198,9 @@ describe('skills install and draft rule', () => {
     for (const p of [
       '.claude/skills/uxtospec-discover/SKILL.md',
       '.claude/skills/uxtospec-process-source/SKILL.md',
+      '.claude/skills/uxtospec-define/SKILL.md',
+      '.uxtospec/agents/define/define.md',
+      '.uxtospec/templates/decision.md',
       '.uxtospec/agents/discover/discover.md',
       '.uxtospec/agents/discover/process-source.md',
       '.uxtospec/agents/discover/sources/interviews.md',
@@ -230,9 +233,13 @@ describe('skills install and draft rule', () => {
     const w = (p, c) => { mkdirSync(join(dir, p, '..'), { recursive: true }); writeFileSync(join(dir, p), c) }
     w('discover/sources/interviews/processed/a.md', '### F-INT-001 — X\n\nStatus: draft\nOrigin: discover/sources/interviews/raw/a.md\n')
     w('define/problem-statements.md', '### P-01 — Y\n\nOrigin: F-INT-001\n')
-    w('discover/discovery-report.md', '# Report\n\n1. Strong pain. Evidence: F-INT-001\n')
-    const msgs = check(dir).warnings.map((x) => `${x.path}: ${x.message}`).join('\n')
-    assert.match(msgs, /problem-statements\.md: P-01 cites F-INT-001, still in draft/)
-    assert.match(msgs, /discovery-report\.md: cites F-INT-001, still in draft/)
+    w('discover/sources/interviews/processed/b.md', '### F-INT-002 — Z\n\nStatus: draft\nOrigin: discover/sources/interviews/raw/b.md\n')
+    w('discover/discovery-report.md', '# Report\n\n1. Strong pain. Evidence: F-INT-001\n2. Another. Evidence: F-INT-001, F-INT-002\n')
+    const warnings = check(dir).warnings
+    const msgs = warnings.map((x) => `${x.path}: ${x.message}`).join('\n')
+    // One warning per file of running text, listing each draft item once.
+    assert.equal(warnings.filter((x) => x.path === 'discover/discovery-report.md').length, 1)
+    assert.match(msgs, /discovery-report\.md: cites 2 item\(s\) still in draft \(not reviewed by the designer\): F-INT-001, F-INT-002/)
+    assert.match(msgs, /problem-statements\.md: P-01 cites 1 item\(s\) still in draft \(not reviewed by the designer\): F-INT-001/)
   })
 })

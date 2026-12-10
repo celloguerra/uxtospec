@@ -126,11 +126,17 @@ export function check(root) {
   const draft = (id) => /^draft\b/i.test(item(id)?.fields.status ?? '')
 
   // 2. References that do not exist; and running text (outside an item) citing a draft finding.
+  const draftText = new Map() // path → { line, ids }, one warning per file
   for (const ref of refs) {
     if (!all.has(ref.id)) err(ref.path, ref.line, `${ref.id} cited, but not defined in any file.`)
     else if (ref.from === null && !ref.path.startsWith('discover/sources/') && draft(ref.id) && ['F', 'D'].includes(typeOf(ref.id))) {
-      warn(ref.path, ref.line, `cites ${ref.id}, still in draft (not reviewed by the designer).`)
+      const entry = draftText.get(ref.path) ?? { line: ref.line, ids: new Set() }
+      entry.ids.add(ref.id)
+      draftText.set(ref.path, entry)
     }
+  }
+  for (const [path, { line, ids }] of draftText) {
+    warn(path, line, `cites ${ids.size} item(s) still in draft (not reviewed by the designer): ${[...ids].join(', ')}.`)
   }
 
   // 3. Rules per type.
@@ -178,10 +184,12 @@ export function check(root) {
       if (!deprecated(id)) {
         for (const o of it.refs) {
           if (all.has(o) && deprecated(o)) warn(path, line, `${id} cites ${o}, which is deprecated.`)
-          // Findings and divergences only enter the synthesis after the designer reviews them.
-          if (all.has(o) && draft(o) && ['F', 'D'].includes(typeOf(o))) {
-            warn(path, line, `${id} cites ${o}, still in draft (not reviewed by the designer).`)
-          }
+        }
+        // Findings and divergences only enter the synthesis after the designer reviews them.
+        // One warning per citing item, so a stage still in review does not flood the output.
+        const drafts = it.refs.filter((o) => all.has(o) && draft(o) && ['F', 'D'].includes(typeOf(o)))
+        if (drafts.length) {
+          warn(path, line, `${id} cites ${drafts.length} item(s) still in draft (not reviewed by the designer): ${drafts.join(', ')}.`)
         }
       }
     }
