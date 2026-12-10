@@ -14,7 +14,6 @@ import { ensureKeptDir, readText, replaceBlock, sha256, writeIfMissing } from '.
 import { today } from './triage.js'
 
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const CORE = join(PKG_ROOT, 'core')
 
 export const VERSION = JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'), 'utf8')).version
 
@@ -39,39 +38,54 @@ function listFiles(dir) {
   })
 }
 
-/** Copia os arquivos do método para .uxtospec/, respeitando edições locais. */
-function installCore(root, report) {
-  const target = join(root, '.uxtospec')
-  const manifestPath = join(target, 'manifest.json')
-  const manifest = existsSync(manifestPath)
-    ? JSON.parse(readFileSync(manifestPath, 'utf8'))
-    : { files: {} }
+// Arquivos do método e onde cada grupo é instalado no projeto.
+const MANAGED = [
+  { from: join(PKG_ROOT, 'core'), to: '.uxtospec' },
+  { from: join(PKG_ROOT, 'claude', 'skills'), to: '.claude/skills' },
+]
+
+function readManifest(path) {
+  if (!existsSync(path)) return {}
+  const { files = {} } = JSON.parse(readFileSync(path, 'utf8'))
+  // Manifestos do M1 guardavam caminhos relativos a .uxtospec/; hoje são relativos ao projeto.
+  return Object.fromEntries(
+    Object.entries(files).map(([k, v]) => [k.startsWith('.uxtospec/') || k.startsWith('.claude/') ? k : `.uxtospec/${k}`, v]),
+  )
+}
+
+/** Copia os arquivos do método para o projeto, respeitando edições locais. */
+function installManaged(root, report) {
+  const manifestPath = join(root, '.uxtospec', 'manifest.json')
+  const known = readManifest(manifestPath)
   const files = {}
 
-  for (const src of listFiles(CORE)) {
-    const rel = relative(CORE, src).split('\\').join('/')
-    const dest = join(target, rel)
-    const content = readFileSync(src, 'utf8')
-    const current = readText(dest)
+  for (const group of MANAGED) {
+    for (const src of listFiles(group.from)) {
+      const rel = `${group.to}/${relative(group.from, src).split('\\').join('/')}`
+      const dest = join(root, rel)
+      const content = readFileSync(src, 'utf8')
+      const current = readText(dest)
 
-    if (current === null) {
-      mkdirSync(dirname(dest), { recursive: true })
-      writeFileSync(dest, content)
-      report.push(['criado', `.uxtospec/${rel}`])
-      files[rel] = sha256(content)
-    } else if (current === content) {
-      files[rel] = sha256(content)
-    } else if (!manifest.files[rel] || sha256(current) !== manifest.files[rel]) {
-      // Editado localmente desde a última instalação (ou criado fora do instalador): não sobrescreve.
-      report.push(['mantido (editado localmente)', `.uxtospec/${rel}`])
-      files[rel] = manifest.files[rel]
-    } else {
-      writeFileSync(dest, content)
-      report.push(['atualizado', `.uxtospec/${rel}`])
-      files[rel] = sha256(content)
+      if (current === null) {
+        mkdirSync(dirname(dest), { recursive: true })
+        writeFileSync(dest, content)
+        report.push(['criado', rel])
+        files[rel] = sha256(content)
+      } else if (current === content) {
+        files[rel] = sha256(content)
+      } else if (!known[rel] || sha256(current) !== known[rel]) {
+        // Editado localmente desde a última instalação (ou criado fora do instalador): não sobrescreve.
+        report.push(['mantido (editado localmente)', rel])
+        if (known[rel]) files[rel] = known[rel]
+      } else {
+        writeFileSync(dest, content)
+        report.push(['atualizado', rel])
+        files[rel] = sha256(content)
+      }
     }
   }
 
+  mkdirSync(dirname(manifestPath), { recursive: true })
   const next = JSON.stringify({ uxtospec: VERSION, files }, null, 2) + '\n'
   if (readText(manifestPath) !== next) writeFileSync(manifestPath, next)
 }
@@ -114,7 +128,7 @@ export function install({ root, answers }) {
   const fresh = !isInstalled(root)
   if (fresh && !answers) throw new Error('Projeto novo: a triagem é obrigatória.')
 
-  installCore(root, report)
+  installManaged(root, report)
 
   if (fresh) {
     writeIfMissing(join(root, '.uxtospec', 'config.yaml'), configYaml(answers))
