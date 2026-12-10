@@ -1,6 +1,6 @@
 # Slice: front-desk-schedule
 
-Status: planned
+Status: validating
 
 ## Goal
 
@@ -18,7 +18,7 @@ FL-01, front desk side: to call, unconfirmed, states after the owner's answer.
 
 ## Spec capabilities
 
-`appointment-confirmation`, `schedule`
+`schedule` (new). The owner side of `appointment-confirmation` does not change: the front desk records the owner's answer on the schedule.
 
 ## Inherited evidence
 
