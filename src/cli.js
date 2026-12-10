@@ -40,6 +40,7 @@ install options:
 
 import options:
   --source <source>        source active in config.yaml (interviews, documentation…)
+  --round <slice>/<NN>     instead of --source: a validation session of a published round (e.g. orders/01)
   --new-participant <type> new person: user | stakeholder (gets U-NN or S-NN)
   --name "<name>"          the new person's name; stays only in the local key, out of Git
   --participant <code>     person already registered (e.g. U-04)
@@ -199,6 +200,7 @@ function runImport(flags, files) {
     ? importLinks(root, flags.link, { source: flags.source, note: flags.note })
     : importFiles(root, files, {
         source: flags.source,
+        round: flags.round,
         kind: flags.kind,
         date: flags.date,
         participant: flags.participant?.toUpperCase(),
@@ -209,7 +211,8 @@ function runImport(flags, files) {
         discardBy: flags['discard-by'],
       })
   printReport(report)
-  console.log('\nraw/ stays out of Git and locked against writes. Next step: process the material (skill uxtospec-process-source).')
+  const next = flags.round ? 'process the session (skill uxtospec-validate)' : 'process the material (skill uxtospec-process-source)'
+  console.log(`\nraw/ stays out of Git and locked against writes. Next step: ${next}.`)
   return 0
 }
 

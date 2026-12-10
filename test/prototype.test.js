@@ -8,7 +8,13 @@ import { fileURLToPath } from 'node:url'
 
 const BIN = fileURLToPath(new URL('../bin/uxtospec.js', import.meta.url))
 const dirs = []
-after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })))
+after(() => {
+  for (const d of dirs) {
+    // raw/ stays locked: give write access back before deleting.
+    spawnSync('chmod', ['-R', 'u+w', d])
+    rmSync(d, { recursive: true, force: true })
+  }
+})
 
 function tmp(prefix) {
   const dir = mkdtempSync(join(tmpdir(), prefix))
@@ -110,5 +116,34 @@ describe('uxtospec publish', () => {
     assert.equal(r.status, 1)
     assert.match(r.stderr, /slices\/payments\.md not found/)
     assert.ok(!existsSync(join(dir, 'cycles/2026-12-10-redesign/validate')))
+  })
+})
+
+describe('uxtospec import --round', () => {
+  it('brings a validation session into the round, with the participant code, and locks it', () => {
+    const dir = project()
+    assert.equal(cli(dir, ['prototype', 'init']).status, 0)
+    mkdirSync(join(dir, 'cycles/2026-12-10-redesign/slices'), { recursive: true })
+    writeFileSync(join(dir, 'cycles/2026-12-10-redesign/slices/orders.md'), '# Slice: orders\n')
+    git(dir, 'add', '-A')
+    git(dir, 'commit', '-q', '-m', 'prototype')
+
+    const notes = join(tmp('uxtospec-in-'), 'session notes Joana.md')
+    writeFileSync(notes, 'notes')
+    let r = cli(dir, ['import', notes, '--round', 'orders/01', '--new-participant', 'user', '--name', 'Joana Test', '--date', '2026-12-12'])
+    assert.equal(r.status, 1)
+    assert.match(r.stderr, /Publish the round first/)
+
+    assert.equal(cli(dir, ['publish', 'orders']).status, 0)
+    r = cli(dir, ['import', notes, '--round', 'orders/01', '--new-participant', 'user', '--name', 'Joana Test', '--date', '2026-12-12'])
+    assert.equal(r.status, 0, r.stderr)
+    const raw = join(dir, 'cycles/2026-12-10-redesign/validate/orders/round-01/sessions/raw')
+    assert.ok(existsSync(join(raw, '2026-12-12_session_U-01.md')))
+    assert.ok(existsSync(join(dir, 'cycles/2026-12-10-redesign/validate/orders/round-01/sessions/processed')))
+    assert.match(r.stdout, /uxtospec-validate/)
+
+    r = cli(dir, ['import', notes, '--round', 'orders/01', '--source', 'interviews'])
+    assert.equal(r.status, 1)
+    assert.match(r.stderr, /not both/)
   })
 })

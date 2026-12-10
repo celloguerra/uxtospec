@@ -10,7 +10,8 @@
 import { appendFileSync, copyFileSync, existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, extname, join, resolve } from 'node:path'
 import { readConfig } from './config.js'
-import { writeIfMissing } from './fsutil.js'
+import { ensureKeptDir, writeIfMissing } from './fsutil.js'
+import { activeCycle } from './prototype.js'
 import { convert, ensureSource, lock, needsConversion, unlock } from './raw.js'
 import { today } from './triage.js'
 
@@ -72,12 +73,46 @@ function checkSource(root, source) {
 }
 
 /**
- * Imports files into a source's raw/.
+ * Where the files go: a discovery source's raw/, or the sessions/raw/ of a
+ * validation round (--round <slice>/<NN>) of the active cycle.
+ */
+function destination(root, { source, round }) {
+  if (round) {
+    if (source) throw new Error('Use --source (discovery) or --round (validation session), not both.')
+    readConfig(root)
+    const m = round.match(/^([a-z0-9]+(?:-[a-z0-9]+)*)\/(?:round-)?(\d{1,2})$/)
+    if (!m) throw new Error('--round takes <slice>/<NN>, e.g. orders/01.')
+    const roundDir = join('cycles', activeCycle(root), 'validate', m[1], `round-${m[2].padStart(2, '0')}`)
+    if (!existsSync(join(root, roundDir, 'round.yaml'))) {
+      throw new Error(`${roundDir}/ not found. Publish the round first: uxtospec publish ${m[1]}`)
+    }
+    const rel = join(roundDir, 'sessions', 'raw')
+    return {
+      rel,
+      kind: 'session',
+      ensure: () => {
+        ensureKeptDir(join(root, rel))
+        ensureKeptDir(join(root, roundDir, 'sessions', 'processed'))
+        return null
+      },
+    }
+  }
+  checkSource(root, source)
+  return {
+    rel: join('discover', 'sources', source, 'raw'),
+    kind: DEFAULT_KIND[source],
+    ensure: () => (ensureSource(root, source).created ? `discover/sources/${source}/ (INSTRUCTIONS.md, raw/, processed/)` : null),
+  }
+}
+
+/**
+ * Imports files into a source's raw/ or a validation round's sessions/raw/.
  * @returns {Array<[string, string]>} report: [action, relative path]
  */
 export function importFiles(root, files, opts) {
-  const { source, kind = DEFAULT_KIND[opts.source], date, participant, newParticipant, name, contact, consent, discardBy } = opts
-  checkSource(root, source)
+  const { date, participant, newParticipant, name, contact, consent, discardBy } = opts
+  const dest0 = destination(root, opts)
+  const kind = opts.kind ?? dest0.kind
   if (!files.length) throw new Error('Give at least one file to import.')
   if (!KIND_RE.test(kind)) throw new Error(`Invalid material kind: "${kind}". Use kebab-case in English (e.g. interview, workshop).`)
   if (date && !DATE_RE.test(date)) throw new Error(`Invalid date: "${date}". Use YYYY-MM-DD.`)
@@ -102,11 +137,12 @@ export function importFiles(root, files, opts) {
   }
 
   const report = []
-  const rawDir = join(root, 'discover', 'sources', source, 'raw')
+  const rel = dest0.rel.split('\\').join('/')
+  const rawDir = join(root, dest0.rel)
   unlock(rawDir)
   try {
-    const { created } = ensureSource(root, source)
-    if (created) report.push(['created', `discover/sources/${source}/ (INSTRUCTIONS.md, raw/, processed/)`])
+    const created = dest0.ensure()
+    if (created) report.push(['created', created])
 
     const code = newParticipant
       ? addParticipant(root, { type: newParticipant, name, contact, consent, discardBy })
@@ -119,13 +155,13 @@ export function importFiles(root, files, opts) {
       // Without a person, the original name is kept; the check flags it if it carries a name from the key.
       const target = code ? `${day}_${kind}_${code}${ext}` : basename(file)
       const dest = join(rawDir, target)
-      if (existsSync(dest)) throw new Error(`discover/sources/${source}/raw/${target} already exists. Nothing was overwritten.`)
+      if (existsSync(dest)) throw new Error(`${rel}/${target} already exists. Nothing was overwritten.`)
       copyFileSync(resolve(file), dest)
-      report.push(['imported', `discover/sources/${source}/raw/${target}`])
+      report.push(['imported', `${rel}/${target}`])
 
       if (needsConversion(target)) {
         const conv = convert(rawDir, target)
-        if (conv) report.push([`converted (${conv.tool})`, `discover/sources/${source}/raw/_converted/${basename(conv.path)}`])
+        if (conv) report.push([`converted (${conv.tool})`, `${rel}/_converted/${basename(conv.path)}`])
         else report.push(['no converter', `install markitdown or pandoc to convert ${ext}; the agent reads PDF directly`])
       }
     }
