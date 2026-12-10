@@ -7,7 +7,7 @@
 // - Links go to raw/links.md, with the access date.
 // - Locks raw/ against writes at the end.
 
-import { appendFileSync, copyFileSync, existsSync, readFileSync, statSync } from 'node:fs'
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, extname, join, resolve } from 'node:path'
 import { readConfig } from './config.js'
 import { ensureKeptDir, writeIfMissing } from './fsutil.js'
@@ -91,7 +91,7 @@ function destination(root, { source, round }) {
       rel,
       kind: 'session',
       ensure: () => {
-        ensureKeptDir(join(root, rel))
+        mkdirSync(join(root, rel), { recursive: true }) // out of Git, like every raw/
         ensureKeptDir(join(root, roundDir, 'sessions', 'processed'))
         return null
       },

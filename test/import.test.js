@@ -64,7 +64,8 @@ describe('uxtospec import', () => {
     const raw = 'discover/sources/interviews/raw/2026-11-03_interview_U-01.md'
     assert.equal(read(dir, raw), 'Ana Souza: I redo everything')
     assert.match(read(dir, '.uxtospec/local/participants.csv'), /^U-01,user,Ana Souza,,internal use,$/m)
-    for (const p of ['INSTRUCTIONS.md', 'raw/.gitkeep', 'processed/.gitkeep']) {
+    assert.ok(!existsSync(join(dir, 'discover/sources/interviews/raw/.gitkeep')))
+    for (const p of ['INSTRUCTIONS.md', 'raw', 'processed/.gitkeep']) {
       assert.ok(existsSync(join(dir, 'discover/sources/interviews', p)), p)
     }
     assert.match(read(dir, 'discover/sources/interviews/INSTRUCTIONS.md'), /^# .*: interviews$/m)

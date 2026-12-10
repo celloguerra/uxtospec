@@ -194,12 +194,11 @@ The same slice slug is used in `cycles/<cycle>/slices/`, in `prototype/app/src/s
 The installer adds a marked block to `.gitignore` (`# uxtospec:start` … `# uxtospec:end`), without touching the rest of the file:
 
 ```
-**/raw/*
-!**/raw/.gitkeep
+**/raw/
 .uxtospec/local/
 ```
 
-`.gitkeep` keeps the empty folder in the repository, so the structure exists as soon as the project is cloned.
+`raw/` is entirely out of Git, with no `.gitkeep`: a locked folder holding a tracked file would stop Git from switching branches. The CLI creates `raw/` on the first import. Since 0.3.0, `uxtospec install` removes the `raw/.gitkeep` files left by earlier versions; commit the removal.
 
 ### Protecting `raw/` from writes
 

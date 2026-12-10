@@ -178,6 +178,22 @@ describe('uxtospec install', () => {
     assert.match(r.stdout, /kept \(edited locally\)/)
   })
 
+  it('removes raw/.gitkeep left by earlier versions, so a locked raw/ never blocks a branch switch', () => {
+    const dir = tmp()
+    installBrownfield(dir)
+    const raw = join(dir, 'discover/sources/interviews/raw')
+    mkdirSync(raw, { recursive: true })
+    writeFileSync(join(raw, '.gitkeep'), '')
+    writeFileSync(join(raw, 'notes.md'), 'raw')
+    spawnSync('chmod', ['-R', 'a-w', raw])
+    const r = spawnSync(process.execPath, [BIN, 'install', '--yes', '--dir', dir], { encoding: 'utf8' })
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stdout, /removed \(raw\/ is out of Git\)\s+discover\/sources\/interviews\/raw\/\.gitkeep/)
+    assert.ok(!existsSync(join(raw, '.gitkeep')))
+    assert.ok(existsSync(join(raw, 'notes.md')))
+    spawnSync('chmod', ['-R', 'u+w', raw])
+  })
+
   it('keeps raw/ and .uxtospec/local/ out of Git', () => {
     const dir = tmp()
     installBrownfield(dir)
@@ -192,7 +208,7 @@ describe('uxtospec install', () => {
     const ignored = (p) => spawnSync('git', ['check-ignore', '-q', p], { cwd: dir }).status === 0
     assert.ok(ignored('discover/sources/interviews/raw/2026-11-03_interview_U-04.md'))
     assert.ok(ignored('.uxtospec/local/participants.csv'))
-    assert.ok(!ignored('discover/sources/interviews/raw/.gitkeep'))
+    assert.ok(ignored('discover/sources/interviews/raw/.gitkeep'))
     assert.ok(!ignored('discover/sources/interviews/processed/f.md'))
     assert.ok(!ignored('.uxtospec/config.yaml'))
   })

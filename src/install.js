@@ -6,11 +6,12 @@
 // - config.yaml, local/, cycle.yaml and the stage folders are only created when missing.
 // - .gitignore and CLAUDE.md get a marked block; the rest of the file is left intact.
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { installClaudeMd, installSettings } from './claude.js'
 import { ensureKeptDir, readText, replaceBlock, sha256, writeIfMissing } from './fsutil.js'
+import { lock, unlock } from './raw.js'
 import { today } from './triage.js'
 
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -20,12 +21,27 @@ export const VERSION = JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'), '
 const STAGE_DIRS = ['discover', 'define', 'prototype', 'specify', 'decisions']
 
 const GITIGNORE_BLOCK = `# Raw material: stays only on the machine of whoever works on the project
-**/raw/*
-!**/raw/.gitkeep
+**/raw/
 # Participant key and other local method files
 .uxtospec/local/`
 
 const PARTICIPANTS_HEADER = 'code,type,name,contact,consent,discard_by\n'
+
+/** raw/.gitkeep files left by versions before 0.3.0, in discovery sources and validation rounds. */
+function legacyRawKeeps(root) {
+  const out = []
+  const sub = (...p) => {
+    const dir = join(root, ...p)
+    return existsSync(dir) ? readdirSync(dir) : []
+  }
+  for (const s of sub('discover', 'sources')) out.push(join('discover', 'sources', s, 'raw', '.gitkeep'))
+  for (const c of sub('cycles')) {
+    for (const sl of sub('cycles', c, 'validate')) {
+      for (const r of sub('cycles', c, 'validate', sl)) out.push(join('cycles', c, 'validate', sl, r, 'sessions', 'raw', '.gitkeep'))
+    }
+  }
+  return out.filter((p) => existsSync(join(root, p)))
+}
 
 export function isInstalled(root) {
   return existsSync(join(root, '.uxtospec', 'config.yaml'))
@@ -154,6 +170,16 @@ export function install({ root, answers }) {
   if (nextGitignore !== gitignore) {
     writeFileSync(gitignorePath, nextGitignore)
     report.push([gitignore ? 'updated' : 'created', '.gitignore'])
+  }
+
+  // Before 0.3.0, raw/ folders kept a .gitkeep in Git. With raw/ locked, Git could not
+  // remove it when switching branches. raw/ is now fully out of Git: drop the old ones.
+  for (const rel of legacyRawKeeps(root)) {
+    const dir = dirname(join(root, rel))
+    unlock(dir)
+    rmSync(join(root, rel), { force: true })
+    lock(dir)
+    report.push(['removed (raw/ is out of Git)', rel])
   }
 
   const claudeMd = installClaudeMd(root)

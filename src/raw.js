@@ -18,7 +18,7 @@ const PKG_TEMPLATES = new URL('../core/templates/', import.meta.url)
 export function ensureSource(root, source) {
   const dir = join(root, 'discover', 'sources', source)
   const created = !existsSync(dir)
-  ensureKeptDir(join(dir, 'raw'))
+  mkdirSync(join(dir, 'raw'), { recursive: true }) // out of Git: no .gitkeep (it would block branch switches once locked)
   ensureKeptDir(join(dir, 'processed'))
   const template = readFileSync(new URL('discover/INSTRUCTIONS.md', PKG_TEMPLATES), 'utf8')
   writeIfMissing(join(dir, 'INSTRUCTIONS.md'), template.replaceAll('{{source}}', source))
