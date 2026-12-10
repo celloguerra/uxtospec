@@ -23,10 +23,14 @@ Itens marcados `(local)` estão no `.gitignore` e nunca saem da máquina de quem
 │   ├── AGENTS.md                      # instruções gerais para agentes (substituído na atualização)
 │   ├── manifest.json                  # versão do método e hash de cada arquivo instalado
 │   ├── templates/                     # templates dos documentos (substituído na atualização)
-│   ├── agents/                        # instruções dos agentes por etapa (substituído na atualização)
+│   ├── agents/<stage>/                # procedimentos dos agentes por etapa (substituído na atualização)
 │   ├── scripts/                       # scripts do método (substituído na atualização)
 │   └── local/                         (local)
 │       └── participants.csv           # chave U-NN/S-NN → pessoa, consentimento, descarte
+├── .claude/                           # adaptador do Claude Code (criado pelo instalador)
+│   ├── settings.json                  # proteção do raw/ (deny + hook)
+│   └── skills/uxtospec-*/             # skills do método (substituídas na atualização)
+├── CLAUDE.md                          # bloco uxtospec que carrega o método (o resto é do projeto)
 │
 │   # ── acumula entre ciclos ─────────────────────────────────────
 ├── discover/
@@ -35,8 +39,8 @@ Itens marcados `(local)` estão no `.gitignore` e nunca saem da máquina de quem
 │   ├── sources/
 │   │   ├── code/
 │   │   │   ├── INSTRUCTIONS.md
-│   │   │   ├── source.yaml            # URL, branch e SHA analisado
-│   │   │   ├── raw/                   (local, somente leitura) clone fixado no SHA
+│   │   │   ├── source.yaml            # URL, branch e SHA analisado de cada repositório
+│   │   │   ├── raw/<repositório>/     (local, somente leitura) um clone por repositório, fixado no SHA
 │   │   │   └── processed/             # F-COD-NNN: stack, banco, regras, mapa de módulos
 │   │   ├── documentation/             # mesmo contrato: INSTRUCTIONS.md, raw/, processed/
 │   │   ├── interviews/                # usuários (U-NN) e stakeholders (S-NN)
@@ -167,8 +171,9 @@ status: active               # active | closed
 | Fatias | Slug curto do módulo ou processo, em inglês | `slices/order-approval.md` |
 | Capacidades | Slug curto da capacidade do sistema, em inglês | `specify/orders/` |
 | Decisões | Número de 4 dígitos + slug em inglês | `decisions/0007-orders-slice-scope.md` |
-| Arquivos brutos | `AAAA-MM-DD_<tipo>_<código>.<ext>`, sem nome de pessoa (exceção documentada ao kebab-case: o sublinhado separa campos, e o código repete o ID) | `raw/2026-11-03_interview_U-04.md` |
-| Arquivos processados | Slug em inglês + data quando houver | `processed/2026-11-03-interview-u-04.md` |
+| Arquivos brutos de pessoas | `AAAA-MM-DD_<tipo>_<código>.<ext>`, sem nome de pessoa (exceção documentada ao kebab-case: o sublinhado separa campos, e o código repete o ID). A CLI renomeia na importação | `raw/2026-11-03_interview_U-04.md` |
+| Outros arquivos brutos | Nome original preservado. O `uxtospec check` acusa se o nome trouxer alguém da chave de participantes | `raw/manual-do-usuario-v3.pdf` |
+| Arquivos processados | Nome do bruto em kebab-case e minúsculas | `processed/2026-11-03-interview-u-04.md` |
 | Tags do protótipo | `proto/<cycle>/<slice>/rNN` | `proto/2026-11-03-full-redesign/orders/r01` |
 
 O mesmo slug de fatia é usado em `cycles/<cycle>/slices/`, em `prototype/app/src/slices/` e em `cycles/<cycle>/validate/`. É ele que liga o plano, o protótipo e os testes de uma mesma parte do sistema. O conteúdo dos arquivos fica no idioma do projeto.
@@ -201,7 +206,9 @@ O agente só lê o `raw/`. Três camadas garantem isso:
 
 1. **Permissão do agente.** No Claude Code, regras `deny` no `.claude/settings.json`: `Edit(**/raw/**)`, e `Read` e `Edit` de `.uxtospec/local/**` (a chave de participantes). O adaptador de cada ferramenta traduz esta camada.
 2. **Hook.** Um `PreToolUse` (`.uxtospec/scripts/guard-raw.mjs`) que recusa escrita em `raw/` e em `.uxtospec/local/`, inclusive por comando de shell (`sed -i`, `mv`, `cp`, redirecionamento), que a regra de permissão não cobre.
-3. **Sistema operacional.** A CLI tira a permissão de escrita do `raw/` depois de importar (`chmod -R a-w`) e devolve só durante `uxtospec import` e `uxtospec source update`. No Windows, `attrib +R` se for simples; senão, valem só as camadas 1 e 2. TODO(decisão): confirmar no M1.
+3. **Sistema operacional.** A CLI tira a permissão de escrita do `raw/` depois de importar (`chmod -R a-w`) e devolve só durante `uxtospec import` e `uxtospec source update`. No Windows, a CLI ainda não trava: valem só as camadas 1 e 2. TODO(decisão): `attrib +R` no Windows.
+
+Como o `raw/` fica travado, apagar a pasta de um projeto com `rm -rf` falha. Para descartar o material bruto (por exemplo, na data de descarte registrada na chave de participantes), devolva a escrita antes: `chmod -R u+w discover/sources/*/raw`.
 
 ## Rastreabilidade
 

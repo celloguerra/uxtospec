@@ -99,6 +99,15 @@ Com o projeto andando, o `check` confere a cadeia de rastreabilidade (IDs único
 uxtospec check --matrix
 ```
 
+O material bruto entra pela CLI, que tira nomes de pessoas dos caminhos e trava o `raw/` contra escrita:
+
+```bash
+uxtospec import entrevista.md --source interviews --new-participant user --name "…"
+uxtospec source update code --repo <url-do-repositório>
+```
+
+No Claude Code, a descoberta é conduzida pelas skills `uxtospec-discover` e `uxtospec-process-source`.
+
 Rodar a instalação de novo atualiza os arquivos do método sem tocar no trabalho nem na configuração. Para rodar sem perguntas, use flags (`--help` lista todas):
 
 ```bash
@@ -119,7 +128,7 @@ A documentação está em português por enquanto. A estrutura já está pronta 
 - [x] **M0:** repositório, licença, documento mestre do método
 - [x] **M1:** `npx uxtospec install` com triagem e criação da estrutura
 - [x] **M1.5:** IDs de rastreabilidade e `uxtospec check`
-- [ ] **M2:** etapa de descoberta com agentes
+- [x] **M2:** etapa de descoberta com agentes
 - [ ] **M3:** etapa de definição
 - [ ] **M4:** starter de protótipo e plano de fatiamento
 - [ ] **M5:** etapa de validação

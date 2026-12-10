@@ -53,6 +53,7 @@ TODO(decisão): as perguntas em aberto (Q) nascem onde a lacuna aparece. Falta d
 ### Regras dos IDs
 
 - **Únicos no projeto e para sempre.** Um ID nasce uma vez, nunca muda e nunca é reaproveitado, mesmo entre ciclos.
+- **Revisão humana.** Achados (F) e divergências (D) nascem com `Status: draft`, escritos pelo agente. Só o designer promove para `active`, depois de revisar. Problemas, relatório e o resto da síntese citam só achados `active`.
 - **Descartar não é apagar.** Um item descartado recebe `Status: deprecated` e continua no arquivo, para que as referências antigas não quebrem.
 - **Requisito tem ID global** (`R-042`), com a capacidade e o módulo no metadado. Um ID com o nome do módulo quebraria quando o módulo muda de nome, e módulos mudam de nome em toda Definição.
 - **Colisão de IDs** (duas pessoas criando o mesmo ID em branches diferentes) é detectada pelo `uxtospec check`. A renumeração é manual, antes do merge.
@@ -65,14 +66,14 @@ Cada item é um título com o ID na frente, seguido dos metadados e da linha de 
 ### F-INT-012 — Aprovação refeita quando o pedido muda de centro de custo
 
 Participante: U-04 (usuário, perfil: analista financeiro)
-Status: active
+Status: draft
 
 Usuários do financeiro refazem a aprovação quando o pedido muda de centro de custo.
 
 Origem: discover/sources/interviews/raw/2026-11-03_interview_U-04.md (12:40–14:05)
 ```
 
-Campos que o `check` lê dentro de um item: `Origem:`, `Status:` (`active` ou `deprecated`) e, nas divergências, `Classe:` (`aligned`, `gap`, `conflict` ou `hidden-rule`). Os campos podem vir em negrito (`**Origem:**`) e também são aceitos em inglês (`Origin:`, `Class:`). TODO(decisão): nome canônico dos campos. A regra de idioma pede inglês para o que é contrato, e os documentos usam `Origem:` desde o início.
+Campos que o `check` lê dentro de um item: `Origem:`, `Status:` (`draft`, `active` ou `deprecated`; perguntas usam `open` ou `answered`) e, nas divergências, `Classe:` (`aligned`, `gap`, `conflict` ou `hidden-rule`). Os campos podem vir em negrito (`**Origem:**`) e também são aceitos em inglês (`Origin:`, `Class:`). TODO(decisão): nome canônico dos campos. A regra de idioma pede inglês para o que é contrato, e os documentos usam `Origem:` desde o início.
 
 O item vai do título com ID até o próximo título do mesmo nível ou acima. Decisões são a exceção: o ID vem do nome do arquivo (`decisions/0007-orders-slice-scope.md` é `DEC-0007`). IDs dentro de blocos de código são exemplos e não contam como definição nem como referência.
 
@@ -103,6 +104,7 @@ O `check` é a constituição do método aplicada por máquina. Ele lê todos os
 | O item nasceu no lugar previsto pelo contrato de pastas (P em `define/problem-statements.md`, V em `findings.md` etc.) e o F está na pasta da sua fonte | Aviso |
 | D cita os F comparados; HMW, V, XP, FL, M e PER têm `Origem:` | Aviso |
 | Um item ativo cita um item `deprecated` | Aviso |
+| Um item, ou o texto corrido de um documento fora de `discover/sources/`, cita um F ou D ainda em `draft` | Aviso |
 
 ```
 uxtospec check              # erros e avisos, com arquivo e linha

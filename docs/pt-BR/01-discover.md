@@ -47,10 +47,28 @@ TODO(decisão): como coletar os dados de uso (`usage-data/`).
 
 ### Entrada do material
 
-- Todo material entra pela CLI (`uxtospec import`), que renomeia o arquivo sem nome de pessoa (`2026-11-03_interview_U-04.md`), registra o participante na chave local e protege o `raw/` contra escrita. O agente nunca escreve no `raw/`.
-- PDF, .docx e planilhas são convertidos para markdown em `raw/_converted/` antes da análise.
-- Links ficam em `raw/links.md`.
-- O código entra por `uxtospec source update code`, que atualiza o clone e grava o SHA em `source.yaml`.
+Todo material entra pela CLI, rodada pela pessoa. O agente nunca escreve no `raw/`. A pasta da fonte (`INSTRUCTIONS.md`, `raw/`, `processed/`) nasce na primeira importação.
+
+```bash
+# Material de uma pessoa: um arquivo por vez. O nome fica só na chave local.
+uxtospec import "reunião com a analista.md" --source interviews \
+  --new-participant user --name "…" --date 2026-11-03 --consent "gravação e uso interno"
+uxtospec import segunda-conversa.md --source interviews --participant U-04
+
+# Outros arquivos: o nome original é mantido.
+uxtospec import manual.pdf export-tickets.csv --source documentation
+
+# Links, com a data de acesso.
+uxtospec import --source documentation --link https://exemplo.com/ajuda
+
+# Código: um clone por repositório, fixado no commit.
+uxtospec source update code --repo git@github.com:org/backend.git
+uxtospec source update code          # atualiza todos e grava o SHA novo
+```
+
+- Material de pessoa é renomeado para `AAAA-MM-DD_<tipo>_<código>.<ext>` (`2026-11-03_interview_U-04.md`), e a pessoa é registrada em `.uxtospec/local/participants.csv` com o consentimento e a data de descarte.
+- PDF, .docx, planilhas e afins são convertidos para `raw/_converted/` quando há `markitdown` ou `pandoc` instalado. Sem conversor, a CLI avisa: o agente lê PDF direto, e os outros formatos precisam de um dos dois.
+- No fim, a CLI trava o `raw/` contra escrita.
 
 ### Processamento
 
@@ -59,7 +77,9 @@ O agente lê o `raw/` e escreve no `processed/`, seguindo o `INSTRUCTIONS.md` da
 - cada achado ganha um ID (`F-INT-012`), uma linha `Origem:` com caminho e trecho, e o participante como código e papel;
 - pessoas viram papéis: nenhum nome real no processado;
 - o que não tem evidência vira pergunta (Q) ou hipótese (H), nunca achado;
-- o designer revisa os achados antes de usá-los na síntese.
+- todo achado nasce com `Status: draft`; o designer revisa e promove para `active`, e só achados `active` entram na síntese.
+
+No Claude Code, a etapa é conduzida pela skill `uxtospec-discover` (diz onde a descoberta está e conduz briefing, inventário, divergências e relatório) e o processamento pela skill `uxtospec-process-source`, um arquivo por vez. Os procedimentos ficam em `.uxtospec/agents/discover/`, neutros em relação ao agente.
 
 Regras completas em [traceability.md](traceability.md).
 
