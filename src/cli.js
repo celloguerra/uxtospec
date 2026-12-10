@@ -3,6 +3,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { showBanner } from './banner.js'
 import { check, matrix } from './check.js'
 import { closeCycle } from './cycle.js'
 import { nextId } from './ids.js'
@@ -17,7 +18,7 @@ import { defaultCycleSlug, defaultLanguage, isLanguage, isSlug, QUESTIONS, resol
 const HELP = `uxtospec ${VERSION}: from the UX process to a traceable spec
 
 Usage:
-  npx uxtospec install [options]    install or update the method in the project
+  npx uxtospec [install] [options]  install or update the method in the project (the default command)
   npx uxtospec check [--matrix]     check IDs, origins and anonymization
   npx uxtospec next-id <prefix>     next free ID (e.g. F-INT, P, R, DEC)
   npx uxtospec import <file...> --source <source> [options]
@@ -131,6 +132,7 @@ async function triage(flags) {
 async function runInstall(flags) {
   const root = resolve(flags.dir ?? process.cwd())
   let answers = null
+  showBanner(VERSION)
 
   if (isInstalled(root)) {
     console.log('UXtoSpec is already installed here: updating the method files. config.yaml and cycles are not touched.')
@@ -296,10 +298,12 @@ export async function main(argv) {
     return 0
   }
   const [command] = positionals
-  if (flags.help || !command) {
+  if (flags.help) {
     console.log(HELP)
     return 0
   }
+  // With no command, uxtospec opens the install wizard, like "uxtospec install".
+  if (!command) return await runInstall(flags)
 
   try {
     if (command === 'install') return await runInstall(flags)
