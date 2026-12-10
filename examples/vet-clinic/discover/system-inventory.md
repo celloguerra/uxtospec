@@ -1,6 +1,6 @@
 # System inventory
 
-Validated: <!-- YYYY-MM-DD by <role> -->
+Validated: 2026-12-10 by designer
 
 ## Modules
 

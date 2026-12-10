@@ -10,7 +10,7 @@ Processed by: agent (AI) on 2026-12-10
 
 Module: confirmation
 Type: rule, no apparent documentation
-Status: draft
+Status: active
 
 Every day at 11 pm, a job finds tomorrow's appointments that are not confirmed and sets them to `cancelled`, with the reason `not_confirmed`. The code comment says the goal is to free the slot for walk-ins. Nothing in the job notifies the owner or the front desk.
 
@@ -20,7 +20,7 @@ Origin: discover/sources/code/raw/schedule/src/schedule/jobs.js:1-10 (SHA 6f5063
 
 Module: schedule
 Type: rule
-Status: draft
+Status: active
 
 `canCancel` returns true only when the appointment starts in 2 hours or more (`LIMIT_HOURS = 2`).
 

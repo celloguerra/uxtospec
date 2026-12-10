@@ -14,7 +14,7 @@ The official user manual of the scheduling module, version 2.3, dated March 2024
 
 Module: schedule
 Type: flow
-Status: draft
+Status: active
 
 Cancellation is done by the front desk, on the schedule screen, with the "Cancel" button.
 
@@ -24,7 +24,7 @@ Origin: discover/sources/documentation/raw/scheduling-system-manual.md (section 
 
 Module: schedule
 Type: rule
-Status: draft
+Status: active
 
 Cancellations are allowed up to 2 hours before the appointment. After that, the system records the appointment as a no-show.
 
@@ -34,7 +34,7 @@ Origin: discover/sources/documentation/raw/scheduling-system-manual.md (section 
 
 Module: schedule
 Type: rule
-Status: draft
+Status: active
 
 Every appointment stays on the schedule until a user cancels it or it is attended.
 
@@ -44,7 +44,7 @@ Origin: discover/sources/documentation/raw/scheduling-system-manual.md (section 
 
 Module: schedule
 Type: rule
-Status: draft
+Status: active
 
 Vets block slots in the mobile app, and the block shows up immediately on the front desk schedule.
 

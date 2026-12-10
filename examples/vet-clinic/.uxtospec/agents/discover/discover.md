@@ -30,7 +30,7 @@ For each active source, report: material imported in `raw/` (yes or no), process
 - **Read the step's procedure** before running it. Do not load the others.
 - **Validate at the end of each step.** Show what was produced, point out what stayed as a question (Q) or hypothesis (H), and ask for validation. Move on only after acceptance.
 - **The order is flexible where it makes sense.** The inventory can start from the briefing and be refined after `code/` and `documentation/` are processed. Sources can be processed in any order. The divergence map needs at least two processed sources. The report comes last.
-- **New material comes in through the user.** You never write to `raw/`. When material is missing, say which and give the command:
+- **New material comes in through the user.** You never write to `raw/`. The original files stay outside the project folder (for example, in Downloads): `import` copies them in. When material is missing, say which and give the command:
   - a file from one person: `uxtospec import <file> --source interviews --new-participant user --name "…"` (or `--participant U-04` for someone already registered);
   - other files: `uxtospec import <file...> --source documentation`;
   - links: `uxtospec import --source documentation --link <url>`;

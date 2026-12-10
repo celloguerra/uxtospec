@@ -29,7 +29,7 @@ Origin: F-COD-031, F-DOC-007, F-INT-012
    - `gap`: the rule exists in one source and is missing from another.
    - `conflict`: the sources say different things.
    - `hidden-rule`: the system does something no documentation or conversation records. It is the most valuable brownfield finding: highlight it.
-4. **Becomes:** `problem` (becomes a P in Definition), `question` (create a `Q-NN` addressed to business, development or users), `requirement` (behavior to preserve, straight to the spec) or `record` (documented only).
+4. **Becomes:** `problem` (becomes a P in Definition), `question` (create the `Q-NN` right away, in the "Questions" section at the end of `divergence-map.md`, addressed to business, development or users), `requirement` (behavior to preserve, straight to the spec) or `record` (documented only).
 5. Start with the briefing themes and the hidden rules.
 
 ## Validation

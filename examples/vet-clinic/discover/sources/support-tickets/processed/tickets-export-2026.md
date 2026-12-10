@@ -16,7 +16,7 @@ Limit of the source: tickets show what reaches support. Owners who give up and f
 
 Module: schedule
 Type: pain point
-Status: draft
+Status: active
 
 Four tickets report appointments that disappeared with no one cancelling them, one of them "overnight". One asks whether an appointment vanishes when the owner does not confirm. Examples: 2201, 2215, 2231, 2246.
 
@@ -26,7 +26,7 @@ Origin: discover/sources/support-tickets/raw/tickets-export-2026.csv (lines 2, 4
 
 Module: schedule
 Type: pain point
-Status: draft
+Status: active
 
 Blocks made in the app do not show at the front desk, the front desk schedule is out of sync with the app, and a double booking happened over a block. Examples: 2207, 2224, 2251.
 
@@ -36,7 +36,7 @@ Origin: discover/sources/support-tickets/raw/tickets-export-2026.csv (lines 3, 6
 
 Module: billing
 Type: pain point
-Status: draft
+Status: active
 
 A charge for an appointment that is not on the schedule, and a no-show fee charged wrong. Billing is out of scope; recorded because 2219 may be an effect of F-SUP-001. Examples: 2219, 2258.
 

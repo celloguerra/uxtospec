@@ -25,3 +25,12 @@ Status: draft
 <!-- What each source says, in one or two sentences. -->
 
 Origin: <!-- F-…, F-…, F-… -->
+
+## Questions
+
+<!-- Questions born from divergences with "Becomes: question".
+### Q-NN — Question
+Audience: business | development | users
+Status: open
+Origin: D-NNN
+-->

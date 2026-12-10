@@ -1,6 +1,6 @@
 # Discovery report
 
-Validated: <!-- YYYY-MM-DD by <role> -->
+Validated: 2026-12-10 by designer
 
 ## 1. Discovery goal and questions
 
@@ -47,19 +47,7 @@ One hidden rule, two conflicts, two gaps and one alignment ([divergence map](div
 
 ### Open questions
 
-### Q-02 — Which cancellation rule should apply: 24 hours with a half fee, or 2 hours with a no-show record?
-
-Audience: business
-Status: open
-
-Origin: D-002, D-005
-
-### Q-03 — How do vet blocks reach the front desk schedule, and why do some not show?
-
-Audience: development
-Status: open
-
-Origin: D-003
+Q-02 (cancellation rule, answered: DEC-0001) and Q-03 (vet blocks, open) are in the [divergence map](divergence-map.md#questions).
 
 Q-01 (automatic cancellation, in the [briefing](briefing.md)) is answered by F-COD-001, pending confirmation by IT.
 
