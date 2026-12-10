@@ -164,8 +164,9 @@ export function check(root) {
         }
         if (cites('F').length === 0) warn(path, line, `${id} does not cite the compared findings (F).`)
       }
-      if (type === 'P' && cites('F', 'D').length === 0) {
-        err(path, line, `${id} cites no finding (F) or divergence (D) in its origin. A problem without evidence becomes a question (Q).`)
+      // A problem found in user testing cites the validation finding (V) that revealed it.
+      if (type === 'P' && cites('F', 'D', 'V').length === 0) {
+        err(path, line, `${id} cites no finding (F or V) or divergence (D) in its origin. A problem without evidence becomes a question (Q).`)
       }
       if (type === 'R') {
         const p = cites('P').length > 0

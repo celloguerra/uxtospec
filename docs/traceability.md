@@ -97,7 +97,7 @@ Formats of the `Origin:` line:
 | Every cited ID exists | Error |
 | Every F has an `Origin:` with a path in `raw/` (the file may not exist on the machine of someone who only has the Git repo) | Error |
 | Every D has a valid class | Error |
-| Every P cites at least one F or D | Error |
+| Every P cites at least one F, D or V (a problem revealed in user testing cites the V) | Error |
 | Every R cites a P | Error |
 | Every R cites a V, unless it has `Unvalidated: <reason>` (for example `Unvalidated: legal rule`) | Error |
 | R with `Unvalidated:`: the exception is shown so someone accepts it, and the matrix marks the R as not validated | Warning |

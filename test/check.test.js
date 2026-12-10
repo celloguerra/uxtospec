@@ -115,6 +115,11 @@ describe('uxtospec check', () => {
     assert.match(messages(r.errors), /P-01 cites no finding/)
   })
 
+  it('accepts a problem revealed in user testing, citing the validation finding', () => {
+    const r = check(project(VALID, { 'define/problem-statements.md': '### P-01 — X\n\nOrigin: F-INT-001\n\n### P-02 — From the test\n\nOrigin: V-001\n' }))
+    assert.deepEqual(r.errors.filter((e) => e.message.startsWith('P-02')), [])
+  })
+
   it('requirement: P is required; V is required unless a justified exception is given', () => {
     let r = check(project(VALID, { 'specify/orders/spec.md': '### R-001 — X\n\nOrigin: V-001\n' }))
     assert.match(messages(r.errors), /R-001 cites no problem \(P\)/)
