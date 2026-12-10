@@ -1,6 +1,6 @@
 {
   "name": "uxtospec",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "An evidence-based UX process that ends in a traceable software spec: the step before Spec-Driven Development.",
   "keywords": [
     "ux",
