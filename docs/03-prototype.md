@@ -16,7 +16,7 @@ Second diamond, divergent side: turn the Definition into fully functional protot
 
 Prototyping everything at once is expensive and breaks focus. The stage opens with the plan.
 
-- `cycles/<cycle>/slicing-plan.md`: the slicing unit (phase, module, process or screen), the order of attack (most pain or most risk first), the dependencies between slices and the status of each one.
+- `cycles/<cycle>/slicing-plan.md`: the slicing unit (phase, module, process, screen or audience), the order of attack (most pain or most risk first), the dependencies between slices and the status of each one.
 - `cycles/<cycle>/slices/<slice>.md`, one per slice: goal (the problem the slice solves), definition of done, flows (FL) covered, spec capabilities it touches and the findings that justify it (inherited from the Definition, to keep traceability).
 - Slicing is a decision recorded in `decisions/`.
 
@@ -42,7 +42,8 @@ TODO(decision): content of the default design system. First the technical struct
 
 ## 3. The prototype app
 
-A single app, in `prototype/app/`, that evolves across cycles:
+A single app, in `prototype/app/`, that evolves across cycles. `uxtospec prototype init` creates it from the method's template, once; from then on it belongs to the project.
+
 
 - one folder per slice in `src/slices/<slice>/` and one route per slice (`/<slice>/…`);
 - a shared design system in `src/design-system/`;
