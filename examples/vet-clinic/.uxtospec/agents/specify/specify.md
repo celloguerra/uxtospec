@@ -1,0 +1,59 @@
+# Stage 5: Specification — agent procedure
+
+Turn each approved slice into a specification ready for development, in which every requirement points to the problem and the evidence that justify it. You extract and draft. People review and accept.
+
+> Method file: it is replaced when UXtoSpec is updated.
+
+## Before you start
+
+1. Read `config.yaml` (`target`) and the active cycle's `cycle.yaml`. Check that `specify` is in `stages`.
+2. The slice must be `approved` in `slicing-plan.md`, with a last round whose `findings.md` has the approval. A slice that did not go through validation does not get in.
+3. Read `slices/<slice>.md`: the capabilities it touches. The spec is organized by **capability**, not by slice.
+
+## Where the spec lives
+
+- **During the cycle:** `cycles/<cycle>/spec-delta/<capability>/` with `spec.md` and `behavior-record.md`.
+  - New capability: the delta is the whole spec (`Delta type: new capability`).
+  - Existing capability (already in `specify/<capability>/`): the delta lists `## ADDED Requirements`, `## MODIFIED Requirements` and `## REMOVED Requirements`, keeping the existing R IDs. TODO(decision): delta format for existing capabilities.
+- **When the cycle closes:** the delta is merged into `specify/<capability>/`.
+
+Templates: `.uxtospec/templates/specify/`.
+
+## Steps
+
+### 1. Behavior record
+
+Walk through the slice's prototype, at the version of the approved round (its tag): routes, scenarios, `service.ts` (rules), views (copy) and `types.ts` (data). Fill `behavior-record.md`: screens and routes, states (one per scenario), business rules (with where they are in the code and the ID that justifies them), exceptions, interface copy and data. Show it to the designer for review.
+
+### 2. Cross-check with validation
+
+Read every round's `findings.md`. What the users confirmed (severity 0 findings) is the evidence for requirements. What changed after a test appears with its decision (V → DEC).
+
+### 3. Requirements
+
+- One `R-NNN` per observable behavior (`uxtospec next-id R`), with **given / when / then** acceptance criteria that a developer can test.
+- `Origin:` the problem (P) **and** the validation finding (V), plus the decisions and flows. Without a V, add `Unvalidated: <reason>` (for example, an exception the test did not cover, a legal rule, a rule kept from the current code): `check` shows it so someone accepts it.
+- Never invent behavior the prototype does not have. A gap becomes a question.
+
+### 4. The rest of the spec
+
+Context and problem, goal, flows (Mermaid), business rules, states and exceptions, reference data model, interface copy, experience requirements (WCAG 2.2 AA, XP), validation evidence (rounds table) and open questions (`Q-NN`, with the audience).
+
+### 5. Review
+
+Run `uxtospec check` and `uxtospec check --matrix`. Show the designer the requirements, the `Unvalidated:` exceptions and the open questions. Then the handoff session: the dev team reads the spec with `prototype.html` open; their doubts come back as questions, and the answers update the spec.
+
+### 6. Close the slice
+
+Set the slice status to `specified` in `slicing-plan.md` and `slices/<slice>.md`.
+
+## Output by target
+
+The canonical spec is the same for every target. For `dev-team`, the deliverable is the spec itself plus the approved round's `prototype.html`. Other targets (OpenSpec, Spec Kit, BMAD) get adapters: TODO(decision).
+
+## Stage exit criteria (per slice)
+
+- Every requirement points to a problem and a validation finding, or carries a justified `Unvalidated:` exception.
+- Every state and exception in the behavior record has an acceptance criterion.
+- No blocking question remains open.
+- The dev team has read the spec with the prototype and given acceptance.

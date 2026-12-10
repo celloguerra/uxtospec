@@ -20,6 +20,8 @@
     ".uxtospec/agents/discover/steps/divergence-map.md": "7739e9d532699d1537766f61ab309e34cffcfda8ccf55b1f3acd7abfa746130b",
     ".uxtospec/agents/discover/steps/inventory.md": "7441b743d6aae690afd73a47b23cb2ef2817e8af50069f17d780e9fccbb196af",
     ".uxtospec/agents/prototype/prototype.md": "5eb046be2294317a06652c9ddc30c5f9a8ffea43f535fa07892481927808df02",
+    ".uxtospec/agents/specify/specify.md": "68121dc2ffe77c8f75e9903117df797db52569571e7003afffff5d6f8dd2b59e",
+    ".uxtospec/agents/validate/validate.md": "caa41fda781438808aa66cb63189fb15496aa8aad4a01c2e405c1e51efe28254",
     ".uxtospec/constitution.md": "8045fa016236dcad493b84f52991e926dca4cc644858547dd2033981ca50582c",
     ".uxtospec/scripts/guard-raw.mjs": "f44a64bc2afd3935cc86958b3d4cea13ea66733bd0294a6c6f5887edaa69f5ab",
     ".uxtospec/templates/decision.md": "a7fdd67a48b7d1aa0f5347124e629b6ed9789dc54e7a223380e988a48bf96b5d",
@@ -66,9 +68,18 @@
     ".uxtospec/templates/prototype/app/vite.config.ts": "42ea79f8204fe84ab83569f6a0fda996f47a13bf7732fba2cc7bc467cd72d724",
     ".uxtospec/templates/prototype/slice.md": "f580173ffec80ced6f2dadcede987959924c702d0066f6a8db84d9f4de1c2baf",
     ".uxtospec/templates/prototype/slicing-plan.md": "9b6f1449ae1f59e612c242671bf4cb64e91953870ccd620c02364dd56bb0b961",
+    ".uxtospec/templates/specify/behavior-record.md": "323a6152c44c7c53d72a3802114d27645c7ebe5a09075184d28fe6ad95f077ed",
+    ".uxtospec/templates/specify/spec.md": "cdc5ecc7fd8acc9464e30480ed10263959146a5e68d13427d88e0bac161bca58",
+    ".uxtospec/templates/validate/changes.md": "6aee07defff066df5ef760dac12a9e458dec440cd43674333aa4dd788221bb71",
+    ".uxtospec/templates/validate/findings.md": "dd83b8cbd0a29e94cc1c7971927f13de5960b2c51e7308d2ed230d0cb5b8b115",
+    ".uxtospec/templates/validate/research-questions.md": "978d69784b3007cd488d7d7e7f9d6320ae16a8815bcb87c2d6f275bdc503f983",
+    ".uxtospec/templates/validate/session.md": "7aebbaa5dc93d0c7b2a1320ac71b01c664c6800633a546730fb6f27e32e0058f",
+    ".uxtospec/templates/validate/test-protocol.md": "d282274e2c87d0518c109c6aa403a964bafc3dc40dca34264fd0abc740ae2d39",
     ".claude/skills/uxtospec-define/SKILL.md": "2696dd621466171bc0709caf73858cc3f425944ac54078bd252dcdca148d5af1",
     ".claude/skills/uxtospec-discover/SKILL.md": "dfa639587db71dfefec2a6ff767a5b749a4c43615da662d6b6a5c2a5408949ff",
     ".claude/skills/uxtospec-process-source/SKILL.md": "066b494ba830c2c67afad132031619422620aa50d4a12624c4453b6ca38b4757",
-    ".claude/skills/uxtospec-prototype/SKILL.md": "f01035e492280b581ce2115dd3adac297d048e5e33f406c6c5e41e0f32329917"
+    ".claude/skills/uxtospec-prototype/SKILL.md": "f01035e492280b581ce2115dd3adac297d048e5e33f406c6c5e41e0f32329917",
+    ".claude/skills/uxtospec-specify/SKILL.md": "f0db1d2d67311b3778733e079ebc1d11838a3c96fb3dfd0b9e28959b468e7035",
+    ".claude/skills/uxtospec-validate/SKILL.md": "b25532f568decc6977d18f046865b03e7e8d2c1fc5fbc5fbebcd7faec9aea88a"
   }
 }
