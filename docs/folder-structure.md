@@ -88,7 +88,8 @@ Items marked `(local)` are in `.gitignore` and never leave the machine of the pe
         ├── slicing-plan.md            # order, dependencies and status of the slices
         ├── slices/<slice>.md          # goal, definition of done, capabilities, inherited findings
         ├── validate/<slice>/round-NN/
-        │   ├── round.yaml             # tested URL and commit, dates, participants
+        │   ├── round.yaml             # tested file, commit and tag, dates, participants
+        │   ├── prototype.html         # the tested prototype, single file
         │   ├── research-questions.md
         │   ├── test-protocol.md       # tasks, think-aloud, questionnaire
         │   ├── sessions/

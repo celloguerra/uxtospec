@@ -13,7 +13,8 @@ Each round is a folder that is never overwritten: `cycles/<cycle>/validate/<slic
 
 | File | Content |
 | --- | --- |
-| `round.yaml` | Tested URL, prototype commit and tag (`proto/<cycle>/<slice>/rNN`), dates, participants (U-NN) |
+| `round.yaml` | Tested file (and link, if any), prototype commit and tag (`proto/<cycle>/<slice>/rNN`), dates, participants (U-NN) |
+| `prototype.html` | The tested prototype, as a single file. Committed |
 | `research-questions.md` | Research questions derived from the slice's problem |
 | `test-protocol.md` | Tasks, think-aloud script, final questionnaire |
 | `sessions/raw/` | Recordings (screen and voice) and notes. Local, never pushed |
@@ -21,11 +22,11 @@ Each round is a folder that is never overwritten: `cycles/<cycle>/validate/<slic
 | `findings.md` | `V-NNN` findings with severity and the round's decision |
 | `changes.md` | What changes in the prototype for the next round and why (V → DEC) |
 
-The `round.yaml` with commit and URL is what lets the spec say what changed after the test and why. The tested version stays reachable through the tag and the preview URL, even after the changes.
+The `round.yaml` with the commit is what lets the spec say what changed after the test and why. The tested version stays available through the tag and `prototype.html`, even after the changes.
 
 ## Steps
 
-1. **Publishing.** Tag the commit with the round's tag and record the preview URL in `round.yaml`.
+1. **Publishing.** `uxtospec publish` builds `prototype.html` in the round folder, tags the commit and fills `round.yaml`.
 2. **Research questions.** Derived from the slice's problem. Example: "does the user complete this process without help?".
 3. **Moderated session.** A moderator sits with the user while they use the prototype, with tasks based on the slice's processes. The user thinks aloud and the moderator stays neutral, without leading. The moderator panel takes the participant straight to an exception when the task calls for it. The session may be recorded, and a questionnaire closes the interview.
 4. **Processing.** Recording and transcript follow the discovery logic: the raw material stays local (imported through the CLI), the processed material is anonymized and each finding points to its origin.

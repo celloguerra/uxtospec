@@ -96,7 +96,7 @@ Decisions that cut across stages live in `decisions/NNNN-<slug>.md`, in MADR for
 
 Marked in the text as `TODO(decision)`:
 
-1. Base stack for prototypes ([03-prototype.md](03-prototype.md#base-stack)).
+1. Base stack for prototypes: decided ([03-prototype.md](03-prototype.md#base-stack)).
 2. Default UXtoSpec design system ([03-prototype.md](03-prototype.md#uxtospec-default-design-system)).
 3. Project size taxonomy and tracks (above).
 4. Usage data collection ([01-discover.md](01-discover.md#3-sources)).

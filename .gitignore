@@ -1,7 +1,7 @@
-# Material privado: nunca sobe (README antigo, lista de termos proibidos, notas de projeto real)
+# Private material: never pushed (old README, forbidden terms list, real project notes)
 _private/
 
-# Instruções locais do Claude Code (podem citar caminhos de projetos reais)
+# Local Claude Code instructions (may name real project paths)
 CLAUDE.local.md
 .claude/settings.local.json
 
@@ -10,7 +10,7 @@ node_modules/
 *.log
 *.tgz
 
-# Sistema e editores
+# OS and editors
 .DS_Store
 Thumbs.db
 .idea/

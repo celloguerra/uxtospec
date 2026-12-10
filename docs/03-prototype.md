@@ -46,7 +46,7 @@ A single app, in `prototype/app/`, that evolves across cycles:
 
 - one folder per slice in `src/slices/<slice>/` and one route per slice (`/<slice>/…`);
 - a shared design system in `src/design-system/`;
-- isolation between slices comes from the preview URL of the tested commit (stage 4), which stays frozen even as the app evolves.
+- isolation between slices comes from the file published for each validation round (stage 4), which stays frozen even as the app evolves.
 
 ### Data simulation
 
@@ -60,32 +60,31 @@ A single app, in `prototype/app/`, that evolves across cycles:
 
 ### Publishing
 
-- Static build. Node is only used to generate the build.
-- Published on Vercel or Netlify, with a preview per commit.
-- The template ships with the SPA fallback: `vercel.json` (rewrite from `/(.*)` to `/index.html`) and `public/_redirects` (`/* /index.html 200`). For hosts without rewrite rules, plan B is the router's hash mode.
+The default is a **single file**: the build inlines scripts, styles, fonts and icons into one `prototype.html`. No hosting, no account. The designer sends the file by email or drive, and the participant opens it in any browser.
+
+- `uxtospec publish` builds the slice and saves the file in the round folder: `cycles/<cycle>/validate/<slice>/round-NN/prototype.html`. It also tags the commit (`proto/<cycle>/<slice>/rNN`) and fills `round.yaml`.
+- The file is committed. It is the frozen version that was tested, so it stays available even after the app evolves.
+- Routes use the router's hash mode (`#/…`), which works when the file is opened from disk.
+- Optional, when a link is needed (remote sessions, mobile): a static host with one link per deploy, such as Cloudflare Pages, Netlify or Vercel. Check each host's plan for commercial use. Hosts come in as adapters, one at a time.
 
 ### Base stack
 
-TODO(decision): settle the base stack.
+Decided: Vue 3, TypeScript, Vite, Vue Router (hash mode) and Pinia, with a static single-file build.
 
-**Proposal:** Vue 3, TypeScript, Vite, Vue Router and Pinia, with a static build.
-
-**Comparison with the reference project's prototype** (a real application of the method, brownfield):
-
-| Topic | Proposal | Reference project |
-| --- | --- | --- |
-| Core | Vue 3, TypeScript, Vite, Vue Router, Pinia | The same core, in current versions |
-| Styling and components | To be defined with the default design system | Utility CSS framework, headless component library and icon library |
-| Forms | To be defined | Schema-based form validation |
-| Simulated data | Service layer, persistence per session | Service layer with in-memory data (lost on reload), simulated latency and errors |
-| Forced states | `?scenario=` in English | URL parameter, with values in the project's language |
-| Visual review | To be defined | Automatic screen capture at three widths |
-| Routing | To be defined (history or hash) | History mode, with no SPA fallback configured |
-
-Candidates for "swappable" rather than base: the styling and component library, the forms library and screen capture.
+| Topic | Choice |
+| --- | --- |
+| Core | Vue 3, TypeScript, Vite, Vue Router, Pinia |
+| Styling | Tailwind CSS, with design tokens as CSS variables |
+| Components | Copied into the project (shadcn-vue style, on top of a headless library), so the agent edits them and the skin is swappable |
+| Icons | One icon library, inlined in the build |
+| Forms | Schema-based validation (zod) |
+| Simulated data | Service layer, typed data, persistence per session, simulated latency |
+| Forced states | `?scenario=` with English values |
+| Build | Single file (`prototype.html`) |
+| Visual review | Optional screen capture at three widths |
 
 ## 4. Exit criteria (per slice)
 
 - The slice's definition of done has been met.
 - Each state and each exception in the slice's process map has a named scenario.
-- The prototype is published and the commit is tagged for the validation round.
+- The prototype is published (`prototype.html` in the round folder) and the commit is tagged for the validation round.
