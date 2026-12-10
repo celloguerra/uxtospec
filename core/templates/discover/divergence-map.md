@@ -3,7 +3,7 @@
 Validated: <!-- YYYY-MM-DD by <role> -->
 
 Classes: `aligned` (the sources agree), `gap` (missing from one source), `conflict` (the sources disagree), `hidden-rule` (the system does something nobody records).
-Targets: `problem`, `question`, `requirement`, `record`.
+Becomes: `problem`, `question`, `requirement`, `record`.
 
 ## Summary
 
@@ -19,7 +19,7 @@ Targets: `problem`, `question`, `requirement`, `record`.
 ### D-NNN — <!-- theme -->
 
 Class: <!-- aligned | gap | conflict | hidden-rule -->
-Target: <!-- problem | question | requirement | record -->
+Becomes: <!-- problem | question | requirement | record -->
 Status: draft
 
 <!-- What each source says, in one or two sentences. -->

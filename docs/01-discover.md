@@ -99,7 +99,7 @@ Cross-checking the sources: the code shows what the system does, the documentati
 | `conflict` | The sources say different things |
 | `hidden-rule` | The system does something that no documentation or conversation records |
 
-- the target: it becomes a problem (P), a question for a stakeholder (Q), a direct requirement, or stays recorded only.
+- what it becomes (`Becomes:`): a problem (P), a question for a stakeholder (Q), a direct requirement, or stays recorded only.
 
 The **hidden rule** is the most valuable finding in brownfield: it is where the risk lives of a migration losing a behavior the business depends on without knowing it.
 
