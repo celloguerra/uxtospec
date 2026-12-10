@@ -1,6 +1,6 @@
 # Slice: owner-confirmation
 
-Status: prototyping
+Status: validating
 
 ## Goal
 
