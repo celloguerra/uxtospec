@@ -1,7 +1,10 @@
 // CLI do UXtoSpec.
 
+import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { check, matrix } from './check.js'
+import { nextId } from './ids.js'
 import { install, isInstalled, VERSION } from './install.js'
 import { createPrompter } from './prompt.js'
 import { defaultCycleSlug, isSlug, QUESTIONS, resolveAnswers } from './triage.js'
@@ -9,7 +12,9 @@ import { defaultCycleSlug, isSlug, QUESTIONS, resolveAnswers } from './triage.js
 const HELP = `uxtospec ${VERSION}: do processo de UX à especificação rastreável
 
 Uso:
-  npx uxtospec install [opções]
+  npx uxtospec install [opções]     instala ou atualiza o método no projeto
+  npx uxtospec check [--matrix]     confere IDs, origens e anonimização
+  npx uxtospec next-id <prefixo>    próximo ID livre (ex.: F-INT, P, R, DEC)
 
 Opções do install:
   --dir <pasta>            pasta do projeto (padrão: a pasta atual)
@@ -20,6 +25,10 @@ Opções do install:
   --demand <valor>         adjustment | new-feature | new-product | full-redesign
   --cycle <slug>           slug do primeiro ciclo (padrão: <data>-<demanda>)
   --yes                    não perguntar nada: usa as flags e, onde faltar, o padrão
+
+Opções do check:
+  --dir <pasta>            pasta do projeto (padrão: a pasta atual)
+  --matrix                 imprime a matriz de rastreabilidade em markdown
 
   -h, --help               esta ajuda
   -v, --version            versão
@@ -106,6 +115,40 @@ Pronto. Próximos passos:
   return 0
 }
 
+function projectRoot(flags) {
+  const root = resolve(flags.dir ?? process.cwd())
+  if (!existsSync(root)) throw new Error(`Pasta não encontrada: ${root}`)
+  return root
+}
+
+function runCheck(flags) {
+  const root = projectRoot(flags)
+  if (!isInstalled(root)) console.warn('Aviso: esta pasta não tem .uxtospec/config.yaml. Conferindo assim mesmo.')
+  const { errors, warnings, items, stats } = check(root)
+  const fmt = (p) => `${p.path}${p.line ? `:${p.line}` : ''}: ${p.message}`
+
+  for (const e of errors) console.log(`erro   ${fmt(e)}`)
+  for (const w of warnings) console.log(`aviso  ${fmt(w)}`)
+
+  const types = Object.entries(stats.byType).map(([t, n]) => `${t} ${n}`).join(', ')
+  console.log(`\n${stats.files} arquivos, ${stats.ids} IDs${types ? ` (${types})` : ''}` +
+    `${stats.participants ? `, ${stats.participants} participantes na chave local` : ''}.`)
+  console.log(`${errors.length} erro(s), ${warnings.length} aviso(s).`)
+
+  if (flags.matrix) console.log(`\n${matrix(items)}`)
+  return errors.length > 0 ? 1 : 0
+}
+
+function runNextId(flags, prefix) {
+  if (!prefix) {
+    console.error('Informe o prefixo. Ex.: uxtospec next-id F-INT')
+    return 1
+  }
+  const { items } = check(projectRoot(flags))
+  console.log(nextId(prefix.toUpperCase(), items.keys()))
+  return 0
+}
+
 export async function main(argv) {
   let parsed
   try {
@@ -121,6 +164,7 @@ export async function main(argv) {
         demand: { type: 'string' },
         cycle: { type: 'string' },
         yes: { type: 'boolean', short: 'y' },
+        matrix: { type: 'boolean' },
         help: { type: 'boolean', short: 'h' },
         version: { type: 'boolean', short: 'v' },
       },
@@ -144,6 +188,8 @@ export async function main(argv) {
 
   try {
     if (command === 'install') return await runInstall(flags)
+    if (command === 'check') return runCheck(flags)
+    if (command === 'next-id') return runNextId(flags, positionals[1])
     console.error(`Comando desconhecido: ${command}\n`)
     console.log(HELP)
     return 1
