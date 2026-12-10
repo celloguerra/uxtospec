@@ -118,11 +118,13 @@ async function act(fn: typeof confirm) {
           It is less than 24 hours before the visit. A fee of <strong>{{ money(terms.fee, a.currency) }}</strong> (half the visit fee) will
           be charged.
         </p>
+        <!-- DEC-0005: keeping is the default; the destructive action comes second and names its cost. -->
+        <p v-if="!terms.free" class="mb-4 text-sm font-medium">You can't undo this.</p>
         <div class="flex flex-col gap-2">
+          <UxButton block :disabled="busy" @click="asking = false">Keep appointment</UxButton>
           <UxButton block variant="danger" :disabled="busy" @click="act(cancel)">
             {{ terms.free ? 'Cancel appointment' : `Cancel and pay ${money(terms.fee, a.currency)}` }}
           </UxButton>
-          <UxButton block variant="secondary" :disabled="busy" @click="asking = false">Keep appointment</UxButton>
         </div>
       </UxDialog>
     </template>

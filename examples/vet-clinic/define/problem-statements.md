@@ -45,3 +45,13 @@ Status: active
 The rule the clinic wants (DEC-0001) is not the one the system applies, and nothing shows the owner the deadline or the fee. Owners cancel by phone without knowing the consequence.
 
 Origin: D-002, D-005, F-INT-013, F-COD-002
+
+### P-05 — Owners who cannot make it can only cancel, not move the visit
+
+Module: schedule, confirmation
+Profile: pet owner
+Status: active
+
+When the time no longer works, the link offers only confirm or cancel. Owners would rather move the visit, and expect to call for that, which brings back the calls the cycle is removing. Found in user testing; outside this cycle's scope (DEC-0002).
+
+Origin: V-004

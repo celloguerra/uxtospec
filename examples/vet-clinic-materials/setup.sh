@@ -25,3 +25,17 @@ git -C "$REPO" add .
 GIT_AUTHOR_DATE=2026-09-01T12:00:00Z GIT_COMMITTER_DATE=2026-09-01T12:00:00Z \
   git -C "$REPO" -c user.email=example@example.com -c user.name=example commit -q -m "schedule"
 $UX source update code --repo "$REPO" --as schedule
+
+# Validation sessions of the published rounds (owner-confirmation).
+$UX import "$M/sessions/r01/r01 session Paula Reis.md" --round owner-confirmation/01 \
+  --new-participant user --name "Paula Reis" --date 2026-12-14 --consent "notes and internal use"
+$UX import "$M/sessions/r01/r01 session Tom Becker.md" --round owner-confirmation/01 \
+  --new-participant user --name "Tom Becker" --date 2026-12-14 --consent "notes and internal use"
+$UX import "$M/sessions/r01/r01 session Lia Moraes.md" --round owner-confirmation/01 \
+  --new-participant user --name "Lia Moraes" --date 2026-12-15 --consent "notes and internal use"
+if [ -f cycles/2026-12-10-schedule-redesign/validate/owner-confirmation/round-02/round.yaml ]; then
+  $UX import "$M/sessions/r02/r02 session Omar Haddad.md" --round owner-confirmation/02 \
+    --new-participant user --name "Omar Haddad" --date 2026-12-17 --consent "notes and internal use"
+  $UX import "$M/sessions/r02/r02 session June Park.md" --round owner-confirmation/02 \
+    --new-participant user --name "June Park" --date 2026-12-17 --consent "notes and internal use"
+fi
