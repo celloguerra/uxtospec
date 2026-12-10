@@ -102,7 +102,7 @@ Marked in the text as `TODO(decision)`:
 4. Usage data collection ([01-discover.md](01-discover.md#3-sources)).
 5. Format of each target adapter ([05-specify.md](05-specify.md#output-by-target)).
 6. Templates for `spec.md`, `behavior-record.md` and `spec-delta/` ([05-specify.md](05-specify.md#spec-content)).
-7. Central register of open questions and the R → P and/or V rule in `check` ([traceability.md](traceability.md#uxtospec-check)).
+7. Central register of open questions ([traceability.md](traceability.md#uxtospec-check)).
 8. Scope in the project or in the cycle (above).
 9. Protecting `raw/` on Windows ([folder-structure.md](folder-structure.md#protecting-raw-from-writes)).
 10. Canonical name of item fields: decided, English (`Origin:`, `Status:`, `Class:`). The old `Origem:` and `Classe:` are still accepted ([traceability.md](traceability.md#item-format)).

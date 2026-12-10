@@ -8,9 +8,8 @@ import { idsIn, parseMarkdown, SOURCE_CODES, typeOf, TYPES } from './ids.js'
 
 const SKIP_ALWAYS = new Set(['.git', 'node_modules', 'dist', '.vite'])
 
-// TODO(decision): requirement rule. Stage 05 requires P **and** V; the 2026-12-10 log proposed P **or** V.
-// Until there is a decision: neither one is an error; only one is a warning.
-export const REQUIREMENT_RULE = 'p-or-v-with-warning'
+// Requirement rule: P is always required. V is required too, unless the requirement carries a
+// justified exception (`Unvalidated: <reason>`), which is shown as a warning so a person accepts it.
 
 function walk(root, dir = root, out = []) {
   for (const name of readdirSync(dir)) {
@@ -165,9 +164,12 @@ export function check(root) {
       if (type === 'R') {
         const p = cites('P').length > 0
         const v = cites('V').length > 0
-        if (!p && !v) err(path, line, `${id} cites neither a problem (P) nor a validation finding (V) in its origin.`)
-        else if (!p || !v) {
-          warn(path, line, `${id} cites only ${p ? 'the problem (P)' : 'the validation (V)'}. The specification exit criterion asks for both. TODO(decision).`)
+        const exception = (fields.unvalidated ?? '').trim()
+        if (!p) err(path, line, `${id} cites no problem (P) in its origin. Every requirement points to the problem that justifies it.`)
+        if (!v && !exception) {
+          err(path, line, `${id} cites no validation finding (V). Cite one, or justify the exception with "Unvalidated: <reason>".`)
+        } else if (!v) {
+          warn(path, line, `${id} is not validated (${exception}). Someone must accept this exception.`)
         }
       }
       if (['HMW', 'V', 'XP', 'FL', 'M', 'PER'].includes(type) && !fields.origin) {
@@ -226,7 +228,9 @@ export function matrix(items) {
       return ids.flatMap((o) => (o.startsWith('D-') ? idsIn(get(o)?.fields.origin ?? '').filter((x) => x.startsWith('F-')) : [o]))
     }).filter((o) => o.startsWith('F-')))]
     const sources = fs.map((f) => get(f)?.fields.origin || '?')
-    rows.push(`| ${r} | ${ps.join(', ') || '—'} | ${vs.join(', ') || '—'} | ${fs.join(', ') || '—'} | ${sources.join('<br>') || '—'} |`)
+    const unvalidated = (get(r).fields.unvalidated ?? '').trim()
+    const validation = vs.join(', ') || (unvalidated ? `not validated: ${unvalidated}` : '—')
+    rows.push(`| ${r} | ${ps.join(', ') || '—'} | ${validation} | ${fs.join(', ') || '—'} | ${sources.join('<br>') || '—'} |`)
   }
   return rows.join('\n')
 }

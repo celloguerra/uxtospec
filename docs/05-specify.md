@@ -71,7 +71,7 @@ TODO(decision): format of each adapter (OpenSpec, Spec Kit, BMAD, Lovable), one 
 
 The slice is specified when:
 
-- every requirement points to the problem and the validation finding that justify it;
+- every requirement points to the problem and the validation finding that justify it, or carries a justified exception (`Unvalidated: <reason>`);
 - every state and every exception in the behavior record has an acceptance criterion;
 - no blocking question remains open;
 - the dev team has read the spec with the prototype and given acceptance.

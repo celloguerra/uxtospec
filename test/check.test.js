@@ -115,12 +115,15 @@ describe('uxtospec check', () => {
     assert.match(messages(r.errors), /P-01 cites no finding/)
   })
 
-  it('requirement: neither P nor V is an error; only one is a warning (TODO(decision))', () => {
-    let r = check(project(VALID, { 'specify/orders/spec.md': '### R-001 — X\n\nOrigin: prototype\n' }))
-    assert.match(messages(r.errors), /R-001 cites neither a problem \(P\) nor a validation finding \(V\)/)
+  it('requirement: P is required; V is required unless a justified exception is given', () => {
+    let r = check(project(VALID, { 'specify/orders/spec.md': '### R-001 — X\n\nOrigin: V-001\n' }))
+    assert.match(messages(r.errors), /R-001 cites no problem \(P\)/)
     r = check(project(VALID, { 'specify/orders/spec.md': '### R-001 — X\n\nOrigin: P-01\n' }))
+    assert.match(messages(r.errors), /R-001 cites no validation finding \(V\)/)
+    r = check(project(VALID, { 'specify/orders/spec.md': '### R-001 — X\n\nOrigin: P-01\nUnvalidated: legal rule\n' }))
     assert.deepEqual(r.errors.filter((e) => e.message.startsWith('R-001')), [])
-    assert.match(messages(r.warnings), /R-001 cites only the problem \(P\)/)
+    assert.match(messages(r.warnings), /R-001 is not validated \(legal rule\)/)
+    assert.match(matrix(r.items), /\| R-001 \| P-01 \| not validated: legal rule \|/)
   })
 
   it('warns when an item is born outside the place in the contract', () => {

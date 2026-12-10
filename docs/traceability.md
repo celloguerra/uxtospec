@@ -73,7 +73,7 @@ Finance users redo the approval when the order changes cost center.
 Origin: discover/sources/interviews/raw/2026-11-03_interview_U-04.md (12:40–14:05)
 ```
 
-Fields that `check` reads inside an item: `Origin:`, `Status:` (`draft`, `active` or `deprecated`; questions use `open` or `answered`) and, in divergences, `Class:` (`aligned`, `gap`, `conflict` or `hidden-rule`). Fields may be bold (`**Origin:**`). The old Portuguese names (`Origem:`, `Classe:`) are still accepted, so older projects keep working.
+Fields that `check` reads inside an item: `Origin:`, `Status:` (`draft`, `active` or `deprecated`; questions use `open` or `answered`), in divergences `Class:` (`aligned`, `gap`, `conflict` or `hidden-rule`), and in requirements `Unvalidated:` (the reason a requirement has no validation finding, such as a legal rule or a business rule taken from code). Fields may be bold (`**Origin:**`). The old Portuguese names (`Origem:`, `Classe:`) are still accepted, so older projects keep working.
 
 An item runs from the heading with the ID to the next heading of the same level or higher. Decisions are the exception: the ID comes from the file name (`decisions/0007-orders-slice-scope.md` is `DEC-0007`). IDs inside code blocks are examples and count as neither definition nor reference.
 
@@ -98,8 +98,9 @@ Formats of the `Origin:` line:
 | Every F has an `Origin:` with a path in `raw/` (the file may not exist on the machine of someone who only has the Git repo) | Error |
 | Every D has a valid class | Error |
 | Every P cites at least one F or D | Error |
-| Every R cites at least one P or V | Error |
-| Every R cites a P **and** a V, as the specification exit criterion requires. TODO(decision): the 2026-12-10 log proposed P **or** V; `05` requires both | Warning |
+| Every R cites a P | Error |
+| Every R cites a V, unless it has `Unvalidated: <reason>` (for example `Unvalidated: legal rule`) | Error |
+| R with `Unvalidated:`: the exception is shown so someone accepts it, and the matrix marks the R as not validated | Warning |
 | No project path (including in `raw/`) and no processed markdown contains a name from the local participant key. The comparison ignores accents, case and separators (`Ana Souza`, `ana-souza`). The message cites the code, never the name | Error |
 | The item was born where the folder contract expects it (P in `define/problem-statements.md`, V in `findings.md`, etc.) and the F is in its source's folder | Warning |
 | D cites the compared F; HMW, V, XP, FL, M and PER have `Origin:` | Warning |

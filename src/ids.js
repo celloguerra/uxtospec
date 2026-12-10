@@ -41,10 +41,10 @@ export const ID_RE = new RegExp(`(?<![\\w-])${ID_SOURCE}(?![\\w-])`, 'g')
 const HEADING_RE = new RegExp(`^(#{1,6})\\s+(${ID_SOURCE})(?![\\w-])(.*)$`)
 const FENCE_RE = /^\s*(```|~~~)/
 
-// Fields read from items. Decided: the canonical names are English (Origin, Status, Class).
+// Fields read from items. Decided: the canonical names are English (Origin, Status, Class, Unvalidated).
 // The Portuguese names (Origem, Classe) are still accepted as legacy aliases, so older projects keep working.
-const FIELD_RE = /^\s*(?:[-*]\s*)?(?:\*\*)?(Origem|Origin|Status|Classe|Class)(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.*)$/i
-const FIELD_NAMES = { origem: 'origin', origin: 'origin', status: 'status', classe: 'class', class: 'class' }
+const FIELD_RE = /^\s*(?:[-*]\s*)?(?:\*\*)?(Origem|Origin|Status|Classe|Class|Unvalidated)(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.*)$/i
+const FIELD_NAMES = { origem: 'origin', origin: 'origin', status: 'status', classe: 'class', class: 'class', unvalidated: 'unvalidated' }
 
 export function typeOf(id) {
   return id.startsWith('F-') ? 'F' : id.slice(0, id.indexOf('-'))
