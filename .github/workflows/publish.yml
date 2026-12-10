@@ -1,0 +1,39 @@
+name: publish
+
+# Publishes to npm when a version tag (v1.2.3) is pushed.
+# No token: npm trusts this workflow through OIDC (trusted publishing),
+# and the package gets a provenance attestation.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or newer.
+      - run: npm install -g npm@latest
+      - name: Tag matches package.json version
+        run: |
+          version="v$(node -p 'require("./package.json").version')"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json ($version)." >&2
+            exit 1
+          fi
+      - run: npm test
+        env:
+          UXTOSPEC_FORBIDDEN_TERMS: ${{ secrets.UXTOSPEC_FORBIDDEN_TERMS }}
+      - run: npm publish --access public

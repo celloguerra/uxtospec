@@ -32,3 +32,9 @@ Repository of the UXtoSpec tool (method + `uxtospec` CLI). Public, MIT license.
 
 - Small, descriptive commits, in English.
 - Never push unless the author asks.
+
+## Releases
+
+- Publishing to npm runs in CI (`.github/workflows/publish.yml`) with npm trusted publishing: no token anywhere.
+- To release: bump `version` in `package.json` (`npm version <x.y.z> --no-git-tag-version`), commit, then push a matching tag (`git tag v<x.y.z> && git push origin v<x.y.z>`). The workflow refuses a tag that does not match `package.json`.
+- Only the author pushes release tags.
