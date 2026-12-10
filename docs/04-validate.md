@@ -54,7 +54,9 @@ The same scale applies to heuristic evaluation findings in discovery (F-HEU).
 
 An adjustment that changes behavior becomes a decision in `decisions/`. A cosmetic adjustment stays only in `changes.md`.
 
-Slicing only defines which problem each slice solves. More formal approval criteria may come as the method matures: recruiting by profile (about five participants per profile), per-task metrics (success, errors, time, SEQ), SUS and pilot testing.
+The slicing plan defines only which problem each slice solves; it does not set approval criteria in advance. After testing, a slice is approved when it solves its problem and no severity 3–4 issue remains. Otherwise, it goes back to prototyping.
+
+If testing reveals a new problem, record it first as a problem (P) in `define/problem-statements.md`, then cite it from the validation finding (V). The chain F → P → V → R stays linear.
 
 ## Exit criteria
 
