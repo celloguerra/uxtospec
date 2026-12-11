@@ -69,6 +69,13 @@ function readManifest(path) {
   )
 }
 
+/**
+ * The method's commands are pinned to the version that installed them, so the method files
+ * and the CLI the agent runs always match, whatever else is installed on the machine.
+ */
+export const CLI = `npx -y uxtospec@${VERSION}`
+const render = (text) => text.replaceAll('{{cli}}', CLI)
+
 /** Copies the method files into the project, respecting local edits. */
 function installManaged(root, report) {
   const manifestPath = join(root, '.uxtospec', 'manifest.json')
@@ -79,7 +86,7 @@ function installManaged(root, report) {
     for (const src of listFiles(group.from)) {
       const rel = `${group.to}/${relative(group.from, src).split('\\').join('/')}`
       const dest = join(root, rel)
-      const content = readFileSync(src, 'utf8')
+      const content = render(readFileSync(src, 'utf8'))
       const current = readText(dest)
 
       if (current === null) {

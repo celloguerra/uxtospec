@@ -8,7 +8,7 @@ user-invocable: false
 
 Follow the procedure in `.uxtospec/agents/prototype/prototype.md`.
 
-Read `.uxtospec/AGENTS.md` and `.uxtospec/constitution.md` first: they hold the method's rules. Paths are relative to `uxtospec/`.
+Read `.uxtospec/AGENTS.md` and `.uxtospec/constitution.md` first: they hold the method's rules. Paths are relative to `uxtospec/`. Run every `uxtospec` command as `{{cli}} <command>`.
 
 Rules that always apply:
 

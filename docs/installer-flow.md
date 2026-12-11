@@ -190,6 +190,8 @@ uxtospec/**/raw/
 
 The method, managed by the installer: constitution, agent instructions, procedures, templates, scripts, `manifest.json`, and `local/` (the participant key).
 
+The skills and `AGENTS.md` call the CLI pinned to the installed version (`npx -y uxtospec@<version>`): the method files and the CLI always match, even when an older `uxtospec` is installed globally. Updating (`npx uxtospec@latest`) moves the pin.
+
 ### `CLAUDE.md` (marked block)
 
 Two lines: start with `/uxtospec`, and never touch raw material or the participant key. The method's rules load with the skills, not in every session.

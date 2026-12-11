@@ -155,6 +155,8 @@ TODO(decision): a delta for a capability that already exists in `specify/` (the 
 | `.claude/skills/uxtospec/`, `.claude/skills/uxtospec-*/` | Method | Replaced, like the method files |
 | `.uxtospec/manifest.json` | Installer | Rewritten on every install |
 
+The method files call the CLI pinned to the version that installed them (`npx -y uxtospec@<version> <command>`), so the method and the CLI the agent runs always match, whatever else is installed on the machine. An update moves the pin.
+
 `uxtospec/config.yaml`, written by the installer:
 
 ```yaml

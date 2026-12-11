@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { migrateConfig } from '../src/install.js'
+import { createHash } from 'node:crypto'
+import { CLI, migrateConfig, VERSION } from '../src/install.js'
 import { menuLines, move } from '../src/prompt.js'
 import { defaultLanguage, hasCode, languageFromName, resolveAnswers } from '../src/triage.js'
 
@@ -212,6 +213,29 @@ describe('uxtospec install', () => {
       assert.match(skill, /^user-invocable: false$/m, s)
       assert.match(skill, /Read `\.uxtospec\/AGENTS\.md` and `\.uxtospec\/constitution\.md` first/, s)
     }
+  })
+
+  it('pins the CLI in the method files to the installed version, and moves the pin on update', () => {
+    const dir = tmp()
+    installBrownfield(dir)
+    assert.equal(CLI, `npx -y uxtospec@${VERSION}`)
+    const router = '.claude/skills/uxtospec/SKILL.md'
+    assert.ok(read(dir, router).includes(`${CLI} status`))
+    assert.ok(read(dir, '.uxtospec/AGENTS.md').includes(`${CLI} <command>`))
+    const leftovers = spawnSync('grep', ['-rl', '{{cli}}', join(dir, '.uxtospec'), join(dir, '.claude')], { encoding: 'utf8' }).stdout
+    assert.equal(leftovers, '', 'no placeholder left')
+
+    // A project installed by an older version: its pin is replaced, not mistaken for a local edit.
+    const old = read(dir, router).replaceAll(CLI, 'npx -y uxtospec@0.0.1')
+    writeFileSync(join(dir, router), old)
+    const manifestPath = join(dir, '.uxtospec/manifest.json')
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    manifest.files[router] = createHash('sha256').update(old).digest('hex')
+    writeFileSync(manifestPath, JSON.stringify(manifest))
+    const r = run(dir, 'install', '--yes')
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stdout, /updated\s+\.claude\/skills\/ \(1 skill file\)/)
+    assert.ok(read(dir, router).includes(`${CLI} status`))
   })
 
   it('keeps raw/ and .uxtospec/local/ out of Git', () => {

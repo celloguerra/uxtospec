@@ -8,7 +8,7 @@ user-invocable: false
 
 Follow the procedure in `.uxtospec/agents/define/define.md`. It tells you how to diagnose where definition stands and what each step produces.
 
-Read `.uxtospec/AGENTS.md` and `.uxtospec/constitution.md` first: they hold the method's rules. Paths are relative to `uxtospec/`.
+Read `.uxtospec/AGENTS.md` and `.uxtospec/constitution.md` first: they hold the method's rules. Paths are relative to `uxtospec/`. Run every `uxtospec` command as `npx -y uxtospec@0.4.0 <command>`.
 
 Rules that always apply:
 

@@ -1,7 +1,7 @@
 {
   "uxtospec": "0.4.0",
   "files": {
-    ".uxtospec/AGENTS.md": "39acad9a542ad250fdcf008e319a8a321821a246f62ef0a3ece9c623f6d72fe7",
+    ".uxtospec/AGENTS.md": "0f61a4e61b4ad46bc52abbd4d579fae096e920dc06292e23e9e52127decc3888",
     ".uxtospec/agents/define/define.md": "07a8e4e14b7e456d267a5ae2915d975659b9a9bf83f55d51b7ff6ddea9db1e9c",
     ".uxtospec/agents/discover/discover.md": "b562924b48f76754cc2a798e0f84a0fabc3ee7911d98a60674a1733d4385ea3e",
     ".uxtospec/agents/discover/process-source.md": "095e03f7d1a33bb35926d075b9d4e7cfe850defeb3c1fcdd0417bc9d650b056c",
@@ -75,12 +75,12 @@
     ".uxtospec/templates/validate/research-questions.md": "978d69784b3007cd488d7d7e7f9d6320ae16a8815bcb87c2d6f275bdc503f983",
     ".uxtospec/templates/validate/session.md": "7aebbaa5dc93d0c7b2a1320ac71b01c664c6800633a546730fb6f27e32e0058f",
     ".uxtospec/templates/validate/test-protocol.md": "d282274e2c87d0518c109c6aa403a964bafc3dc40dca34264fd0abc740ae2d39",
-    ".claude/skills/uxtospec/SKILL.md": "e3e3304080d23fba0ec6b531d80f156a9b660f2f6f3b0865b71de34108f4346d",
-    ".claude/skills/uxtospec-define/SKILL.md": "1c0e6478637bead035059ed43c0a872089aac8c9a71d8be328ecb012b1677cdc",
-    ".claude/skills/uxtospec-discover/SKILL.md": "d151939ec520cecffb7b1c04c6e8304c4abf93415f1ca7df9e5ee91b8389c83c",
-    ".claude/skills/uxtospec-process-source/SKILL.md": "2737534992d4c3611f92702cdfa268716f9e9f36a4d928db80f75c08c251f22d",
-    ".claude/skills/uxtospec-prototype/SKILL.md": "0dd55a84918403332631b40b32e7c59e7876197e874406d2ad7208f3b1a3bfad",
-    ".claude/skills/uxtospec-specify/SKILL.md": "471678880ebd4c2c2f32d6293ac4db1383785320b0cf0feecd584075780ced33",
-    ".claude/skills/uxtospec-validate/SKILL.md": "a850b0f3d92cce70303816652214c669a4f3e178db19f5b76d34d5dbaefd2004"
+    ".claude/skills/uxtospec/SKILL.md": "a7229483214b613abc4ad2bdb58890c61d0ec18e6bb560cc31afcf072699bfbb",
+    ".claude/skills/uxtospec-define/SKILL.md": "4284388a481a1f877f18959c0e3900ebdffee42186abf524526f7fcf568b1409",
+    ".claude/skills/uxtospec-discover/SKILL.md": "8e4291be1310a4ec96e5d6024c06788ecff050eb21a2a0413deab83a0ed0258a",
+    ".claude/skills/uxtospec-process-source/SKILL.md": "d6883432c084188ac6b260f241cac2727d6ce9b07344907b71c79666fbff41ca",
+    ".claude/skills/uxtospec-prototype/SKILL.md": "f77208855261c8d90a8bc5a9bef4f7bd7628687fc83340378024705586649e06",
+    ".claude/skills/uxtospec-specify/SKILL.md": "b54127b4589cb70d88c9b0b8e8f5665d308e7100904d39ea6cd69a54ebcac570",
+    ".claude/skills/uxtospec-validate/SKILL.md": "e29e29981188c8f75f6634157d3ac0bc8a10b5d85ca9da109aa9d26cecce4188"
   }
 }

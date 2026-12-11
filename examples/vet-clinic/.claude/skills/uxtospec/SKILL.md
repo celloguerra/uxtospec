@@ -9,14 +9,15 @@ You are the entry point of UXtoSpec, a UX-centric layer for Spec-Driven Developm
 
 ## Keep it cheap
 
-- Learn where the project stands by running `npx uxtospec status`. Do not read project files yourself.
+- Learn where the project stands by running `npx -y uxtospec@0.4.0 status`. Do not read project files yourself.
+- Run the CLI exactly as written here, with its version: it matches these method files. Never use another `uxtospec` found on the machine.
 - Do not list, scan or read folders. Do not read stage skills; hand off to them by name.
 - Keep replies short: a status card, one next action, at most one question.
 
 ## Before anything
 
 1. If `uxtospec/config.yaml` does not exist, reply:
-   "UXtoSpec isn't set up in this folder yet. Run `npx uxtospec` in the terminal, then come back and type `/uxtospec`." Stop.
+   "UXtoSpec isn't set up in this folder yet. Run `npx uxtospec@latest` in the terminal, then come back and type `/uxtospec`." Stop.
 2. Talk to the user in the language set in `config.yaml` (`language`). Write all project content in that language.
 
 ## Stage order
@@ -33,18 +34,18 @@ Always show stages in this order. Never alphabetically.
 
 ## Where the project stands
 
-Run `npx uxtospec status`. It reads the project's files (there is no state file) and prints the card: the active cycle, the stage it is in, its slices, and the next step. Use it as is for **Status**, in the user's language.
+Run `npx -y uxtospec@0.4.0 status`. It reads the project's files (there is no state file) and prints the card: the active cycle, the stage it is in, its slices, and the next step. Use it as is for **Status**, in the user's language.
 
 ## Routing
 
 | User typed | Do |
 |---|---|
-| `/uxtospec` | Run `npx uxtospec status`. No active cycle → **Start a cycle**. Otherwise → **Status**. |
+| `/uxtospec` | Run `npx -y uxtospec@0.4.0 status`. No active cycle → **Start a cycle**. Otherwise → **Status**. |
 | `/uxtospec new` | **Start a cycle** |
 | `/uxtospec status` | **Status** |
 | `/uxtospec next` | **Hand off** to the stage the cycle is in |
 | `/uxtospec <stage>` | **Hand off** to that stage for the active cycle |
-| `/uxtospec close` | If every slice is `specified`, run `npx uxtospec cycle close`, then **Commit**. Otherwise say which slices are missing |
+| `/uxtospec close` | If every slice is `specified`, run `npx -y uxtospec@0.4.0 cycle close`, then **Commit**. Otherwise say which slices are missing |
 
 ## Start a cycle
 
@@ -61,13 +62,13 @@ For the first cycle, open with one line of context, then ask. Ask one question a
    - A new product or module → `new-product`
    - A full redesign → `full-redesign`
 
-   In greenfield (`npx uxtospec status` says "New product"), skip this question for the first cycle: it is always `new-product`.
+   In greenfield (`npx -y uxtospec@0.4.0 status` says "New product"), skip this question for the first cycle: it is always `new-product`.
 3. Propose a short title and a slug (lowercase English, hyphens, no accents), derived from the answer. Example: "Cadastro de usuário" → `user-registration`. Ask the user to confirm or edit it in one line. Never ask them to invent a slug.
 
 Then run:
 
 ```
-npx uxtospec cycle new <slug> --demand <demand> --title "<title>" --goal "<answer to question 1, in the user's words>"
+npx -y uxtospec@0.4.0 cycle new <slug> --demand <demand> --title "<title>" --goal "<answer to question 1, in the user's words>"
 ```
 
 The command creates `uxtospec/cycles/<today>-<slug>/cycle.yaml` and nothing else: the stage files appear as each stage runs. **Commit**, show **Status**, then ask: "Shall we start Discover?" On yes → **Hand off**.
@@ -76,7 +77,7 @@ Track: every demand runs the full track for now. Track calibration by demand siz
 
 ## Status
 
-Show the card from `npx uxtospec status`, translated to the user's language, then exactly one next action:
+Show the card from `npx -y uxtospec@0.4.0 status`, translated to the user's language, then exactly one next action:
 
 ```
 UXtoSpec · <project summary from config>
