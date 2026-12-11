@@ -43,12 +43,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
   text-shadow: 0 0 2px #fff, 0 0 6px #fff, 0 0 12px #fff;
 }
 .frame a, .frame button { pointer-events: auto; }
-.brand { grid-area: brand; align-self: start; color: var(--ink); display: block; width: fit-content; }
-.logo { display: block; width: clamp(140px, 13vw, 240px); height: auto; }
+.brand { grid-area: brand; align-self: start; }
+.home { display: block; width: fit-content; color: var(--ink); }
+.logo { display: block; width: clamp(100px, 9.3vw, 172px); height: auto; }
 .col { grid-area: col; max-width: 780px; }
-.statement { margin: 0; font-size: 20px; line-height: 1.2; color: var(--mute); }
+.statement { margin: 16px 0 0; max-width: 250px; font-size: 15px; line-height: 1.3; color: var(--mute); }
 
-.slot { display: grid; margin-top: 40px; }
+/* One top line: the logo, the heading and the first menu item share their top edge
+   (text-box trims each line box to the cap height, where supported). */
+.slot { display: grid; }
 .step-text {
   grid-area: 1 / 1;
   opacity: 0;
@@ -61,18 +64,26 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .step-text.active a { pointer-events: auto; }
 .step-text:not(.active) a { pointer-events: none; }
 html:not(.js) .step-text:first-child { opacity: 1; transform: none; }
-.step-text h2 { margin: 0 0 14px; font-weight: 400; font-size: 34px; line-height: 1.15; letter-spacing: -0.01em; }
+.step-text h2 { margin: 0 0 18px; font-weight: 400; font-size: 34px; line-height: 1.15; letter-spacing: -0.01em; text-box: trim-both cap alphabetic; }
 .step-text p { margin: 0 0 16px; font-size: 20px; line-height: 1.2; }
 .step-text .todo { color: var(--mute); font-style: italic; }
+.step-text .lines { margin: 0 0 16px; padding: 0; list-style: none; font-size: 20px; line-height: 1.2; }
+.step-text ol.lines { padding-left: 1.5em; list-style: decimal; }
+.step-text .lines li + li { margin-top: 6px; }
+.step-text .lines strong { font-weight: 700; }
+.step-text code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.85em; }
 .step-text .more { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; }
 .step-text .more a { font-weight: 500; text-decoration: none; }
 .step-text .more a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .nav { grid-area: nav; justify-self: end; display: flex; flex-direction: column; gap: 22px; }
 .nav ul { list-style: none; margin: 0; padding: 0; }
-.menu { display: flex; flex-direction: column; gap: 14px; }
-.menu a { font-weight: 700; font-size: 20px; text-decoration: none; }
+.menu { display: flex; flex-direction: column; gap: 20px; }
+.menu a { display: block; font-weight: 400; font-size: 20px; text-decoration: none; text-box: trim-both cap alphabetic; }
 .menu a:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* The current step is bold; the hidden bold copy keeps the width from jumping. */
+.menu a[aria-current] { font-weight: 700; }
+.menu a::after { content: attr(data-label); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
 .social { display: flex; gap: 4px; margin-left: -10px !important; }
 .social a, .social span { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink); }
 .social span { color: #9a9a9a; }
@@ -95,7 +106,7 @@ html:not(.js) .step-text:first-child { opacity: 1; transform: none; }
 .controls button[aria-pressed="true"][data-mode] { background: var(--ink); color: #fff; }
 
 @media (max-width: 1100px) {
-  .statement, .step-text p, .menu a { font-size: 18px; }
+  .step-text p, .step-text .lines, .menu a { font-size: 18px; }
   .step-text h2 { font-size: 30px; }
 }
 
@@ -106,17 +117,25 @@ html:not(.js) .step-text:first-child { opacity: 1; transform: none; }
     grid-template-areas: "brand" "nav" "col";
     row-gap: 10px;
   }
-  .logo { width: 128px; }
-  .nav { justify-self: start; flex-direction: row; align-items: center; gap: 12px; }
-  .menu { flex-direction: row; gap: 14px; }
-  .menu a { font-size: 16px; }
+  .logo { width: 92px; }
+  /* The seven links become one row that scrolls sideways; the icons stay at its end. */
+  .nav { justify-self: stretch; min-width: 0; flex-direction: row; align-items: center; gap: 4px; }
+  .menu {
+    flex: 1; min-width: 0; flex-direction: row; gap: 18px;
+    overflow-x: auto; scrollbar-width: none; padding: 6px 2px;
+    mask-image: linear-gradient(to right, #000 88%, transparent);
+  }
+  .menu::-webkit-scrollbar { display: none; }
+  .menu li { flex: none; }
+  .menu a { font-size: 16px; white-space: nowrap; }
+  .menu a::after { display: none; }
   .social { margin-left: 0 !important; gap: 0; }
   .social a, .social span { width: 32px; height: 44px; }
   .social svg { width: 18px; height: 18px; }
-  .statement { font-size: 16px; }
-  .slot { margin-top: 22px; }
+  .statement { margin-top: 10px; max-width: none; font-size: 14px; }
+  .slot { margin-top: 12px; }
   .step-text h2 { font-size: 26px; margin-bottom: 10px; }
-  .step-text p { font-size: 17px; margin-bottom: 12px; }
+  .step-text p, .step-text .lines { font-size: 17px; margin-bottom: 12px; }
   .controls { left: 12px; right: 12px; bottom: 12px; }
   .controls .scene-name { flex: 1; min-width: 0; }
 }

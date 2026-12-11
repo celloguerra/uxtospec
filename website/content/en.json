@@ -5,67 +5,192 @@
   "title": "UXtoSpec",
   "description": "An evidence-based UX process that ends in a traceable software spec: the step before Spec-Driven Development.",
   "statement": "An evidence-based UX process that ends in a traceable software spec: the step before Spec-Driven Development.",
-  "menu": [
-    { "label": "Manifest", "href": "https://github.com/celloguerra/uxtospec/blob/main/docs/manifesto-notes.md", "todo": "Final target: a manifest page." },
-    { "label": "Use Cases", "href": "https://github.com/celloguerra/uxtospec/blob/main/examples/README.md", "todo": "Final target: a use cases page." }
-  ],
   "social": [
-    { "label": "GitHub repository", "icon": "github", "href": "https://github.com/celloguerra/uxtospec" },
-    { "label": "YouTube", "icon": "youtube", "href": null, "todo": "Channel URL." },
-    { "label": "LinkedIn", "icon": "linkedin", "href": null, "todo": "Profile URL." }
+    {
+      "label": "GitHub repository",
+      "icon": "github",
+      "href": "https://github.com/celloguerra/uxtospec"
+    },
+    {
+      "label": "npm package",
+      "icon": "npm",
+      "href": "https://www.npmjs.com/package/uxtospec"
+    }
   ],
   "steps": [
     {
       "id": "why",
       "scene": "supermarket",
       "heading": "Why it exists",
-      "text": "Spec-Driven Development gives AI agents a clear spec before they write code. But it assumes you already know what to build. That is the hardest part. UXtoSpec puts people back at the center: the spec comes from evidence, not assumptions. AI organizes and drafts; people decide and sign off.",
-      "links": [{ "label": "Read why it exists", "href": "https://github.com/celloguerra/uxtospec#why-it-exists" }]
+      "text": [
+        "Spec-Driven Development (SDD) solved an important problem: giving AI agents a clear specification before they generate code. But it assumes that you already know what should be built.",
+        "In practice, that is exactly the hardest part. Poorly understood processes, business rules hidden in the database, documentation that does not match the system, and screens designed before the flow is understood all produce well-written specifications of the wrong solutions. With AI, this happens faster and at greater volume.",
+        "UXtoSpec puts people back at the center of that process. It organizes design work (understand, define, prototype, validate and specify) so that the specification comes from evidence, not assumptions. AI extracts, organizes and drafts. People make the decisions and give the sign-off."
+      ],
+      "links": [
+        {
+          "label": "Read why it exists",
+          "href": "https://github.com/celloguerra/uxtospec#why-it-exists"
+        }
+      ],
+      "nav": "Why it exists"
     },
     {
       "id": "where",
       "scene": "office",
       "heading": "Where it fits",
-      "todo": "A short, friendly take on “Where it fits” (README), at most 50 words.",
-      "links": [{ "label": "See where it fits", "href": "https://github.com/celloguerra/uxtospec#where-it-fits" }]
+      "nav": "Where it fits",
+      "text": [
+        "UXtoSpec doesn’t replace Spec-Driven Development: it’s the stage before it. SDD tools start from the requirement. UXtoSpec starts from research.",
+        "UX research and process → UXtoSpec → a traceable spec → Spec Kit, OpenSpec, BMAD or a dev team."
+      ],
+      "links": [
+        {
+          "label": "See where it fits",
+          "href": "https://github.com/celloguerra/uxtospec#where-it-fits"
+        }
+      ]
     },
     {
       "id": "how",
       "scene": "diamond",
       "heading": "How it works",
-      "todo": "A short, friendly take on “How it works” (README): the double diamond, at most 50 words.",
-      "links": [{ "label": "See how it works", "href": "https://github.com/celloguerra/uxtospec#how-it-works" }]
+      "nav": "How it works",
+      "text": [
+        "The method follows the Double Diamond. Each stage ends in a document that feeds the next."
+      ],
+      "list": [
+        {
+          "term": "First diamond, the right problem:",
+          "text": "discover and define."
+        },
+        {
+          "term": "Second diamond, the right solution:",
+          "text": "prototype, validate and specify."
+        }
+      ],
+      "after": "Validation with users matters most. People actually use the prototype, and their response decides whether a slice moves on or goes back.",
+      "links": [
+        {
+          "label": "See how it works",
+          "href": "https://github.com/celloguerra/uxtospec#how-it-works"
+        }
+      ]
     },
     {
       "id": "stages",
       "scene": "street",
       "heading": "Stages",
-      "todo": "A short, friendly take on the five stages: discover, define, prototype, validate, specify. At most 50 words.",
-      "links": [{ "label": "Read the method", "href": "https://github.com/celloguerra/uxtospec/blob/main/docs/method.md" }]
+      "nav": "Stages",
+      "list": [
+        {
+          "term": "Discover:",
+          "text": "six sources, anonymized and cross-checked, end in a discovery report with gaps and hypotheses."
+        },
+        {
+          "term": "Define:",
+          "text": "problem statements, priorities and principles become an agreed scope."
+        },
+        {
+          "term": "Prototype:",
+          "text": "fully functional prototypes, one per slice, published at a link."
+        },
+        {
+          "term": "Validate:",
+          "text": "moderated tests with users, in short rounds: approve or redo."
+        },
+        {
+          "term": "Specify:",
+          "text": "given / when / then requirements, drawn from the prototype."
+        }
+      ],
+      "links": [
+        {
+          "label": "Read the method",
+          "href": "https://github.com/celloguerra/uxtospec/blob/main/docs/method.md"
+        }
+      ]
     },
     {
       "id": "principles",
       "scene": "field",
       "heading": "Principles",
-      "todo": "A short, friendly take on “Principles” (README), at most 50 words.",
-      "links": [{ "label": "Read the principles", "href": "https://github.com/celloguerra/uxtospec#principles" }]
+      "nav": "Principles",
+      "ordered": true,
+      "list": [
+        "Every claim cites the evidence.",
+        "No evidence? It becomes a question or a hypothesis, never a fact.",
+        "Everything is traceable by ID, from the requirement to the interview, ticket or line of code.",
+        "People become roles. Raw material stays local.",
+        "Sources are read-only.",
+        "Flow before screen.",
+        "Fidelity of behavior, not of stack.",
+        "Knowledge lives outside the chat, versioned and reviewed.",
+        "The human approves."
+      ],
+      "links": [
+        {
+          "label": "Read the principles",
+          "href": "https://github.com/celloguerra/uxtospec#principles"
+        }
+      ]
     },
     {
       "id": "inspirations",
       "scene": "library",
       "heading": "Inspirations",
-      "todo": "A short, friendly take on “Inspirations” (README), at most 50 words.",
-      "links": [{ "label": "See the inspirations", "href": "https://github.com/celloguerra/uxtospec#inspirations" }]
+      "nav": "Inspirations",
+      "list": [
+        {
+          "term": "Double Diamond,",
+          "text": "by the Design Council."
+        },
+        {
+          "term": "Nielsen Norman Group:",
+          "text": "heuristics, severity, moderated testing."
+        },
+        {
+          "term": "BMAD Method,",
+          "text": "for its guided triage and scale-based tracks."
+        },
+        {
+          "term": "Spec Kit and OpenSpec,",
+          "text": "as spec targets."
+        },
+        {
+          "term": "",
+          "text": "Decades of experience design practice inside development teams."
+        }
+      ],
+      "links": [
+        {
+          "label": "See the inspirations",
+          "href": "https://github.com/celloguerra/uxtospec#inspirations"
+        }
+      ]
     },
     {
-      "id": "contribute",
+      "id": "author",
       "scene": "author",
       "heading": "Author and contribute",
-      "todo": "A short, friendly take on “Author” (README) and how to contribute, at most 50 words.",
+      "nav": "Author",
+      "text": [
+        "UXtoSpec was created by Marcelo Guerra (@celloguerra). It’s open source, under the MIT license.",
+        "Try it in your project with `npx uxtospec`, or follow it and contribute on GitHub."
+      ],
       "links": [
-        { "label": "GitHub", "href": "https://github.com/celloguerra/uxtospec" },
-        { "label": "npx uxtospec", "href": "https://www.npmjs.com/package/uxtospec" },
-        { "label": "Contribute", "href": "https://github.com/celloguerra/uxtospec/issues" }
+        {
+          "label": "GitHub repository",
+          "href": "https://github.com/celloguerra/uxtospec"
+        },
+        {
+          "label": "npm package",
+          "href": "https://www.npmjs.com/package/uxtospec"
+        },
+        {
+          "label": "@celloguerra",
+          "href": "https://github.com/celloguerra"
+        }
       ]
     }
   ]

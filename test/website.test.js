@@ -17,6 +17,12 @@ describe('website', () => {
       assert.ok(html.includes(`id="${s.id}"`), `anchor ${s.id}`)
       assert.ok(html.includes(`>${s.heading}</h2>`), `heading ${s.heading}`)
     }
+    // side navigation: one link per step, to its hash, in order; the first one marked current
+    const nav = [...html.matchAll(/<li><a href="#([a-z-]+)"[^>]*>([^<]+)<\/a><\/li>/g)].map((m) => m[1])
+    assert.deepEqual(nav, content.steps.map((s) => s.id))
+    assert.match(html, /<a href="#why"[^>]*aria-current="location"/)
+    // only the first step is reachable before the script runs: the others are inert
+    assert.equal((html.match(/<article [^>]* inert>/g) ?? []).length, content.steps.length - 1)
     assert.doesNotMatch(html, /\{\{\w+\}\}/)
     assert.match(html, /<svg class="logo"[^>]*>/)
     assert.doesNotMatch(html, /fill="black"/)

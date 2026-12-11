@@ -4,7 +4,9 @@ import { P, S, clamp } from './draw.js'
 import { SCENES } from './scenes.js'
 
 const FPS = 12
-const COLUMNS = 300 // about this many buffer pixels across
+const COLUMNS = 300 // reference width of a composition, in buffer pixels
+const ZONE_ROWS = 72 // the scene area is about this many buffer pixels tall: pixel size follows it
+const SKY = 0.7 // the sky (text) takes this share of the viewport; the scene, the rest
 const PAN = 60 // buffer pixels a scene pans while the page scrolls one step
 const BX = 2, BY = 3 // ASCII mode: one character covers BX×BY buffer pixels
 const RAMP = [' ', '.', ':', '-', '=', '+', '#', '@']
@@ -18,6 +20,8 @@ const controls = document.querySelector('.controls')
 const sceneName = document.getElementById('scene-name')
 const anchors = [...document.querySelectorAll('.step')]
 const articles = [...document.querySelectorAll('.step-text')]
+const menu = document.querySelector('.menu')
+const navLinks = [...menu.querySelectorAll('a')]
 const steps = articles.map((el) => ({ id: el.dataset.id, scene: el.dataset.scene }))
 for (const s of steps) if (!SCENES[s.scene]) console.warn(`Unknown scene "${s.scene}" in step "${s.id}".`)
 
@@ -31,19 +35,20 @@ let PX = 4, bufA, bufB, img, atlas = null, active = -1
 // ---------- layout ----------
 function layout() {
   const iw = innerWidth, ih = innerHeight
-  PX = Math.max(3, Math.round(iw / COLUMNS))
+  // The scene starts below the text and never above 70% of the viewport.
+  const textBottom = slot.getBoundingClientRect().bottom
+  const topPx = clamp(Math.max(ih * SKY, textBottom + 16), 0, ih * 0.8)
+  // Pixel size comes from the scene's height, so the whole composition scales with it.
+  // On narrow screens it also keeps about 130 columns, so no key element falls off the sides.
+  PX = clamp(Math.min(Math.round((ih - topPx) / ZONE_ROWS), Math.max(2, Math.floor(iw / 130))), 2, 8)
   S.W = Math.ceil(iw / PX)
   S.H = Math.ceil(ih / PX)
   S.cx = Math.round(S.W / 2)
-  S.k = clamp(S.W / COLUMNS, 0.5, 1.15)
-  // The scene starts below the text, never higher than 56% of the viewport.
-  const textBottom = slot.getBoundingClientRect().bottom
-  const topPx = clamp(Math.max(ih * 0.56, textBottom + 16), 0, ih * 0.74)
+  S.k = clamp(S.W / COLUMNS, 0.42, 1.15)
   S.top = Math.ceil(topPx / PX)
   // The controls bar covers the bottom: people (and labels) stay above it.
   const reserve = Math.ceil((controls.getBoundingClientRect().height + 16) / PX)
-  const zone = S.H - S.top
-  S.ground = S.H - reserve - clamp(Math.round(zone * 0.2), 10, 18)
+  S.ground = S.H - reserve - 8
   bufA = new Uint8Array(S.W * S.H)
   bufB = new Uint8Array(S.W * S.H)
   if (mode === 'pixel') {
@@ -136,18 +141,19 @@ function setActive(i) {
   articles.forEach((el, k) => {
     el.classList.toggle('active', k === i)
     el.classList.toggle('before', k < i)
-    el.setAttribute('aria-hidden', String(k !== i))
+    el.inert = k !== i // hidden steps leave the tab order and the accessibility tree
   })
+  navLinks.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')))
+  // On small screens the menu is a sideways row: keep the current link in view.
+  if (menu.scrollWidth > menu.clientWidth) {
+    const a = navLinks[i]
+    menu.scrollTo({ left: a.offsetLeft - menu.clientWidth / 2 + a.offsetWidth / 2, behavior: reduce ? 'auto' : 'smooth' })
+  }
   const hash = '#' + steps[i].id
   if (location.hash !== hash) history.replaceState(null, '', hash)
 }
 
-function goTo(i) {
-  anchors[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
-}
 
-// Keyboard users tabbing into a step's link land on that step.
-articles.forEach((el, i) => el.addEventListener('focusin', () => { if (i !== active) goTo(i) }))
 
 // ---------- loop ----------
 function loop(now) {
