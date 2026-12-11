@@ -5,6 +5,9 @@ _private/
 CLAUDE.local.md
 .claude/settings.local.json
 
+# Website build output
+website/dist/
+
 # Node
 node_modules/
 *.log

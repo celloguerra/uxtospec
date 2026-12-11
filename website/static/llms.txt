@@ -1,0 +1,20 @@
+# UXtoSpec
+
+> An evidence-based UX process that ends in a traceable software spec: the step before Spec-Driven Development. Open source, MIT license.
+
+Spec-Driven Development (SDD) gives AI agents a clear spec before they write code, but it assumes the team already knows what to build. UXtoSpec covers that earlier part. It follows the Double Diamond in five stages (discover, define, prototype, validate, specify). Every requirement in the final spec points to the problem and the evidence behind it: interviews, documentation, support tickets, code, usage data. AI extracts, organizes and drafts; people decide and sign off.
+
+It ships as a method plus a CLI that sets it up in a project for Claude Code: `npx uxtospec`.
+
+## Docs
+
+- [README](https://github.com/celloguerra/uxtospec#readme): what it is, where it fits, how it works, principles
+- [The method](https://github.com/celloguerra/uxtospec/blob/main/docs/method.md): positioning, constitution, triage and the five stages
+- [Folder structure](https://github.com/celloguerra/uxtospec/blob/main/docs/folder-structure.md): the folder contract of a project
+- [Traceability and anonymization](https://github.com/celloguerra/uxtospec/blob/main/docs/traceability.md)
+- [Example: a complete cycle](https://github.com/celloguerra/uxtospec/blob/main/examples/README.md), on a fictional vet clinic
+
+## Links
+
+- [Repository](https://github.com/celloguerra/uxtospec)
+- [npm package](https://www.npmjs.com/package/uxtospec)

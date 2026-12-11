@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{url}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UXtoSpec">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:locale" content="{{locale}}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{title}}">
+<meta name="twitter:description" content="{{description}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="frame">
+  <a class="brand" href="#{{first}}" aria-label="UXtoSpec: back to the start">{{logo}}</a>
+  <div class="col">
+    <p class="statement">{{statement}}</p>
+    <div class="slot">
+{{articles}}
+    </div>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <ul class="menu">
+{{menu}}
+    </ul>
+    <ul class="social">
+{{social}}
+    </ul>
+  </nav>
+</header>
+
+<main class="steps">
+{{anchors}}
+</main>
+
+<div class="controls" role="group" aria-label="Scene">
+  <span class="scene-name" id="scene-name">{{firstScene}}</span>
+  <button type="button" data-mode="pixel" aria-pressed="true">Pixel</button>
+  <button type="button" data-mode="ascii" aria-pressed="false">ASCII</button>
+  <button type="button" id="pause" aria-pressed="false">Pause</button>
+</div>
+</body>
+</html>

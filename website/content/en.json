@@ -1,0 +1,72 @@
+{
+  "lang": "en",
+  "locale": "en_US",
+  "url": "https://uxtospec.org/",
+  "title": "UXtoSpec",
+  "description": "An evidence-based UX process that ends in a traceable software spec: the step before Spec-Driven Development.",
+  "statement": "An evidence-based UX process that ends in a traceable software spec: the step before Spec-Driven Development.",
+  "menu": [
+    { "label": "Manifest", "href": "https://github.com/celloguerra/uxtospec/blob/main/docs/manifesto-notes.md", "todo": "Final target: a manifest page." },
+    { "label": "Use Cases", "href": "https://github.com/celloguerra/uxtospec/blob/main/examples/README.md", "todo": "Final target: a use cases page." }
+  ],
+  "social": [
+    { "label": "GitHub repository", "icon": "github", "href": "https://github.com/celloguerra/uxtospec" },
+    { "label": "YouTube", "icon": "youtube", "href": null, "todo": "Channel URL." },
+    { "label": "LinkedIn", "icon": "linkedin", "href": null, "todo": "Profile URL." }
+  ],
+  "steps": [
+    {
+      "id": "why",
+      "scene": "supermarket",
+      "heading": "Why it exists",
+      "text": "Spec-Driven Development gives AI agents a clear spec before they write code. But it assumes you already know what to build. That is the hardest part. UXtoSpec puts people back at the center: the spec comes from evidence, not assumptions. AI organizes and drafts; people decide and sign off.",
+      "links": [{ "label": "Read why it exists", "href": "https://github.com/celloguerra/uxtospec#why-it-exists" }]
+    },
+    {
+      "id": "where",
+      "scene": "office",
+      "heading": "Where it fits",
+      "todo": "A short, friendly take on “Where it fits” (README), at most 50 words.",
+      "links": [{ "label": "See where it fits", "href": "https://github.com/celloguerra/uxtospec#where-it-fits" }]
+    },
+    {
+      "id": "how",
+      "scene": "diamond",
+      "heading": "How it works",
+      "todo": "A short, friendly take on “How it works” (README): the double diamond, at most 50 words.",
+      "links": [{ "label": "See how it works", "href": "https://github.com/celloguerra/uxtospec#how-it-works" }]
+    },
+    {
+      "id": "stages",
+      "scene": "street",
+      "heading": "Stages",
+      "todo": "A short, friendly take on the five stages: discover, define, prototype, validate, specify. At most 50 words.",
+      "links": [{ "label": "Read the method", "href": "https://github.com/celloguerra/uxtospec/blob/main/docs/method.md" }]
+    },
+    {
+      "id": "principles",
+      "scene": "field",
+      "heading": "Principles",
+      "todo": "A short, friendly take on “Principles” (README), at most 50 words.",
+      "links": [{ "label": "Read the principles", "href": "https://github.com/celloguerra/uxtospec#principles" }]
+    },
+    {
+      "id": "inspirations",
+      "scene": "library",
+      "heading": "Inspirations",
+      "todo": "A short, friendly take on “Inspirations” (README), at most 50 words.",
+      "links": [{ "label": "See the inspirations", "href": "https://github.com/celloguerra/uxtospec#inspirations" }]
+    },
+    {
+      "id": "contribute",
+      "scene": "author",
+      "heading": "Author and contribute",
+      "todo": "A short, friendly take on “Author” (README) and how to contribute, at most 50 words.",
+      "links": [
+        { "label": "GitHub", "href": "https://github.com/celloguerra/uxtospec" },
+        { "label": "npx uxtospec", "href": "https://www.npmjs.com/package/uxtospec" },
+        { "label": "Contribute", "href": "https://github.com/celloguerra/uxtospec/issues" }
+      ]
+    }
+  ]
+}
