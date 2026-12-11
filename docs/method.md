@@ -35,10 +35,10 @@ Do not confuse these with each project's experience principles (XP-NN, in Defini
 
 The method works on two levels. **The project says what exists in the method. The demand says how much of the method runs now.**
 
-- **Project**, asked once at setup and saved in `.uxtospec/config.yaml`: terrain (greenfield or brownfield), scope (whole system or feature), project type and spec target. It defines which sources, artifacts and output formats exist.
-- **Demand**, asked at every cycle and saved in `cycles/<cycle>/cycle.yaml`: adjustment, new feature, new product or module, full redesign. It defines which stages run, how deep, and how many validation rounds.
+- **Project**, asked once by the installer (`npx uxtospec`) and saved in `uxtospec/config.yaml`: terrain (greenfield or brownfield), scope (whole system or one part), project type, spec target and content language. It defines which sources, artifacts and output formats exist.
+- **Demand**, asked at every cycle by `/uxtospec` in Claude Code and saved in `uxtospec/cycles/<cycle>/cycle.yaml`: adjustment, new feature, new product or module, full redesign. It defines which stages run, how deep, and how many validation rounds.
 
-Each cycle's track comes from crossing the two. Changing the suggested track requires a recorded decision. In greenfield, the first cycle is always "new product".
+Each cycle's track comes from crossing the two. For now every demand runs the full track. TODO(decision): track calibration by project × demand; changing a cycle's track will require a recorded decision. In greenfield, the first cycle is always "new product".
 
 TODO(decision): project size taxonomy and track calibration. Draft:
 

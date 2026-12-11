@@ -1,88 +1,158 @@
-// UXtoSpec triage: the setup questions (project) and the first cycle questions (demand).
-// Each question has a flag name, so the triage can also run without interaction.
+// UXtoSpec triage: the setup questions, about the project only.
+// Cycles are opened later, inside Claude Code, by the /uxtospec router (uxtospec cycle new).
+// Each question has a flag, so the triage can also run without interaction (--yes).
+// Copy and logic: docs/installer-flow.md.
 
-import { suggestTrack } from './tracks.js'
+import { spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 
 export const QUESTIONS = [
   {
     key: 'terrain',
-    text: 'Terrain: is there an existing system?',
+    flag: 'terrain',
+    text: 'What are you working on?',
     options: [
-      { value: 'brownfield', label: 'Brownfield: a system exists, and the work starts from it' },
-      { value: 'greenfield', label: 'Greenfield: the product does not exist yet' },
+      { value: 'brownfield', label: 'An existing system', hint: 'brownfield' },
+      { value: 'greenfield', label: 'A new product from scratch', hint: 'greenfield' },
     ],
   },
   {
     key: 'scope',
-    text: 'Project scope',
-    // TODO(decision): scope on the project or on the cycle (overlaps with the demand type).
+    flag: 'scope',
+    text: 'How much of the system is this project about?',
+    // Greenfield skips it: the whole product is new.
+    // TODO(decision): whether greenfield needs its own scope question (e.g. MVP vs full product).
+    when: (a) => a.terrain === 'brownfield',
+    skipped: 'whole',
     options: [
-      { value: 'system', label: 'Whole system' },
-      { value: 'feature', label: 'One feature' },
+      { value: 'whole', label: 'The whole system' },
+      { value: 'part', label: 'One part of it (a module or a flow)' },
     ],
   },
   {
     key: 'projectType',
-    text: 'Project type',
-    // TODO(decision): project size taxonomy (open item 3).
+    flag: 'type',
+    text: 'What kind of product is it?',
+    // TODO(decision): project type taxonomy and size calibration. Placeholder options.
+    default: (a) => (a.terrain === 'greenfield' ? 'website' : 'application'),
     options: [
-      { value: 'site', label: 'Website or showcase' },
-      { value: 'e-commerce', label: 'E-commerce' },
-      { value: 'system', label: 'System (application with processes, roles and rules)' },
+      { value: 'application', label: 'System or web application', hint: 'internal tools, SaaS, back-offices' },
+      { value: 'website', label: 'Website', hint: 'institutional, landing pages, portfolio' },
+      { value: 'ecommerce', label: 'E-commerce' },
     ],
   },
   {
-    key: 'target',
-    text: 'Spec target: who will consume the specification?',
+    key: 'specTarget',
+    flag: 'target',
+    text: 'Who will build from the specification?',
     options: [
-      { value: 'dev-team', label: 'Dev team without an SDD method (markdown spec + published prototype)' },
-      { value: 'openspec', label: 'OpenSpec (adapter not available yet)' },
-      { value: 'spec-kit', label: 'Spec Kit (adapter not available yet)' },
-      { value: 'bmad', label: 'BMAD (adapter not available yet)' },
-      { value: 'vibe-coding', label: 'Lovable or another vibe coding tool (adapter not available yet)' },
-    ],
-  },
-  {
-    key: 'demand',
-    text: 'First cycle: what is the demand?',
-    options: [
-      { value: 'adjustment', label: 'Adjustment' },
-      { value: 'new-feature', label: 'New feature' },
-      { value: 'new-product', label: 'New product or module' },
-      { value: 'full-redesign', label: 'Full redesign' },
+      { value: 'dev-team', label: 'A dev team (no SDD method)', hint: 'Markdown spec + published prototype' },
+      { value: 'lovable', label: 'Lovable', disabled: true },
+      { value: 'openspec', label: 'OpenSpec', disabled: true },
+      { value: 'spec-kit', label: 'Spec Kit', disabled: true },
+      { value: 'bmad', label: 'BMAD', disabled: true },
     ],
   },
 ]
 
-export const SOURCES = {
-  brownfield: ['code', 'documentation', 'interviews', 'support-tickets', 'heuristic-evaluation', 'usage-data'],
-  greenfield: ['interviews', 'documentation', 'constraints', 'reviews', 'competitors', 'current-solution'],
-}
+export const LANGUAGES = [
+  { value: 'pt-BR', label: 'Português (Brasil)' },
+  { value: 'en', label: 'English' },
+  { value: 'es', label: 'Español' },
+  { value: 'other', label: 'Other…' },
+]
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
-const LANGUAGE = /^[a-z]{2}(-[A-Z]{2})?$/
 
 export function isSlug(s) {
   return SLUG.test(s)
 }
 
-/** Simple BCP 47 tag: "en", "pt-BR". */
-export function isLanguage(s) {
-  return LANGUAGE.test(s)
+/** A valid BCP 47 tag, canonicalized ("PT-br" → "pt-BR"), or null. */
+export function canonicalLanguage(tag) {
+  try {
+    const [canonical] = Intl.getCanonicalLocales(tag)
+    return canonical ?? null
+  } catch {
+    return null
+  }
 }
 
-/** Default content language, from the environment: LC_ALL or LANG starting with "pt" → pt-BR, otherwise en. */
-export function defaultLanguage(env = process.env) {
-  const locale = env.LC_ALL || env.LANG || ''
-  return /^pt/i.test(locale) ? 'pt-BR' : 'en'
+export const isLanguage = (s) => canonicalLanguage(s) !== null
+
+/**
+ * Default content language, from the system locale (LC_ALL / LANG, then Intl).
+ * Portuguese → pt-BR, Spanish → es, anything else → en.
+ */
+export function defaultLanguage(env = process.env, intlLocale = Intl.DateTimeFormat().resolvedOptions().locale) {
+  const fromEnv = (env.LC_ALL || env.LANG || '').replace(/[.@].*$/, '').replace('_', '-')
+  // Node takes its locale from the environment; an explicit environment wins when they disagree.
+  const locale = fromEnv && fromEnv !== 'C' && fromEnv !== 'POSIX' ? fromEnv : intlLocale || ''
+  if (/^pt\b/i.test(locale)) return 'pt-BR'
+  if (/^es\b/i.test(locale)) return 'es'
+  return 'en'
+}
+
+/**
+ * Maps a language name typed by the person ("German", "Deutsch", "de-AT") to a BCP 47 tag, or null.
+ * Names are matched in English and in the language itself, through Intl: no list to maintain.
+ */
+export function languageFromName(input) {
+  const text = input.trim()
+  if (!text) return null
+  const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  const english = new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' })
+  if (/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$/.test(text)) {
+    const tag = canonicalLanguage(text.replace(/_/g, '-'))
+    if (tag && english.of(tag.split('-')[0])) return tag
+  }
+  const wanted = fold(text)
+  const letters = 'abcdefghijklmnopqrstuvwxyz'
+  for (const a of letters) {
+    for (const b of letters) {
+      const code = a + b
+      const name = english.of(code)
+      if (!name) continue
+      let native
+      try {
+        native = new Intl.DisplayNames([code], { type: 'language', fallback: 'none' }).of(code)
+      } catch {
+        native = undefined
+      }
+      if (fold(name) === wanted || (native && fold(native) === wanted)) return code
+    }
+  }
+  return null
+}
+
+/** Label of a language tag for the summary: "Português (Brasil)", "Deutsch". */
+export function languageLabel(tag) {
+  const known = LANGUAGES.find((l) => l.value === tag)
+  if (known) return known.label
+  try {
+    const name = new Intl.DisplayNames([tag], { type: 'language' }).of(tag)
+    return name.charAt(0).toUpperCase() + name.slice(1)
+  } catch {
+    return tag
+  }
+}
+
+/** The folder already has source code: shown as a hint next to "An existing system". */
+export function hasCode(root) {
+  const markers = ['package.json', 'src', 'pyproject.toml', 'requirements.txt', 'go.mod', 'Cargo.toml', 'pom.xml', 'build.gradle', 'composer.json', 'Gemfile']
+  if (markers.some((m) => existsSync(join(root, m)))) return true
+  if (!existsSync(join(root, '.git'))) return false
+  return spawnSync('git', ['rev-parse', '--verify', '--quiet', 'HEAD'], { cwd: root }).status === 0
 }
 
 export function today() {
   return new Date().toISOString().slice(0, 10)
 }
 
-export function defaultCycleSlug(demand, date = today()) {
-  return `${date}-${demand}`
+/** The default answer of a question, given the earlier answers. */
+export function defaultFor(q, answers) {
+  return q.default?.(answers) ?? q.options.find((o) => !o.disabled).value
 }
 
 /**
@@ -90,39 +160,29 @@ export function defaultCycleSlug(demand, date = today()) {
  * Throws an Error with a readable message when something does not fit.
  */
 export function resolveAnswers(answers) {
+  const out = { ...answers }
   for (const q of QUESTIONS) {
-    const valid = q.options.map((o) => o.value)
-    if (!valid.includes(answers[q.key])) {
-      throw new Error(`Invalid answer for "${q.text}": ${answers[q.key] ?? '(empty)'}. Options: ${valid.join(', ')}`)
+    if (q.when && !q.when(out)) {
+      out[q.key] = q.skipped
+      continue
     }
+    const option = q.options.find((o) => o.value === out[q.key])
+    if (!option) {
+      const valid = q.options.filter((o) => !o.disabled).map((o) => o.value)
+      throw new Error(`Invalid answer for "${q.text}": ${out[q.key] ?? '(empty)'}. Options: ${valid.join(', ')}`)
+    }
+    if (option.disabled) throw new Error(`${option.label} is coming soon: it can't be chosen yet.`)
   }
 
-  // In greenfield, the first cycle is always a new product.
-  if (answers.terrain === 'greenfield' && answers.demand !== 'new-product') {
-    throw new Error('In greenfield, the first cycle is always "new-product".')
+  if (out.scope === 'part') {
+    out.scopeFocus = (out.scopeFocus ?? '').trim()
+    if (!out.scopeFocus) throw new Error('Say which part of the system (--focus "checkout").')
+  } else {
+    out.scopeFocus = null
   }
 
-  const suggestion = suggestTrack(answers.projectType, answers.demand)
-  if (!suggestion) {
-    throw new Error(`The demand "${answers.demand}" does not apply to a project of type "${answers.projectType}".`)
-  }
-
-  const cycle = answers.cycle ?? defaultCycleSlug(answers.demand)
-  if (!isSlug(cycle)) {
-    throw new Error(`Invalid cycle slug: "${cycle}". Use lowercase letters, digits and hyphens, in English (e.g. ${defaultCycleSlug(answers.demand)}).`)
-  }
-
-  const language = answers.language ?? defaultLanguage()
-  if (!isLanguage(language)) {
-    throw new Error(`Invalid content language: "${language}". Use a language tag like en or pt-BR.`)
-  }
-
-  return {
-    ...answers,
-    cycle,
-    language,
-    sources: SOURCES[answers.terrain],
-    track: suggestion.track,
-    stages: suggestion.stages,
-  }
+  const language = canonicalLanguage(out.language ?? defaultLanguage())
+  if (!language) throw new Error(`Invalid content language: "${out.language}". Use a language tag like en, pt-BR or de.`)
+  out.language = language
+  return out
 }

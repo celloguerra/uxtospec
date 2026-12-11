@@ -1,11 +1,12 @@
-// Closing a cycle: the spec delta of each capability becomes the canonical spec in specify/.
+// Cycles: opening one (cycle new), where the project stands (status) and closing one
+// (cycle close: the spec delta of each capability becomes the canonical spec in specify/).
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { check } from './check.js'
-import { readConfig } from './config.js'
+import { parseFlatYaml, readConfig, work, WORK } from './config.js'
 import { activeCycle } from './prototype.js'
-import { today } from './triage.js'
+import { isSlug, today } from './triage.js'
 
 const DONE = ['specified']
 
@@ -39,7 +40,8 @@ export function relink(text, fromDir, toDir, deltaDir) {
 export function closeCycle(root, { date = today() } = {}) {
   readConfig(root)
   const cycle = activeCycle(root)
-  const cycleDir = join(root, 'cycles', cycle)
+  const w = work(root)
+  const cycleDir = join(w, 'cycles', cycle)
   const deltaRel = `cycles/${cycle}/spec-delta`
 
   const pending = sliceStatuses(cycleDir).filter((s) => !DONE.includes(s.status))
@@ -54,11 +56,11 @@ export function closeCycle(root, { date = today() } = {}) {
     throw new Error(`uxtospec check finds ${result.errors.length} error(s). Fix them before closing the cycle.`)
   }
 
-  const deltaDir = join(root, deltaRel)
+  const deltaDir = join(w, deltaRel)
   const capabilities = existsSync(deltaDir)
     ? readdirSync(deltaDir).filter((c) => statSync(join(deltaDir, c)).isDirectory())
     : []
-  const existing = capabilities.filter((c) => existsSync(join(root, 'specify', c)))
+  const existing = capabilities.filter((c) => existsSync(join(w, 'specify', c)))
   if (existing.length) {
     // TODO(decision): delta format for an existing capability (ADDED / MODIFIED / REMOVED) and its merge.
     throw new Error(
@@ -70,17 +72,17 @@ export function closeCycle(root, { date = today() } = {}) {
   for (const cap of capabilities) {
     const from = `${deltaRel}/${cap}`
     const to = `specify/${cap}`
-    mkdirSync(join(root, to), { recursive: true })
-    for (const file of readdirSync(join(root, from))) {
-      if (!statSync(join(root, from, file)).isFile()) continue
-      let text = readFileSync(join(root, from, file), 'utf8')
+    mkdirSync(join(w, to), { recursive: true })
+    for (const file of readdirSync(join(w, from))) {
+      if (!statSync(join(w, from, file)).isFile()) continue
+      let text = readFileSync(join(w, from, file), 'utf8')
       if (file.endsWith('.md')) text = relink(text, from, to, deltaRel)
       if (file === 'spec.md') {
         text = `${text.trimEnd()}\n\n## History\n\n| Date | Cycle | Change |\n| --- | --- | --- |\n| ${date} | ${cycle} | Created from the cycle's spec delta |\n`
       }
-      writeFileSync(join(root, to, file), text)
+      writeFileSync(join(w, to, file), text)
     }
-    report.push(['merged', `${from}/ → ${to}/`])
+    report.push(['merged', `${WORK}/${from}/ → ${WORK}/${to}/`])
   }
 
   const yamlPath = join(cycleDir, 'cycle.yaml')
@@ -89,6 +91,148 @@ export function closeCycle(root, { date = today() } = {}) {
     .replace(/^status:\s*active\b/m, 'status: closed')
     .replace(/^(opened:.*)$/m, `$1\nclosed: ${date}`)
   writeFileSync(yamlPath, closed)
-  report.push(['closed', `cycles/${cycle}/cycle.yaml`])
+  report.push(['closed', `${WORK}/cycles/${cycle}/cycle.yaml`])
   return { cycle, report }
+}
+
+export const DEMANDS = ['adjustment', 'new-feature', 'new-product', 'full-redesign']
+export const STAGES = ['discover', 'define', 'prototype', 'validate', 'specify']
+
+const oneLine = (v) => JSON.stringify(String(v ?? '').replace(/\s+/g, ' ').trim())
+
+/** All cycles, from their cycle.yaml. */
+export function cycles(root) {
+  const dir = join(work(root), 'cycles')
+  if (!existsSync(dir)) return []
+  return readdirSync(dir)
+    .filter((c) => existsSync(join(dir, c, 'cycle.yaml')))
+    .map((c) => ({ id: c, ...parseFlatYaml(readFileSync(join(dir, c, 'cycle.yaml'), 'utf8')) }))
+}
+
+/**
+ * Opens a cycle: uxtospec/cycles/<date>-<slug>/cycle.yaml, and nothing else.
+ * Only one cycle is active at a time. TODO(decision): parallel cycles.
+ */
+export function newCycle(root, { slug, demand, title, goal, date = today() }) {
+  const config = readConfig(root)
+  if (!slug || !isSlug(slug)) throw new Error('Give the cycle slug: lowercase English, hyphens (e.g. user-registration).')
+  if (!DEMANDS.includes(demand)) throw new Error(`Give the demand (--demand): ${DEMANDS.join(' | ')}.`)
+  const all = cycles(root)
+  // In greenfield, the first cycle is always a new product: there is nothing to adjust or redesign yet.
+  if (config.terrain === 'greenfield' && !all.length && demand !== 'new-product') {
+    throw new Error('In greenfield, the first cycle is always a new product (--demand new-product).')
+  }
+  const active = all.filter((c) => c.status === 'active')
+  if (active.length) throw new Error(`Cycle ${active[0].id} is still active. Close it first (uxtospec cycle close).`)
+  const id = /^\d{4}-\d{2}-\d{2}-/.test(slug) ? slug : `${date}-${slug}`
+  const dir = join(work(root), 'cycles', id)
+  if (existsSync(dir)) throw new Error(`${WORK}/cycles/${id}/ already exists.`)
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(
+    join(dir, 'cycle.yaml'),
+    `# UXtoSpec cycle: one demand. Once closed (status: closed), the folder is no longer edited.
+id: ${id}
+title: ${oneLine(title || slug)}
+goal: ${oneLine(goal)}
+opened: ${date}
+demand: ${demand.padEnd(22)}# adjustment | new-feature | new-product | full-redesign
+track: full                   # every demand runs the full track for now. TODO(decision): track calibration
+stages: [${STAGES.join(', ')}]
+slices: []
+status: active                # active | closed
+`,
+  )
+  return { id, report: [['created', `${WORK}/cycles/${id}/cycle.yaml`]] }
+}
+
+const SLICE_ORDER = ['planned', 'prototyping', 'validating', 'approved', 'specified']
+const STAGE_OF_SLICE = { planned: 'prototype', prototyping: 'prototype', validating: 'validate', approved: 'specify' }
+
+/** A document's "Validated:" line is filled (not the template's placeholder). */
+function validated(path) {
+  if (!existsSync(path)) return false
+  return /^Validated:[ \t]*(?!<!--)\S/m.test(readFileSync(path, 'utf8'))
+}
+
+/** Slugs and statuses from the slicing plan's table (last column). */
+export function planStatuses(path) {
+  if (!existsSync(path)) return []
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .filter((l) => /^\|\s*\d+\s*\|/.test(l))
+    .map((l) => {
+      const cells = l.split('|').slice(1, -1).map((c) => c.trim())
+      const slug = cells[1].match(/\[([^\]]+)\]/)?.[1] ?? cells[1]
+      return { slice: slug, status: cells.at(-1).split(/\s/)[0] }
+    })
+}
+
+/**
+ * Where the project stands, read from the files (docs/folder-structure.md, "Where the project stands").
+ * @returns {{ config, cycle, stage, stages, slices, others }}  stage: the current stage, or 'close' when ready to close
+ */
+export function projectStatus(root) {
+  const config = readConfig(root)
+  const all = cycles(root)
+  const active = all.filter((c) => c.status === 'active')
+  const others = all.filter((c) => c.status !== 'active').map((c) => c.id)
+  if (active.length > 1) throw new Error(`More than one active cycle: ${active.map((c) => c.id).join(', ')}.`)
+  if (!active.length) return { config, cycle: null, stage: null, stages: [], slices: [], others }
+
+  const cycle = active[0]
+  const w = work(root)
+  const cdir = join(w, 'cycles', cycle.id)
+  const focused = join(cdir, 'discovery.md')
+  const discoverDone = validated(join(w, 'discover', 'discovery-report.md')) && (!existsSync(focused) || validated(focused))
+  const defineDone = validated(join(cdir, 'definition.md'))
+  const slices = planStatuses(join(cdir, 'slicing-plan.md'))
+
+  let stage
+  if (!discoverDone) stage = 'discover'
+  else if (!defineDone) stage = 'define'
+  else if (!slices.length) stage = 'prototype'
+  else {
+    const least = slices.map((s) => s.status).sort((a, b) => SLICE_ORDER.indexOf(a) - SLICE_ORDER.indexOf(b))[0]
+    stage = least === 'specified' ? 'close' : (STAGE_OF_SLICE[least] ?? 'prototype')
+  }
+  const current = stage === 'close' ? STAGES.length : STAGES.indexOf(stage)
+  const stages = STAGES.map((name, i) => ({ name, state: i < current ? 'done' : i === current ? 'current' : 'todo' }))
+  return { config, cycle, stage, stages, slices, others }
+}
+
+const TERRAIN = { brownfield: 'Existing system', greenfield: 'New product' }
+const SCOPE = { whole: 'whole system', part: 'one part' }
+const TYPE = { application: 'web application', website: 'website', ecommerce: 'e-commerce' }
+const DEMAND = { adjustment: 'adjustment', 'new-feature': 'new feature', 'new-product': 'new product or module', 'full-redesign': 'full redesign' }
+const NAMES = { discover: 'Discover', define: 'Define', prototype: 'Prototype', validate: 'Validate', specify: 'Specify' }
+const NEXT = {
+  discover: 'Discover: bring in research material and run discovery (/uxtospec discover).',
+  define: 'Define: frame the problems and agree on the scope (/uxtospec define).',
+  prototype: 'Prototype: plan the slices and build them (/uxtospec prototype).',
+  validate: 'Validate: test the published round with users (/uxtospec validate).',
+  specify: 'Specify: turn the approved slices into the spec (/uxtospec specify).',
+  close: 'Every slice is specified: close the cycle (/uxtospec close).',
+}
+
+/** The status card, as text (English; the router speaks the project's language). */
+export function statusCard(s) {
+  const c = s.config
+  const project = [TERRAIN[c.terrain], c.scope === 'part' && c.scope_focus && c.scope_focus !== 'null' ? `part: ${c.scope_focus}` : SCOPE[c.scope], TYPE[c.project_type]]
+    .filter(Boolean)
+    .join(' · ')
+  const lines = [`UXtoSpec · ${project}`]
+  if (!s.cycle) {
+    lines.push('Cycle   none active')
+    if (s.others.length) lines.push(`Closed  ${s.others.join(', ')}`)
+    lines.push('', 'Next: open a cycle: what do you want to solve? (/uxtospec new)')
+    return lines.join('\n')
+  }
+  const title = s.cycle.title && s.cycle.title !== s.cycle.id ? ` · ${s.cycle.title}` : ''
+  lines.push(`Cycle   ${s.cycle.id}${title} (${DEMAND[s.cycle.demand] ?? s.cycle.demand})`)
+  const mark = { done: '✔ ', current: '● ', todo: '' }
+  lines.push(`Stage   ${s.stages.map((st) => `${mark[st.state]}${NAMES[st.name]}`).join(' → ')}`)
+  if (s.slices.length) lines.push(`Slices  ${s.slices.map((sl) => `${sl.slice} (${sl.status})`).join(', ')}`)
+  if (s.others.length) lines.push(`Closed  ${s.others.join(', ')}`)
+  lines.push('', `Next: ${NEXT[s.stage]}`)
+  return lines.join('\n')
 }

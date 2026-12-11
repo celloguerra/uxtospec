@@ -7,14 +7,14 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { replaceBlock } from './fsutil.js'
 
+// Kept short on purpose: it loads in every Claude Code session. The method's rules
+// (.uxtospec/AGENTS.md, constitution.md) are read by the UXtoSpec skills, only when they run.
 const CLAUDE_BLOCK = `## UXtoSpec
 
-This project follows the UXtoSpec method. Read and follow:
+This project uses UXtoSpec: start with \`/uxtospec\`.
+Never write to \`uxtospec/**/raw/\` (raw research material) and never open \`.uxtospec/local/\` (the participant key).`
 
-@.uxtospec/AGENTS.md
-@.uxtospec/constitution.md`
-
-export const DENY_RULES = ['Edit(**/raw/**)', 'Read(.uxtospec/local/**)', 'Edit(.uxtospec/local/**)']
+export const DENY_RULES = ['Edit(uxtospec/**/raw/**)', 'Read(.uxtospec/local/**)', 'Edit(.uxtospec/local/**)']
 
 export const HOOK_COMMAND = 'node "$CLAUDE_PROJECT_DIR/.uxtospec/scripts/guard-raw.mjs"'
 const HOOK_MATCHER = 'Edit|Write|MultiEdit|NotebookEdit|Bash'

@@ -5,27 +5,31 @@ import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { showBanner } from './banner.js'
 import { check, matrix } from './check.js'
-import { closeCycle } from './cycle.js'
+import { closeCycle, DEMANDS, newCycle, projectStatus, statusCard } from './cycle.js'
+import { isLegacy, WORK } from './config.js'
 import { nextId } from './ids.js'
 import { importFiles, importLinks } from './import.js'
 import { initPrototype, publish } from './prototype.js'
 import { LOCK_SUPPORTED } from './raw.js'
 import { updateCode } from './source.js'
-import { install, isInstalled, VERSION } from './install.js'
-import { createPrompter } from './prompt.js'
-import { defaultCycleSlug, defaultLanguage, isLanguage, isSlug, QUESTIONS, resolveAnswers } from './triage.js'
+import { install, isInstalled, legacyPlan, migrate, VERSION } from './install.js'
+import { accent, bold, createPrompter, dim, ok } from './prompt.js'
+import { defaultFor, defaultLanguage, hasCode, languageFromName, languageLabel, LANGUAGES, QUESTIONS, resolveAnswers } from './triage.js'
 
 const HELP = `uxtospec ${VERSION}: from the UX process to a traceable spec
 
 Usage:
-  npx uxtospec [install] [options]  install or update the method in the project (the default command)
+  npx uxtospec [install] [options]  set up UXtoSpec in the project, or update it (the default command)
+  npx uxtospec status               where the project stands: active cycle, stage, slices
+  npx uxtospec cycle new <slug> --demand <demand> [--title "…"] [--goal "…"]
+                                    open a cycle (the /uxtospec router does it for you)
   npx uxtospec check [--matrix]     check IDs, origins and anonymization
   npx uxtospec next-id <prefix>     next free ID (e.g. F-INT, P, R, DEC)
   npx uxtospec import <file...> --source <source> [options]
                                     bring raw material into the source's raw/
   npx uxtospec source update code [--repo <url>]
                                     clone or update the analyzed code
-  npx uxtospec prototype init       create the prototype app in prototype/app/
+  npx uxtospec prototype init       create the prototype app in uxtospec/prototype/app/
   npx uxtospec publish <slice> [--round <n>]
                                     build the slice into one prototype.html for a validation round
   npx uxtospec cycle close          merge the cycle's spec delta into specify/ and close the cycle
@@ -33,17 +37,18 @@ Usage:
 install options:
   --dir <folder>           project folder (default: current folder)
   --terrain <value>        brownfield | greenfield
-  --scope <value>          system | feature
-  --project-type <value>   site | e-commerce | system
-  --target <value>         dev-team | openspec | spec-kit | bmad | vibe-coding
-  --demand <value>         adjustment | new-feature | new-product | full-redesign
-  --language <tag>         language of the project content (e.g. en, pt-BR; default: from the environment)
-  --cycle <slug>           slug of the first cycle (default: <date>-<demand>)
+  --scope <value>          whole | part
+  --focus "<text>"         which part, when --scope part (e.g. "checkout")
+  --type <value>           application | website | ecommerce
+  --target <value>         dev-team (lovable, openspec, spec-kit and bmad: coming soon)
+  --lang <tag>             language of the project content (e.g. pt-BR, en, es; default: from the system)
   --yes                    ask nothing: use the flags and the defaults for the rest
+                           (--project-type and --language still work)
 
 import options:
   --source <source>        source active in config.yaml (interviews, documentation…)
   --round <slice>/<NN>     instead of --source: a validation session of a published round (e.g. orders/01)
+  --cycle <id>             with --round: a round of another cycle (default: the active one)
   --new-participant <type> new person: user | stakeholder (gets U-NN or S-NN)
   --name "<name>"          the new person's name; stays only in the local key, out of Git
   --participant <code>     person already registered (e.g. U-04)
@@ -70,93 +75,196 @@ check options:
   -v, --version            version
 `
 
-const FLAG_FOR = { terrain: 'terrain', scope: 'scope', projectType: 'project-type', target: 'target', demand: 'demand' }
-
-async function triage(flags) {
+/** Answers given as flags. --project-type and --language are kept from 0.4. */
+function givenAnswers(flags) {
   const given = {}
-  for (const [key, flag] of Object.entries(FLAG_FOR)) if (flags[flag]) given[key] = flags[flag]
-  if (flags.cycle) given.cycle = flags.cycle
-  if (flags.language) given.language = flags.language
+  for (const q of QUESTIONS) if (flags[q.flag]) given[q.key] = flags[q.flag]
+  if (!given.projectType && flags['project-type']) given.projectType = flags['project-type']
+  if (flags.focus) given.scopeFocus = flags.focus
+  const lang = flags.lang ?? flags.language
+  if (lang) given.language = lang
+  return given
+}
 
+const SUMMARY = {
+  terrain: { brownfield: 'Existing system', greenfield: 'New product' },
+  scope: { whole: 'whole system', part: 'one part' },
+  projectType: { application: 'web application', website: 'website', ecommerce: 'e-commerce' },
+  specTarget: { 'dev-team': 'Dev team (Markdown + prototype)' },
+}
+
+function summary(a) {
+  const scope = a.terrain === 'greenfield' ? null : a.scope === 'part' ? `part: ${a.scopeFocus}` : SUMMARY.scope.whole
+  const project = [SUMMARY.terrain[a.terrain], scope, SUMMARY.projectType[a.projectType]].filter(Boolean).join(' · ')
+  return `
+${bold("Here's your setup:")}
+
+  Project   ${project}
+  Spec for  ${SUMMARY.specTarget[a.specTarget] ?? a.specTarget}
+  Language  ${languageLabel(a.language)}
+
+I'll create these files. Your source code is not touched.
+
+  ${WORK}/
+  └── config.yaml      your answers
+                       (research, decisions and cycles go here as you work, in Claude)
+  .uxtospec/           the UXtoSpec method, updated by ${dim('npx uxtospec')}
+  .claude/             the UXtoSpec skills for Claude Code, and protection for raw material
+  CLAUDE.md            two lines that point Claude to /uxtospec
+  .gitignore           keeps raw research material and the participant key off Git`
+}
+
+async function askAll(p, root, previous) {
+  const answers = {}
+  for (const q of QUESTIONS) {
+    if (q.when && !q.when(answers)) continue
+    const fallback = previous[q.key] ?? defaultFor(q, answers)
+    let options = q.options
+    // A hint for the terrain: the folder already has source code.
+    if (q.key === 'terrain' && hasCode(root)) {
+      options = options.map((o) => (o.value === 'brownfield' ? { ...o, hint: `${o.hint} ${dim('(code found in this folder)')}` } : o))
+    }
+    answers[q.key] = await p.choose(q.text, options, fallback)
+    if (q.key === 'scope' && answers.scope === 'part') {
+      answers.scopeFocus = await p.ask('Which part? (e.g. "checkout", "user registration")', previous.scopeFocus, (v) => (v.trim() ? null : 'Type the name of the part.'))
+    }
+  }
+  const defaultLang = previous.language ?? defaultLanguage()
+  const listed = LANGUAGES.some((l) => l.value === defaultLang)
+  const lang = await p.choose('Language for the project content (research, specs, prototypes)?', LANGUAGES, listed ? defaultLang : 'other')
+  if (lang === 'other') {
+    let tag = null
+    await p.ask('Which language? (e.g. "Deutsch", "Italiano", "fr")', listed ? undefined : languageLabel(defaultLang), (v) => {
+      tag = languageFromName(v)
+      return tag ? null : 'Language not recognized. Try its name in English, or a tag like de or fr-CA.'
+    })
+    answers.language = tag
+  } else {
+    answers.language = lang
+  }
+  return answers
+}
+
+async function triage(root, flags) {
+  const given = givenAnswers(flags)
   if (flags.yes) {
-    const answers = {}
-    for (const q of QUESTIONS) answers[q.key] = given[q.key] ?? q.options[0].value
-    // In greenfield, the first cycle is always a new product.
-    if (answers.terrain === 'greenfield' && !given.demand) answers.demand = 'new-product'
-    answers.cycle = given.cycle
-    answers.language = given.language ?? defaultLanguage()
+    const answers = { ...given }
+    for (const q of QUESTIONS) if (!(q.when && !q.when(answers))) answers[q.key] ??= defaultFor(q, answers)
+    answers.language ??= defaultLanguage()
     return resolveAnswers(answers)
   }
-
   if (!process.stdin.isTTY) {
     throw new Error('No interactive terminal. Pass the answers as flags and use --yes (see --help).')
   }
 
   const p = createPrompter()
-  try {
-    console.log('UXtoSpec triage. Enter accepts the default.')
-    const answers = { ...given }
-    for (const q of QUESTIONS) {
-      if (answers[q.key]) continue
-      if (q.key === 'demand' && answers.terrain === 'greenfield') {
-        answers.demand = 'new-product'
-        console.log('\nIn greenfield, the first cycle is always "new product".')
-        continue
-      }
-      answers[q.key] = await p.choose(q.text, q.options)
-    }
-    answers.language ??= await p.ask(
-      'Language of the project content (BCP 47 tag, e.g. en, pt-BR)',
-      defaultLanguage(),
-      (v) => (isLanguage(v) ? null : 'Use a language tag like en or pt-BR.'),
-    )
-    answers.cycle ??= await p.ask(
-      'Slug of the first cycle (English, kebab-case)',
-      defaultCycleSlug(answers.demand),
-      (v) => (isSlug(v) ? null : 'Use lowercase letters, digits and hyphens (e.g. 2026-12-10-orders-redesign).'),
-    )
-
-    const resolved = resolveAnswers(answers)
-    console.log(`\nSuggested track: ${resolved.track} (${resolved.stages.join(' → ')})`)
-    console.log(`Sources: ${resolved.sources.join(', ')}`)
-    if (!(await p.confirm('Create the structure with these answers?'))) {
-      console.log('Nothing was created.')
-      return null
-    }
-    return resolved
-  } finally {
-    p.close()
+  console.log(`\nLet's set up UXtoSpec for this project.\n${dim('Up to 5 quick questions. Press Enter to accept the default.')}`)
+  let previous = given
+  for (;;) {
+    const answers = resolveAnswers(await askAll(p, root, previous))
+    console.log(summary(answers))
+    if (await p.confirm('Create?')) return answers
+    console.log(dim('\nNo problem: the questions again, with your answers as defaults.'))
+    previous = answers
   }
+}
+
+function done() {
+  console.log(`
+${ok('✔')} ${bold('UXtoSpec is ready.')}
+
+Next:
+  1. Open Claude Code in this folder:   ${accent('claude')}
+  2. Type:                               ${accent('/uxtospec')}
+
+UXtoSpec will ask what you want to solve first and guide you from there.`)
+}
+
+/**
+ * The method's own files (.uxtospec/ and the skills) are summed up per folder: a person needs to
+ * know they were installed, not each template. Files edited locally are listed one by one.
+ */
+export function groupReport(report) {
+  const groups = new Map()
+  const rest = []
+  for (const [action, path] of report) {
+    const managed = (path.startsWith('.uxtospec/') && !path.startsWith('.uxtospec/local/')) || path.startsWith('.claude/skills/')
+    if (!managed || action.startsWith('kept')) {
+      rest.push([action, path])
+      continue
+    }
+    const group = path.startsWith('.claude/skills/') ? '.claude/skills/' : '.uxtospec/'
+    const key = `${action}\t${group}`
+    groups.set(key, (groups.get(key) ?? 0) + 1)
+  }
+  const summed = [...groups].map(([key, n]) => {
+    const [action, group] = key.split('\t')
+    const noun = group === '.uxtospec/' ? 'method file' : 'skill file'
+    return [action, `${group} (${n} ${noun}${n === 1 ? '' : 's'})`]
+  })
+  return [...summed, ...rest]
+}
+
+function printInstallReport(report) {
+  if (!report.length) return
+  console.log('')
+  for (const [action, path] of groupReport(report)) console.log(dim(`  ${action.padEnd(30)} ${path}`))
 }
 
 async function runInstall(flags) {
   const root = resolve(flags.dir ?? process.cwd())
-  let answers = null
   showBanner(VERSION)
-
-  if (isInstalled(root)) {
-    console.log('UXtoSpec is already installed here: updating the method files. config.yaml and cycles are not touched.')
-  } else {
-    answers = await triage(flags)
-    if (!answers) return 0
-  }
-
-  const report = install({ root, answers })
-  console.log('')
-  if (report.length === 0) console.log('Nothing to do: everything is up to date.')
-  for (const [action, path] of report) console.log(`  ${action.padEnd(30)} ${path}`)
-
-  if (answers) {
-    if (answers.target !== 'dev-team') {
-      console.log(`\nWarning: the "${answers.target}" adapter does not exist yet. The canonical markdown spec is generated as usual; the conversion comes later.`)
+  try {
+    if (isLegacy(root)) {
+      // Screen 1, for a 0.4 project: the work moves into uxtospec/.
+      const dirs = legacyPlan(root)
+      console.log(`\nThis folder uses an older UXtoSpec layout. Your work moves into ${WORK}/:`)
+      console.log(dim(`  ${[...dirs.map((d) => `${d}/`), '.uxtospec/config.yaml'].join(', ')} → ${WORK}/`))
+      console.log(dim('  Contents and IDs stay the same. Nothing is committed.'))
+      if (!flags.yes) {
+        if (!process.stdin.isTTY) throw new Error('No interactive terminal. To move the work into uxtospec/, run again with --yes.')
+        const p = createPrompter()
+        const choice = await p.choose('Move it and update the method files?', [
+          { value: 'migrate', label: 'Move and update', hint: 'keeps your work and settings' },
+          { value: 'cancel', label: 'Cancel' },
+        ], 'migrate')
+        if (choice === 'cancel') return 0
+      }
+      printInstallReport([...migrate(root), ...install({ root, answers: null })])
+      done()
+      return 0
     }
-    console.log(`
-Done. Next steps:
-  1. Commit the structure (.gitignore already keeps raw/ and .uxtospec/local/ out of Git).
-  2. Open Claude Code in this folder: it loads the method through the uxtospec block in CLAUDE.md.
-  3. Active cycle: cycles/${answers.cycle}/cycle.yaml`)
+
+    if (isInstalled(root)) {
+      // Screen 1: already set up.
+      console.log('\nUXtoSpec is already set up in this folder.')
+      // Without a terminal, the update runs without asking: it never touches the project's work.
+      if (!flags.yes && process.stdin.isTTY) {
+        const p = createPrompter()
+        const choice = await p.choose('What do you want to do?', [
+          { value: 'update', label: 'Update method files', hint: 'keeps your work and settings' },
+          { value: 'cancel', label: 'Cancel' },
+        ], 'update')
+        if (choice === 'cancel') return 0
+      }
+      const report = install({ root, answers: null })
+      if (!report.length) console.log(dim('\nEverything is up to date.'))
+      printInstallReport(report)
+      done()
+      return 0
+    }
+
+    const answers = await triage(root, flags)
+    printInstallReport(install({ root, answers }))
+    done()
+    return 0
+  } catch (err) {
+    if (err.code === 'CANCELLED') {
+      console.log(dim('\nCancelled. Nothing was created.'))
+      return 130
+    }
+    throw err
   }
-  return 0
 }
 
 function projectRoot(flags) {
@@ -167,9 +275,11 @@ function projectRoot(flags) {
 
 function runCheck(flags) {
   const root = projectRoot(flags)
-  if (!isInstalled(root)) console.warn('Warning: this folder has no .uxtospec/config.yaml. Checking anyway.')
+  if (isLegacy(root)) throw new Error('This project uses the layout of UXtoSpec 0.4. Run "npx uxtospec" to move it into uxtospec/.')
+  if (!isInstalled(root)) console.warn(`Warning: this folder has no ${WORK}/config.yaml. Checking anyway.`)
   const { errors, warnings, items, stats } = check(root)
-  const fmt = (p) => `${p.path}${p.line ? `:${p.line}` : ''}: ${p.message}`
+  // Paths in the project's files are relative to uxtospec/; on screen they start from the project folder.
+  const fmt = (p) => `${WORK}/${p.path}${p.line ? `:${p.line}` : ''}: ${p.message}`
 
   for (const e of errors) console.log(`error   ${fmt(e)}`)
   for (const w of warnings) console.log(`warning ${fmt(w)}`)
@@ -205,6 +315,7 @@ function runImport(flags, files) {
     : importFiles(root, files, {
         source: flags.source,
         round: flags.round,
+        cycle: flags.cycle,
         kind: flags.kind,
         date: flags.date,
         participant: flags.participant?.toUpperCase(),
@@ -223,7 +334,7 @@ function runImport(flags, files) {
 function runPrototype(flags, args) {
   if (args[0] !== 'init') throw new Error('Usage: uxtospec prototype init')
   printReport(initPrototype(projectRoot(flags)))
-  console.log('\nNext: cd prototype/app && npm install && npm run dev')
+  console.log(`\nNext: cd ${WORK}/prototype/app && npm install && npm run dev`)
   return 0
 }
 
@@ -233,8 +344,19 @@ function runPublish(flags, slice) {
   return 0
 }
 
+function runStatus(flags) {
+  console.log(statusCard(projectStatus(projectRoot(flags))))
+  return 0
+}
+
 function runCycle(flags, args) {
-  if (args[0] !== 'close') throw new Error('Usage: uxtospec cycle close')
+  if (args[0] === 'new') {
+    const { id, report } = newCycle(projectRoot(flags), { slug: args[1], demand: flags.demand, title: flags.title, goal: flags.goal })
+    printReport(report)
+    console.log(`\nCycle ${id} is open. Next: Discover.`)
+    return 0
+  }
+  if (args[0] !== 'close') throw new Error(`Usage: uxtospec cycle new <slug> --demand ${DEMANDS.join('|')} | uxtospec cycle close`)
   const { cycle, report } = closeCycle(projectRoot(flags))
   printReport(report)
   console.log(`\nCycle ${cycle} is closed: its folder is now an audit trail and is no longer edited. Commit the result.`)
@@ -261,6 +383,11 @@ export async function main(argv) {
         terrain: { type: 'string' },
         scope: { type: 'string' },
         'project-type': { type: 'string' },
+        type: { type: 'string' },
+        lang: { type: 'string' },
+        focus: { type: 'string' },
+        title: { type: 'string' },
+        goal: { type: 'string' },
         target: { type: 'string' },
         demand: { type: 'string' },
         cycle: { type: 'string' },
@@ -314,6 +441,7 @@ export async function main(argv) {
     if (command === 'prototype') return runPrototype(flags, positionals.slice(1))
     if (command === 'publish') return runPublish(flags, positionals[1])
     if (command === 'cycle') return runCycle(flags, positionals.slice(1))
+    if (command === 'status') return runStatus(flags)
     console.error(`Unknown command: ${command}\n`)
     console.log(HELP)
     return 1

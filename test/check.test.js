@@ -55,10 +55,12 @@ Format example (not a real reference): ### F-INT-999 — title
 function project(files = VALID, extra = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'uxtospec-check-'))
   dirs.push(dir)
+  // The project's work lives in uxtospec/; the participant key stays in .uxtospec/local/.
   for (const [path, content] of Object.entries({ ...files, ...extra })) {
     if (content === null) continue
-    mkdirSync(dirname(join(dir, path)), { recursive: true })
-    writeFileSync(join(dir, path), content)
+    const target = path.startsWith('.uxtospec/') ? join(dir, path) : join(dir, 'uxtospec', path)
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, content)
   }
   return dir
 }

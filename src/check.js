@@ -4,6 +4,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { work } from './config.js'
 import { idsIn, parseMarkdown, SOURCE_CODES, typeOf, TYPES } from './ids.js'
 
 const SKIP_ALWAYS = new Set(['.git', 'node_modules', 'dist', '.vite'])
@@ -16,7 +17,6 @@ function walk(root, dir = root, out = []) {
     if (SKIP_ALWAYS.has(name)) continue
     const path = join(dir, name)
     const rel = relative(root, path).split('\\').join('/')
-    if (rel === '.uxtospec/local') continue
     if (statSync(path).isDirectory()) walk(root, path, out)
     else out.push(rel)
   }
@@ -80,15 +80,17 @@ export function check(root) {
   const err = (path, line, message) => errors.push({ path, line, message })
   const warn = (path, line, message) => warnings.push({ path, line, message })
 
-  const files = walk(root)
-  const markdown = files.filter((f) => f.endsWith('.md') && !isRawPath(f) && !f.startsWith('.uxtospec/'))
+  // Only the project's work is checked, and its paths are relative to uxtospec/.
+  const w = work(root)
+  const files = existsSync(w) ? walk(w) : []
+  const markdown = files.filter((f) => f.endsWith('.md') && !isRawPath(f))
 
   const all = new Map() // id → [item, ...]
   const refs = []
   const texts = new Map()
 
   for (const rel of markdown) {
-    const text = readFileSync(join(root, rel), 'utf8')
+    const text = readFileSync(join(w, rel), 'utf8')
     texts.set(rel, text)
     const parsed = parseMarkdown(rel, text)
 

@@ -2,7 +2,7 @@
 
 First diamond, divergent side: understand the system, the people and the pain points from evidence, before deciding anything.
 
-- **Input:** the triage (`.uxtospec/config.yaml`, `cycles/<cycle>/cycle.yaml`) and the raw material from the sources.
+- **Input:** the triage (`uxtospec/config.yaml`, `uxtospec/cycles/<cycle>/cycle.yaml`) and the raw material from the sources.
 - **Output:** `discover/discovery-report.md`, validated by the designer.
 - **AI's role:** convert, extract, anonymize, cross-check and draft. The designer validates the findings, with context and empathy. This is the counterweight to AI slop.
 

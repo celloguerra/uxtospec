@@ -72,43 +72,30 @@ Someone who only has the Git repo sees the path to the proof, but not its conten
 
 ## How to use
 
-Requires Node 22 or newer. Install the `uxtospec` command once; it then exists in your terminal and in the agent's, which uses `uxtospec check` and `uxtospec next-id` while working:
+Requires Node 22 or newer and [Claude Code](https://claude.com/claude-code). In your project folder:
 
 ```bash
-npm install -g uxtospec
-cd /path/to/your/project
-uxtospec install
+npx uxtospec@latest
 ```
 
-To just try it without installing: `npx uxtospec install`. To develop from a clone of this repository, run `npm link` in the clone folder.
+The installer asks up to five questions about the project (what you are working on, how much of it, what kind of product, who builds from the spec, and the content language), shows what it will create and asks before writing. Your source code is not touched. It creates:
 
-Installation starts with triage: terrain (greenfield or brownfield), scope, project type, spec target and the demand of the first cycle. Then it creates:
+- `uxtospec/config.yaml`: your answers. The project's work (research, decisions, cycles, prototype, spec) grows in `uxtospec/` as you go;
+- `.uxtospec/`: the method (constitution, agent instructions, templates, scripts), replaced on update;
+- `.claude/skills/`: the `/uxtospec` entry point and the stage skills, plus the `raw/` protection in `.claude/settings.json`;
+- two lines in `CLAUDE.md` and a block in `.gitignore` that keeps raw material and the participant key out of Git.
 
-- `.uxtospec/`: the method (constitution, agent instructions, scripts) and the project configuration (`config.yaml`), kept apart from the work;
-- the stage folders (`discover/`, `define/`, `prototype/`, `specify/`, `decisions/`) and the first cycle in `cycles/<cycle>/cycle.yaml`;
-- a block in `.gitignore` that keeps raw material (`raw/`) and the participant key out of Git;
-- the link to [Claude Code](https://claude.com/claude-code): a block in `CLAUDE.md` that loads the method, and the `raw/` protection in `.claude/settings.json`.
+Then open Claude Code in the folder and type `/uxtospec`. It asks what you want to solve first, opens the cycle and guides you stage by stage. Claude makes the commits for you.
 
-As the project moves forward, `check` verifies the traceability chain (unique IDs, origins, evidence for problems and requirements, leaked participant names) and generates the matrix:
+The agent uses the CLI while it works, and you can too:
 
 ```bash
-uxtospec check --matrix
+npx uxtospec status            # where the project stands: cycle, stage, slices
+npx uxtospec check --matrix    # traceability: IDs, origins, evidence, leaked names; the matrix
+npx uxtospec import interview.md --source interviews --new-participant user --name "…"
 ```
 
-Raw material comes in through the CLI, which strips people's names from paths and locks `raw/` against writes:
-
-```bash
-uxtospec import interview.md --source interviews --new-participant user --name "…"
-uxtospec source update code --repo <repository-url>
-```
-
-In Claude Code, discovery is driven by the `uxtospec-discover` and `uxtospec-process-source` skills.
-
-Running the install again updates the method files without touching the work or the configuration. To run without prompts, use flags (`--help` lists them all):
-
-```bash
-uxtospec install --yes --terrain brownfield --project-type system --demand full-redesign
-```
+Running `npx uxtospec` again updates the method without touching the work. A project set up with 0.4 or earlier is moved into `uxtospec/` (with `git mv`, so history follows the files). Without prompts: `npx uxtospec --yes --terrain brownfield --type application --lang pt-BR` (`--help` lists every flag). Installing the command globally (`npm install -g uxtospec`) also works; then use `uxtospec` instead of `npx uxtospec`.
 
 ## Documentation
 
@@ -121,7 +108,7 @@ uxtospec install --yes --terrain brownfield --project-type system --demand full-
 ## Roadmap
 
 - [x] **M0:** repository, license, master document of the method
-- [x] **M1:** `npx uxtospec install` with triage and structure creation
+- [x] **M1:** `npx uxtospec` with triage and structure creation
 - [x] **M1.5:** traceability IDs and `uxtospec check`
 - [x] **M2:** discovery stage with agents
 - [x] **M3:** definition stage

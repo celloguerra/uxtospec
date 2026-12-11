@@ -8,7 +8,14 @@ import { join } from 'node:path'
 export function parseFlatYaml(text) {
   const out = {}
   for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/\s+#.*$/, '').replace(/^#.*$/, '')
+    if (/^\s*#/.test(raw)) continue
+    // A double-quoted value is read whole (it may hold " #"); otherwise a trailing comment is dropped.
+    const quoted = raw.match(/^([A-Za-z_][\w-]*):\s*("(?:[^"\\]|\\.)*")/)
+    if (quoted) {
+      out[quoted[1]] = JSON.parse(quoted[2])
+      continue
+    }
+    const line = raw.replace(/\s+#.*$/, '')
     const m = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/)
     if (!m) continue
     const value = m[2].trim()
@@ -21,10 +28,25 @@ export function parseFlatYaml(text) {
   return out
 }
 
+/** The project's own work lives in uxtospec/; .uxtospec/ holds the managed method. */
+export const WORK = 'uxtospec'
+export const work = (root) => join(root, WORK)
+
+/** Discovery sources turned on by the terrain. */
+export const SOURCES = {
+  brownfield: ['code', 'documentation', 'interviews', 'support-tickets', 'heuristic-evaluation', 'usage-data'],
+  greenfield: ['interviews', 'documentation', 'constraints', 'reviews', 'competitors', 'current-solution'],
+}
+
+/** A project laid out by UXtoSpec 0.4 or earlier (.uxtospec/config.yaml, work at the root). */
+export const isLegacy = (root) => existsSync(join(root, '.uxtospec', 'config.yaml')) && !existsSync(join(work(root), 'config.yaml'))
+
 export function readConfig(root) {
-  const path = join(root, '.uxtospec', 'config.yaml')
+  const path = join(work(root), 'config.yaml')
   if (!existsSync(path)) {
-    throw new Error('UXtoSpec is not installed in this folder (.uxtospec/config.yaml). Run "uxtospec install" first.')
+    if (isLegacy(root)) throw new Error('This project uses the layout of UXtoSpec 0.4. Run "npx uxtospec" to move it into uxtospec/.')
+    throw new Error('UXtoSpec is not set up in this folder (uxtospec/config.yaml). Run "npx uxtospec" first.')
   }
-  return parseFlatYaml(readFileSync(path, 'utf8'))
+  const config = parseFlatYaml(readFileSync(path, 'utf8'))
+  return { ...config, sources: SOURCES[config.terrain] ?? [] }
 }

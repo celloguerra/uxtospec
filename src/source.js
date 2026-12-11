@@ -7,7 +7,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { readConfig } from './config.js'
+import { readConfig, work, WORK } from './config.js'
 import { ensureSource, lock, unlock } from './raw.js'
 import { today } from './triage.js'
 
@@ -58,8 +58,8 @@ export function updateCode(root, { repo, name, ref }) {
   const { sources = [] } = readConfig(root)
   if (!sources.includes('code')) throw new Error('The "code" source is not active in this project (config.yaml).')
 
-  const rawDir = join(root, 'discover', 'sources', 'code', 'raw')
-  const yamlPath = join(root, 'discover', 'sources', 'code', 'source.yaml')
+  const rawDir = join(work(root), 'discover', 'sources', 'code', 'raw')
+  const yamlPath = join(work(root), 'discover', 'sources', 'code', 'source.yaml')
   const repos = readSourceYaml(yamlPath)
   const report = []
 
@@ -75,14 +75,14 @@ export function updateCode(root, { repo, name, ref }) {
 
   unlock(rawDir)
   try {
-    const { created } = ensureSource(root, 'code')
-    if (created) report.push(['created', 'discover/sources/code/ (INSTRUCTIONS.md, raw/, processed/)'])
+    const { created } = ensureSource(work(root), 'code')
+    if (created) report.push(['created', `${WORK}/discover/sources/code/ (INSTRUCTIONS.md, raw/, processed/)`])
 
     for (const t of targets) {
       const dir = join(rawDir, t.name)
       if (!existsSync(dir)) {
         git(['clone', '--quiet', ...(ref ? ['--branch', ref] : []), t.url, dir], root)
-        report.push(['cloned', `discover/sources/code/raw/${t.name}`])
+        report.push(['cloned', `${WORK}/discover/sources/code/raw/${t.name}`])
       } else {
         if (ref) {
           git(['fetch', '--quiet', 'origin'], dir)
@@ -90,7 +90,7 @@ export function updateCode(root, { repo, name, ref }) {
         }
         const branch = git(['rev-parse', '--abbrev-ref', 'HEAD'], dir)
         if (branch !== 'HEAD') git(['pull', '--quiet', '--ff-only'], dir)
-        report.push(['updated', `discover/sources/code/raw/${t.name}`])
+        report.push(['updated', `${WORK}/discover/sources/code/raw/${t.name}`])
       }
       const sha = git(['rev-parse', 'HEAD'], dir)
       const branch = git(['rev-parse', '--abbrev-ref', 'HEAD'], dir)
@@ -99,7 +99,7 @@ export function updateCode(root, { repo, name, ref }) {
       report.push([before && before !== sha ? `SHA ${before.slice(0, 7)} → ${sha.slice(0, 7)}` : `SHA ${sha.slice(0, 7)}`, t.name])
     }
     writeSourceYaml(yamlPath, repos)
-    report.push(['recorded', 'discover/sources/code/source.yaml'])
+    report.push(['recorded', `${WORK}/discover/sources/code/source.yaml`])
   } finally {
     lock(rawDir)
   }

@@ -6,7 +6,7 @@ First diamond, divergent side: understand the system, the people and the pain po
 
 ## Before you start
 
-1. Read `.uxtospec/config.yaml` (terrain, active sources, language) and the `cycle.yaml` of the cycle with `status: active` in `cycles/`.
+1. Read `uxtospec/config.yaml` (terrain, language; the active sources follow from the terrain) and the `cycle.yaml` of the cycle with `status: active` in `cycles/`.
 2. Check that `discover` is in the cycle's `stages`. If it is not, say so and stop: this cycle's track has no discovery.
 3. If `discover/discovery-report.md` already exists and was validated in a previous cycle, this cycle runs a **focused discovery**: the new work goes to `cycles/<cycle>/discovery.md`, and sources and findings keep accumulating in `discover/`. Ask the user what the demand needs to discover.
 

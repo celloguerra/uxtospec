@@ -5,8 +5,9 @@ This tree is a **contract**. Findings, sources, decisions and specs reference ea
 ## Principles
 
 - **One folder per stage**, with the Double Diamond verbs: `discover`, `define`, `prototype`, `validate`, `specify`. In the tree, validation lives inside each cycle (`cycles/<cycle>/validate/`), because each round belongs to a demand.
-- **The method is kept apart from the project.** `.uxtospec/` holds the method and the configuration. The stage folders hold only the project's work. Updating the method never touches the work.
-- **What accumulates lives at the root; what belongs to the demand lives in the cycle.** Sources, findings, problems, principles, prototype, spec and decisions grow over the life of the project. Scope, prioritization, slices, test rounds and spec delta belong to a cycle (`cycles/<cycle>/`).
+- **The method is kept apart from the project.** `.uxtospec/` holds the method, managed by the installer and replaced on update. `uxtospec/` holds the project's own work and configuration, and an update never touches it. Nothing else in the repository belongs to UXtoSpec, apart from the Claude Code adapter (`.claude/`, `CLAUDE.md`). The product's source code is never touched.
+- **Paths inside project files are relative to `uxtospec/`.** An origin such as `discover/sources/interviews/raw/…` means `uxtospec/discover/sources/interviews/raw/…`. Moving the `uxtospec/` folder never breaks traceability.
+- **What accumulates lives at the top of `uxtospec/`; what belongs to the demand lives in the cycle.** Sources, findings, problems, principles, prototype, spec and decisions grow over the life of the project. Scope, prioritization, slices, test rounds and spec delta belong to a cycle (`cycles/<cycle>/`).
 - **Raw stays local, processed is committed.** Every source material has `raw/` (outside Git) and `processed/` (anonymized markdown, versioned).
 - **The structure grows with the work.** Folders for sources, cycles, slices and rounds are created only when there is material for them.
 - **Established UX vocabulary**, with the canonical English name: Double Diamond, HEART, How Might We, think-aloud.
@@ -17,8 +18,7 @@ Items marked `(local)` are in `.gitignore` and never leave the machine of the pe
 
 ```
 <project>/
-├── .uxtospec/                         # method + project configuration
-│   ├── config.yaml                    # the project's: terrain, scope, type, target, sources (never overwritten)
+├── .uxtospec/                         # the method, managed by the installer
 │   ├── constitution.md                # method principles (replaced on update)
 │   ├── AGENTS.md                      # general instructions for agents (replaced on update)
 │   ├── manifest.json                  # method version and hash of each installed file
@@ -29,75 +29,78 @@ Items marked `(local)` are in `.gitignore` and never leave the machine of the pe
 │       └── participants.csv           # key U-NN/S-NN → person, consent, discard
 ├── .claude/                           # Claude Code adapter (created by the installer)
 │   ├── settings.json                  # raw/ protection (deny + hook)
-│   └── skills/uxtospec-*/             # method skills (replaced on update)
+│   └── skills/
+│       ├── uxtospec/                  # router: /uxtospec, entry point (replaced on update)
+│       └── uxtospec-*/                # stage skills (replaced on update)
 ├── CLAUDE.md                          # uxtospec block that loads the method (the rest belongs to the project)
 │
-│   # ── accumulates across cycles ────────────────────────────────
-├── discover/
-│   ├── briefing.md
-│   ├── system-inventory.md            # modules, screens, flows, profiles × modules
-│   ├── sources/
-│   │   ├── code/
-│   │   │   ├── INSTRUCTIONS.md
-│   │   │   ├── source.yaml            # URL, branch and analyzed SHA of each repository
-│   │   │   ├── raw/<repository>/      (local, read-only) one clone per repository, pinned to the SHA
-│   │   │   └── processed/             # F-COD-NNN: stack, database, rules, module map
-│   │   ├── documentation/             # same contract: INSTRUCTIONS.md, raw/, processed/
-│   │   ├── interviews/                # users (U-NN) and stakeholders (S-NN)
-│   │   │   ├── INSTRUCTIONS.md
-│   │   │   ├── raw/                   (local) 2026-11-03_interview_U-04.md, links.md, _converted/
-│   │   │   └── processed/             # F-INT-NNN
-│   │   ├── support-tickets/
-│   │   ├── heuristic-evaluation/
-│   │   └── usage-data/
-│   ├── divergence-map.md              # D-NNN: aligned | gap | conflict | hidden-rule
-│   ├── artifacts/
-│   │   ├── affinity-map.md
-│   │   ├── current-journey.md
-│   │   └── personas/PER-NN.md         # or jobs to be done
-│   └── discovery-report.md            # report, with gaps (Q-NN) and hypotheses (H-NN)
-├── define/
-│   ├── problem-statements.md          # global P-NN register
-│   ├── experience-principles.md       # XP-NN
-│   └── process-map/                   # FL-NN, one file per process
-├── prototype/
-│   └── app/                           # a single app, evolves across cycles
-│       ├── vercel.json                # SPA fallback (Vercel)
-│       ├── public/_redirects          # SPA fallback (Netlify)
-│       └── src/
-│           ├── design-system/
-│           └── slices/<slice>/        # one folder and one route per slice, with seed.ts
-├── specify/
-│   ├── <capability>/
-│   │   ├── spec.md                    # canonical spec, R-NNN with origin
-│   │   └── behavior-record.md         # behavior record
-│   └── exports/<target>/              # output generated by an adapter, never edited by hand
-├── decisions/
-│   └── NNNN-<slug>.md                 # DEC-NNNN, MADR format
-│
-│   # ── belongs to each cycle ────────────────────────────────────
-└── cycles/
-    └── <cycle>/                       # e.g. 2026-11-03-full-redesign
-        ├── cycle.yaml                 # demand, track, stages, slices, status
-        ├── discovery.md               # focused discovery, when there is one
-        ├── prioritization.md          # prioritization: defines the demand's scope
-        ├── how-might-we.md            # HMW-NN
-        ├── future-journey.md
-        ├── metrics.md                 # M-NN, HEART model
-        ├── definition.md              # backbone document + agreed scope
-        ├── slicing-plan.md            # order, dependencies and status of the slices
-        ├── slices/<slice>.md          # goal, definition of done, capabilities, inherited findings
-        ├── validate/<slice>/round-NN/
-        │   ├── round.yaml             # tested file, commit and tag, dates, participants
-        │   ├── prototype.html         # the tested prototype, single file
-        │   ├── research-questions.md
-        │   ├── test-protocol.md       # tasks, think-aloud, questionnaire
-        │   ├── sessions/
-        │   │   ├── raw/               (local) recordings and notes
-        │   │   └── processed/         # one anonymized summary per session
-        │   ├── findings.md            # V-NNN with severity 0–4 and the decision
-        │   └── changes.md             # what changes in the prototype and why (V → DEC)
-        └── spec-delta/<capability>/   # requirements added, changed and removed
+└── uxtospec/                          # the project's work (never touched by an update)
+    ├── config.yaml                    # the installer's answers: terrain, scope, type, target, language
+    │
+    │   # ── accumulates across cycles ────────────────────────────
+    ├── discover/
+    │   ├── briefing.md
+    │   ├── system-inventory.md        # modules, screens, flows, profiles × modules
+    │   ├── sources/
+    │   │   ├── code/
+    │   │   │   ├── INSTRUCTIONS.md
+    │   │   │   ├── source.yaml        # URL, branch and analyzed SHA of each repository
+    │   │   │   ├── raw/<repository>/  (local, read-only) one clone per repository, pinned to the SHA
+    │   │   │   └── processed/         # F-COD-NNN: stack, database, rules, module map
+    │   │   ├── documentation/         # same contract: INSTRUCTIONS.md, raw/, processed/
+    │   │   ├── interviews/            # users (U-NN) and stakeholders (S-NN)
+    │   │   │   ├── INSTRUCTIONS.md
+    │   │   │   ├── raw/               (local) 2026-11-03_interview_U-04.md, links.md, _converted/
+    │   │   │   └── processed/         # F-INT-NNN
+    │   │   ├── support-tickets/
+    │   │   ├── heuristic-evaluation/
+    │   │   └── usage-data/
+    │   ├── divergence-map.md          # D-NNN: aligned | gap | conflict | hidden-rule
+    │   ├── artifacts/
+    │   │   ├── affinity-map.md
+    │   │   ├── current-journey.md
+    │   │   └── personas/PER-NN.md     # or jobs to be done
+    │   └── discovery-report.md        # report, with gaps (Q-NN) and hypotheses (H-NN)
+    ├── define/
+    │   ├── problem-statements.md      # global P-NN register
+    │   ├── experience-principles.md   # XP-NN
+    │   └── process-map/               # FL-NN, one file per process
+    ├── prototype/
+    │   └── app/                       # a single app, evolves across cycles
+    │       └── src/
+    │           ├── design-system/
+    │           └── slices/<slice>/    # one folder and one route per slice, with seed.ts
+    ├── specify/
+    │   ├── <capability>/
+    │   │   ├── spec.md                # canonical spec, R-NNN with origin
+    │   │   └── behavior-record.md     # behavior record
+    │   └── exports/<target>/          # output generated by an adapter, never edited by hand
+    ├── decisions/
+    │   └── NNNN-<slug>.md             # DEC-NNNN, MADR format
+    │
+    │   # ── belongs to each cycle ────────────────────────────────
+    └── cycles/
+        └── <cycle>/                   # e.g. 2026-11-03-full-redesign
+            ├── cycle.yaml             # demand, track, stages, slices, status
+            ├── discovery.md           # focused discovery, when there is one
+            ├── prioritization.md      # prioritization: defines the demand's scope
+            ├── how-might-we.md        # HMW-NN
+            ├── future-journey.md
+            ├── metrics.md             # M-NN, HEART model
+            ├── definition.md          # backbone document + agreed scope
+            ├── slicing-plan.md        # order, dependencies and status of the slices
+            ├── slices/<slice>.md      # goal, definition of done, capabilities, inherited findings
+            ├── validate/<slice>/round-NN/
+            │   ├── round.yaml         # tested file, commit and tag, dates, participants
+            │   ├── prototype.html     # the tested prototype, single file
+            │   ├── research-questions.md
+            │   ├── test-protocol.md   # tasks, think-aloud, questionnaire
+            │   ├── sessions/
+            │   │   ├── raw/           (local) recordings and notes
+            │   │   └── processed/     # one anonymized summary per session
+            │   ├── findings.md        # V-NNN with severity 0–4 and the decision
+            │   └── changes.md         # what changes in the prototype and why (V → DEC)
+            └── spec-delta/<capability>/   # requirements added, changed and removed
 ```
 
 ### Sources in greenfield
@@ -115,7 +118,7 @@ Sources keep the same internal contract (`INSTRUCTIONS.md`, `raw/`, `processed/`
 
 ## What accumulates and what belongs to the cycle
 
-| Accumulates across cycles (root) | Belongs to the cycle (`cycles/<cycle>/`) |
+| Accumulates across cycles (`uxtospec/`) | Belongs to the cycle (`uxtospec/cycles/<cycle>/`) |
 | --- | --- |
 | Sources and F findings (`discover/sources/`) | `cycle.yaml`: demand, track, active stages, status |
 | Inventory, divergences, artifacts, discovery report | `discovery.md`: focused discovery, when there is one |
@@ -124,41 +127,55 @@ Sources keep the same internal contract (`INSTRUCTIONS.md`, `raw/`, `processed/`
 | Canonical spec (`specify/<capability>/`) | `validate/<slice>/round-NN/`: test rounds |
 | Decisions (`decisions/`) | `spec-delta/<capability>/`: what the cycle changes in the spec |
 
+**Cycles.** The installer does not create cycles. The `/uxtospec` router opens one inside Claude Code, in conversation, with `uxtospec cycle new`. Only one cycle is `active` at a time: a new cycle opens after the active one closes. TODO(decision): parallel cycles.
+
+**Where the project stands** is read from the files, never kept in a separate state file. `uxtospec status` applies these rules and prints the card the `/uxtospec` router shows:
+
+| Question | Answer, from the files |
+| --- | --- |
+| Active cycle | The `cycles/<cycle>/cycle.yaml` with `status: active` |
+| Discover done | `discover/discovery-report.md` has a filled `Validated:` line (and the cycle's `discovery.md`, when there is one) |
+| Define done | The cycle's `definition.md` has a filled `Validated:` line |
+| Prototype, Validate, Specify | Each slice's status in `slicing-plan.md`: `planned`, `prototyping`, `validating`, `approved`, `specified`. The cycle is in the stage of its least advanced slice |
+| Ready to close | Every slice is `specified` |
+
 **Closing the cycle** (`uxtospec cycle close`): the `spec-delta/` is merged into the canonical spec in `specify/`, the `status` in `cycle.yaml` becomes `closed`, and the cycle folder is frozen as an audit trail. A closed cycle folder is never edited.
 
 The command refuses while a slice is not `specified` or `uxtospec check` finds errors. It copies each capability's delta to `specify/<capability>/`, rewrites the relative links for the new depth and adds a History table to the spec. The delta stays in the cycle: `check` accepts an ID defined both there and in `specify/`.
 
 TODO(decision): a delta for a capability that already exists in `specify/` (the command refuses it for now), and how a slice that is not specified leaves the cycle.
 
-## `.uxtospec/`
+## `.uxtospec/` and `uxtospec/`
 
 | Path | Owner | On method update |
 | --- | --- | --- |
-| `config.yaml` | Project | Never touched |
-| `local/` | Person working on the project | Never touched (and never versioned) |
-| `constitution.md`, `AGENTS.md`, `templates/`, `agents/`, `scripts/` | Method | Replaced by the new version, except files edited locally (detected by `manifest.json`), which are kept with a warning |
-| `manifest.json` | Installer | Rewritten on every install |
+| `uxtospec/` (everything in it, `config.yaml` included) | Project | Never touched |
+| `.uxtospec/local/` | Person working on the project | Never touched (and never versioned) |
+| `.uxtospec/constitution.md`, `AGENTS.md`, `templates/`, `agents/`, `scripts/` | Method | Replaced by the new version, except files edited locally (detected by `manifest.json`), which are kept with a warning |
+| `.claude/skills/uxtospec/`, `.claude/skills/uxtospec-*/` | Method | Replaced, like the method files |
+| `.uxtospec/manifest.json` | Installer | Rewritten on every install |
 
-Example `config.yaml`. The exact schema is defined in M1.
+`uxtospec/config.yaml`, written by the installer:
 
 ```yaml
-created_with: 0.1.0          # UXtoSpec version that created the project (the installed version is in manifest.json)
-language: pt-BR              # language of the project content
-terrain: brownfield          # greenfield | brownfield
-scope: system                # system | feature
-project_type: system         # TODO(decision): project size taxonomy
-target: dev-team             # dev-team | openspec | spec-kit | bmad | vibe-coding
-agents: [claude-code]
-sources: [code, documentation, interviews, support-tickets, heuristic-evaluation, usage-data]
+version: 1                 # schema of this file
+terrain: brownfield        # brownfield | greenfield
+scope: whole               # whole | part
+scope_focus: null          # free text when scope = part
+project_type: application  # application | website | ecommerce   TODO(decision): taxonomy and size calibration
+spec_target: dev-team      # dev-team | lovable | openspec | spec-kit | bmad
+language: pt-BR            # BCP 47
 ```
 
-Example `cycle.yaml`:
+The sources turned on follow from `terrain` (see the table above). The installed UXtoSpec version is in `manifest.json`.
+
+`uxtospec/cycles/<cycle>/cycle.yaml`, written by `uxtospec cycle new`:
 
 ```yaml
 id: 2026-11-03-full-redesign
 opened: 2026-11-03
 demand: full-redesign        # adjustment | new-feature | new-product | full-redesign
-track: full                  # suggested by project × demand; changing it requires a recorded decision
+track: full                  # every demand runs the full track for now. TODO(decision): track calibration
 stages: [discover, define, prototype, validate, specify]
 slices: [orders, approval, billing]
 status: active               # active | closed
@@ -198,7 +215,8 @@ The same slice slug is used in `cycles/<cycle>/slices/`, in `prototype/app/src/s
 The installer adds a marked block to `.gitignore` (`# uxtospec:start` … `# uxtospec:end`), without touching the rest of the file:
 
 ```
-**/raw/
+# UXtoSpec — raw research material and the participant key never leave this machine
+uxtospec/**/raw/
 .uxtospec/local/
 ```
 
@@ -208,11 +226,11 @@ The installer adds a marked block to `.gitignore` (`# uxtospec:start` … `# uxt
 
 The agent only reads `raw/`. Three layers enforce this:
 
-1. **Agent permission.** In Claude Code, `deny` rules in `.claude/settings.json`: `Edit(**/raw/**)`, plus `Read` and `Edit` of `.uxtospec/local/**` (the participant key). Each tool's adapter translates this layer.
+1. **Agent permission.** In Claude Code, `deny` rules in `.claude/settings.json`: `Edit(uxtospec/**/raw/**)`, plus `Read` and `Edit` of `.uxtospec/local/**` (the participant key). Each tool's adapter translates this layer.
 2. **Hook.** A `PreToolUse` hook (`.uxtospec/scripts/guard-raw.mjs`) that refuses writes to `raw/` and `.uxtospec/local/`, including through shell commands (`sed -i`, `mv`, `cp`, redirection), which the permission rule does not cover.
 3. **Operating system.** The CLI removes write permission from `raw/` after importing (`chmod -R a-w`) and restores it only during `uxtospec import` and `uxtospec source update`. On Windows, the CLI does not lock yet: only layers 1 and 2 apply. TODO(decision): `attrib +R` on Windows.
 
-Because `raw/` is locked, deleting a project folder with `rm -rf` fails. To discard raw material (for example, on the discard date recorded in the participant key), restore write access first: `chmod -R u+w discover/sources/*/raw`.
+Because `raw/` is locked, deleting a project folder with `rm -rf` fails. To discard raw material (for example, on the discard date recorded in the participant key), restore write access first: `chmod -R u+w uxtospec/discover/sources/*/raw`.
 
 ## Traceability
 
@@ -231,3 +249,20 @@ Since raw material is not committed, someone who only has the Git repo sees the 
 | Project material | The project's language (`language` in `config.yaml`) |
 
 Paths never depend on language, so no traceability reference breaks when content language changes.
+
+## Migration notes
+
+### UXtoSpec 0.5: the project's work moves into `uxtospec/`
+
+Decided by the author on 2026-12-11. A change of paths, not of the method: the model (what accumulates, what belongs to the cycle) and every ID stay the same.
+
+| Before (0.4) | After (0.5) |
+| --- | --- |
+| `.uxtospec/config.yaml` | `uxtospec/config.yaml`, new schema (below) |
+| `discover/`, `define/`, `prototype/`, `specify/`, `decisions/`, `cycles/` at the project root | The same folders inside `uxtospec/` |
+| `.gitignore`: `**/raw/` | `uxtospec/**/raw/` |
+| The installer opens the first cycle | `/uxtospec` opens cycles in Claude Code (`uxtospec cycle new`) |
+
+`config.yaml` values: `scope` `system` → `whole`, `feature` → `part`; `project_type` `system` → `application`, `site` → `website`, `e-commerce` → `ecommerce`; `target` → `spec_target`, `vibe-coding` → `lovable`. `created_with`, `agents` and `sources` are dropped.
+
+`uxtospec` run in a 0.4 project offers to migrate: it moves the folders with Git, so history follows the files, and rewrites `config.yaml`. File contents do not change: their paths were already relative to the project's work, and now they are relative to `uxtospec/`. Prototype tags (`proto/<cycle>/<slice>/rNN`) and cycle ids keep their names.

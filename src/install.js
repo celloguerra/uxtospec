@@ -1,28 +1,28 @@
 // Installs UXtoSpec in a project.
 //
-// Golden rule: the user's work is never overwritten.
-// - Method files (.uxtospec/constitution.md, AGENTS.md, scripts/) are
-//   replaced, unless they were edited locally (detected through the manifest).
-// - config.yaml, local/, cycle.yaml and the stage folders are only created when missing.
+// Golden rule: the user's work is never overwritten, and the product's source code is never touched.
+// - Method files (.uxtospec/ and .claude/skills/uxtospec*) are replaced, unless they were
+//   edited locally (detected through the manifest).
+// - uxtospec/config.yaml and .uxtospec/local/ are only created when missing. Nothing else is
+//   created in uxtospec/: stage folders and cycles appear as the work starts.
 // - .gitignore and CLAUDE.md get a marked block; the rest of the file is left intact.
+// - Projects laid out by 0.4 (work at the root) are moved into uxtospec/ by migrate().
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { installClaudeMd, installSettings } from './claude.js'
-import { ensureKeptDir, readText, replaceBlock, sha256, writeIfMissing } from './fsutil.js'
+import { isLegacy, parseFlatYaml, work, WORK } from './config.js'
+import { readText, replaceBlock, sha256, writeIfMissing } from './fsutil.js'
 import { lock, unlock } from './raw.js'
-import { today } from './triage.js'
 
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 export const VERSION = JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'), 'utf8')).version
 
-const STAGE_DIRS = ['discover', 'define', 'prototype', 'specify', 'decisions']
-
-const GITIGNORE_BLOCK = `# Raw material: stays only on the machine of whoever works on the project
-**/raw/
-# Participant key and other local method files
+const GITIGNORE_BLOCK = `# UXtoSpec — raw research material and the participant key never leave this machine
+${WORK}/**/raw/
 .uxtospec/local/`
 
 const PARTICIPANTS_HEADER = 'code,type,name,contact,consent,discard_by\n'
@@ -31,7 +31,7 @@ const PARTICIPANTS_HEADER = 'code,type,name,contact,consent,discard_by\n'
 function legacyRawKeeps(root) {
   const out = []
   const sub = (...p) => {
-    const dir = join(root, ...p)
+    const dir = join(work(root), ...p)
     return existsSync(dir) ? readdirSync(dir) : []
   }
   for (const s of sub('discover', 'sources')) out.push(join('discover', 'sources', s, 'raw', '.gitkeep'))
@@ -40,11 +40,11 @@ function legacyRawKeeps(root) {
       for (const r of sub('cycles', c, 'validate', sl)) out.push(join('cycles', c, 'validate', sl, r, 'sessions', 'raw', '.gitkeep'))
     }
   }
-  return out.filter((p) => existsSync(join(root, p)))
+  return out.filter((p) => existsSync(join(work(root), p))).map((p) => join(WORK, p))
 }
 
 export function isInstalled(root) {
-  return existsSync(join(root, '.uxtospec', 'config.yaml'))
+  return existsSync(join(work(root), 'config.yaml'))
 }
 
 function listFiles(dir) {
@@ -106,29 +106,18 @@ function installManaged(root, report) {
   if (readText(manifestPath) !== next) writeFileSync(manifestPath, next)
 }
 
-function configYaml(a) {
-  return `# UXtoSpec project configuration.
-# This file belongs to the project: the method updater never changes it.
-created_with: ${VERSION}       # UXtoSpec version that created the project
-language: ${a.language.padEnd(22)}# language of the project content (BCP 47 tag)
-terrain: ${a.terrain.padEnd(23)}# greenfield | brownfield
-scope: ${a.scope.padEnd(25)}# system | feature  (TODO(decision): scope on the project or on the cycle)
-project_type: ${a.projectType.padEnd(18)}# site | e-commerce | system  (TODO(decision): taxonomy)
-target: ${a.target.padEnd(24)}# dev-team | openspec | spec-kit | bmad | vibe-coding
-agents: [claude-code]
-sources: [${a.sources.join(', ')}]
-`
-}
+const yamlText = (v) => (v === null || v === undefined ? 'null' : JSON.stringify(String(v).replace(/\s+/g, ' ').trim()))
 
-function cycleYaml(a) {
-  return `# UXtoSpec cycle: one demand. Once closed (status: closed), the folder is no longer edited.
-id: ${a.cycle}
-opened: ${today()}
-demand: ${a.demand.padEnd(22)}# adjustment | new-feature | new-product | full-redesign
-track: ${a.track.padEnd(23)}# suggested by project × demand; changing it needs a decision in decisions/
-stages: [${a.stages.join(', ')}]
-slices: []
-status: active                # active | closed
+export function configYaml(a) {
+  return `# UXtoSpec project configuration: the installer's answers.
+# It belongs to the project: updating the method never changes it.
+version: 1
+terrain: ${a.terrain.padEnd(17)}# brownfield | greenfield
+scope: ${a.scope.padEnd(19)}# whole | part
+scope_focus: ${yamlText(a.scopeFocus).padEnd(13)}# free text when scope = part
+project_type: ${a.projectType.padEnd(12)}# application | website | ecommerce   TODO(decision): taxonomy
+spec_target: ${a.specTarget.padEnd(13)}# dev-team | lovable | openspec | spec-kit | bmad
+language: ${a.language.padEnd(16)}# BCP 47: language of the project content
 `
 }
 
@@ -136,32 +125,25 @@ status: active                # active | closed
  * Installs or updates UXtoSpec in `root`.
  * @param {object} opts
  * @param {string} opts.root project folder
- * @param {object|null} opts.answers resolved triage answers (null when already installed)
+ * @param {object|null} opts.answers resolved triage answers (null when already set up)
  * @returns {Array<[string, string]>} report: [action, path]
  */
 export function install({ root, answers }) {
   const report = []
   const fresh = !isInstalled(root)
   if (fresh && !answers) throw new Error('New project: the triage is required.')
+  if (isLegacy(root)) throw new Error('This project uses the layout of UXtoSpec 0.4: migrate it first.')
 
   installManaged(root, report)
 
   if (fresh) {
-    writeIfMissing(join(root, '.uxtospec', 'config.yaml'), configYaml(answers))
-    report.push(['created', '.uxtospec/config.yaml'])
+    mkdirSync(work(root), { recursive: true })
+    writeIfMissing(join(work(root), 'config.yaml'), configYaml(answers))
+    report.push(['created', `${WORK}/config.yaml`])
   }
 
   if (writeIfMissing(join(root, '.uxtospec', 'local', 'participants.csv'), PARTICIPANTS_HEADER)) {
     report.push(['created (local)', '.uxtospec/local/participants.csv'])
-  }
-
-  for (const dir of STAGE_DIRS) {
-    if (ensureKeptDir(join(root, dir))) report.push(['created', `${dir}/`])
-  }
-
-  if (fresh) {
-    const path = join(root, 'cycles', answers.cycle, 'cycle.yaml')
-    if (writeIfMissing(path, cycleYaml(answers))) report.push(['created', `cycles/${answers.cycle}/cycle.yaml`])
   }
 
   const gitignorePath = join(root, '.gitignore')
@@ -187,5 +169,81 @@ export function install({ root, answers }) {
   const settings = installSettings(root)
   if (settings) report.push([settings, '.claude/settings.json (raw/ protection)'])
 
+  return report
+}
+
+// ── Migration from 0.4: the project's work moves from the root into uxtospec/ ──
+
+const LEGACY_DIRS = ['discover', 'define', 'prototype', 'specify', 'decisions', 'cycles']
+
+/** What migrate() would move, for the confirmation screen. */
+export function legacyPlan(root) {
+  return LEGACY_DIRS.filter((d) => existsSync(join(root, d)))
+}
+
+const OLD_VALUES = {
+  scope: { system: 'whole', feature: 'part' },
+  project_type: { system: 'application', site: 'website', 'e-commerce': 'ecommerce' },
+  target: { 'vibe-coding': 'lovable' },
+}
+
+/** The 0.4 config.yaml in the new schema (docs/folder-structure.md, migration notes). */
+export function migrateConfig(oldText) {
+  const old = parseFlatYaml(oldText)
+  const map = (key, value) => OLD_VALUES[key]?.[value] ?? value
+  return {
+    terrain: old.terrain ?? 'brownfield',
+    scope: map('scope', old.scope ?? 'system'),
+    scopeFocus: null,
+    projectType: map('project_type', old.project_type ?? 'system'),
+    specTarget: map('target', old.target ?? 'dev-team'),
+    language: old.language ?? 'en',
+  }
+}
+
+function inGit(root) {
+  return spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: root, encoding: 'utf8' }).status === 0
+}
+
+function tracked(root, rel) {
+  const r = spawnSync('git', ['ls-files', '--', rel], { cwd: root, encoding: 'utf8' })
+  return r.status === 0 && r.stdout.trim() !== ''
+}
+
+/**
+ * Moves a 0.4 project into the 0.5 layout. File contents do not change: their paths were
+ * relative to the project's work, and now are relative to uxtospec/. Moves go through
+ * git mv when the folder is tracked, so history follows the files. Nothing is committed.
+ */
+export function migrate(root) {
+  if (!isLegacy(root)) throw new Error('Nothing to migrate: this is not a UXtoSpec 0.4 project.')
+  const w = work(root)
+  if (existsSync(w) && readdirSync(w).length) throw new Error(`${WORK}/ already exists and is not empty. Move it aside, then run again.`)
+  mkdirSync(w, { recursive: true })
+  const git = inGit(root)
+  const report = []
+  for (const dir of legacyPlan(root)) {
+    if (git && tracked(root, dir)) {
+      const r = spawnSync('git', ['mv', dir, join(WORK, dir)], { cwd: root, encoding: 'utf8' })
+      if (r.status !== 0) throw new Error(`git mv ${dir} failed:\n${r.stderr.trim()}`)
+    } else {
+      renameSync(join(root, dir), join(w, dir))
+    }
+    report.push(['moved', `${dir}/ → ${WORK}/${dir}/`])
+  }
+  // Empty stage folders left by 0.4 only held a .gitkeep: the structure now grows with the work.
+  for (const dir of LEGACY_DIRS) {
+    const path = join(w, dir)
+    if (existsSync(path) && readdirSync(path).every((f) => f === '.gitkeep')) {
+      if (git && tracked(root, join(WORK, dir))) spawnSync('git', ['rm', '-q', '-r', '--', join(WORK, dir)], { cwd: root })
+      rmSync(path, { recursive: true, force: true })
+      report.push(['removed (empty)', `${WORK}/${dir}/`])
+    }
+  }
+  const oldPath = join(root, '.uxtospec', 'config.yaml')
+  writeFileSync(join(w, 'config.yaml'), configYaml(migrateConfig(readFileSync(oldPath, 'utf8'))))
+  if (git && tracked(root, '.uxtospec/config.yaml')) spawnSync('git', ['rm', '-q', '--', '.uxtospec/config.yaml'], { cwd: root })
+  rmSync(oldPath, { force: true })
+  report.push(['moved', `.uxtospec/config.yaml → ${WORK}/config.yaml (new schema)`])
   return report
 }

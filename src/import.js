@@ -9,7 +9,7 @@
 
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, extname, join, resolve } from 'node:path'
-import { readConfig } from './config.js'
+import { readConfig, work, WORK } from './config.js'
 import { ensureKeptDir, writeIfMissing } from './fsutil.js'
 import { activeCycle } from './prototype.js'
 import { convert, ensureSource, lock, needsConversion, unlock } from './raw.js'
@@ -76,13 +76,18 @@ function checkSource(root, source) {
  * Where the files go: a discovery source's raw/, or the sessions/raw/ of a
  * validation round (--round <slice>/<NN>) of the active cycle.
  */
-function destination(root, { source, round }) {
+function destination(root, opts) {
+  const { source, round } = opts
   if (round) {
     if (source) throw new Error('Use --source (discovery) or --round (validation session), not both.')
     readConfig(root)
     const m = round.match(/^([a-z0-9]+(?:-[a-z0-9]+)*)\/(?:round-)?(\d{1,2})$/)
     if (!m) throw new Error('--round takes <slice>/<NN>, e.g. orders/01.')
-    const roundDir = join('cycles', activeCycle(root), 'validate', m[1], `round-${m[2].padStart(2, '0')}`)
+    // --cycle reaches a round of another cycle (e.g. rebuilding the local raw/ of a closed one).
+    // raw/ is out of Git, so this never changes a closed cycle's committed audit trail.
+    const cycle = opts.cycle ?? activeCycle(root)
+    if (!existsSync(join(work(root), 'cycles', cycle, 'cycle.yaml'))) throw new Error(`Cycle ${cycle} not found in ${WORK}/cycles/.`)
+    const roundDir = join(WORK, 'cycles', cycle, 'validate', m[1], `round-${m[2].padStart(2, '0')}`)
     if (!existsSync(join(root, roundDir, 'round.yaml'))) {
       throw new Error(`${roundDir}/ not found. Publish the round first: uxtospec publish ${m[1]}`)
     }
@@ -99,9 +104,9 @@ function destination(root, { source, round }) {
   }
   checkSource(root, source)
   return {
-    rel: join('discover', 'sources', source, 'raw'),
+    rel: join(WORK, 'discover', 'sources', source, 'raw'),
     kind: DEFAULT_KIND[source],
-    ensure: () => (ensureSource(root, source).created ? `discover/sources/${source}/ (INSTRUCTIONS.md, raw/, processed/)` : null),
+    ensure: () => (ensureSource(work(root), source).created ? `${WORK}/discover/sources/${source}/ (INSTRUCTIONS.md, raw/, processed/)` : null),
   }
 }
 
@@ -178,16 +183,16 @@ export function importLinks(root, links, { source, note = '' }) {
   for (const l of links) {
     if (!/^https?:\/\/\S+$/.test(l)) throw new Error(`Invalid link: ${l}`)
   }
-  const rawDir = join(root, 'discover', 'sources', source, 'raw')
+  const rawDir = join(work(root), 'discover', 'sources', source, 'raw')
   unlock(rawDir)
   const report = []
   try {
-    ensureSource(root, source)
+    ensureSource(work(root), source)
     const path = join(rawDir, 'links.md')
     writeIfMissing(path, '# Links\n\nOne link per line, with the access date. Important pages get a .md copy in this raw/, because the web changes.\n\n')
     const lines = links.map((l) => `- ${l} (accessed ${today()})${note ? ` — ${note}` : ''}`).join('\n')
     appendFileSync(path, lines + '\n')
-    report.push(['links recorded', `discover/sources/${source}/raw/links.md (${links.length})`])
+    report.push(['links recorded', `${WORK}/discover/sources/${source}/raw/links.md (${links.length})`])
   } finally {
     lock(rawDir)
   }
