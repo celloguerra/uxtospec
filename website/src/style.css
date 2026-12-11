@@ -89,21 +89,20 @@ html:not(.js) .step-text:first-child { opacity: 1; transform: none; }
 .social span { color: #9a9a9a; }
 .social svg { width: 20px; height: 20px; display: block; }
 
-/* Controls: scene name, Pixel / ASCII, Pause / Play. */
+/* Controls: scene name, Pause / Play. */
 .controls {
   position: fixed; right: 16px; bottom: 16px; z-index: 2;
   display: flex; align-items: stretch;
   font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px;
   background: #fff; border: 1px solid var(--ink);
 }
-.controls .scene-name { padding: 0 12px; min-width: 112px; line-height: 44px; border-right: 1px solid var(--ink); }
+.controls .scene-name { padding: 0 10px; min-width: 104px; line-height: 30px; border-right: 1px solid var(--ink); }
 .controls button {
   font: inherit; color: var(--ink); background: #fff;
   border: 0; border-right: 1px solid var(--ink);
-  min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer;
+  min-height: 30px; min-width: 32px; padding: 0 10px; cursor: pointer;
 }
 .controls button:last-child { border-right: 0; }
-.controls button[aria-pressed="true"][data-mode] { background: var(--ink); color: #fff; }
 
 @media (max-width: 1100px) {
   .step-text p, .step-text .lines, .menu a { font-size: 18px; }
@@ -136,7 +135,7 @@ html:not(.js) .step-text:first-child { opacity: 1; transform: none; }
   .slot { margin-top: 12px; }
   .step-text h2 { font-size: 26px; margin-bottom: 10px; }
   .step-text p, .step-text .lines { font-size: 17px; margin-bottom: 12px; }
-  .controls { left: 12px; right: 12px; bottom: 12px; }
+  .controls { left: 12px; right: 12px; bottom: 10px; }
   .controls .scene-name { flex: 1; min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
