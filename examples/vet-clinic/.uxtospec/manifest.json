@@ -1,10 +1,10 @@
 {
-  "uxtospec": "0.3.0",
+  "uxtospec": "0.4.0",
   "files": {
-    ".uxtospec/AGENTS.md": "e52f3ae831523a25a840f5b30d80b45bdead392ff96a29fa5f1125e0710f7bbf",
-    ".uxtospec/agents/define/define.md": "37a3aaa5efa5321d7333007fe51e7798a59cbfd4d59cd6a5d84b5f36f0f20ed4",
-    ".uxtospec/agents/discover/discover.md": "1761745f4245f4c97d95db47582af18d62924ac01b8cef57713ae7523a8fe4f4",
-    ".uxtospec/agents/discover/process-source.md": "4e1d64e4a765d7bd84f7e98b1c0e8ad94d5c504ccb72ead59b93749765638d3c",
+    ".uxtospec/AGENTS.md": "39acad9a542ad250fdcf008e319a8a321821a246f62ef0a3ece9c623f6d72fe7",
+    ".uxtospec/agents/define/define.md": "07a8e4e14b7e456d267a5ae2915d975659b9a9bf83f55d51b7ff6ddea9db1e9c",
+    ".uxtospec/agents/discover/discover.md": "b562924b48f76754cc2a798e0f84a0fabc3ee7911d98a60674a1733d4385ea3e",
+    ".uxtospec/agents/discover/process-source.md": "095e03f7d1a33bb35926d075b9d4e7cfe850defeb3c1fcdd0417bc9d650b056c",
     ".uxtospec/agents/discover/sources/code.md": "9cd97e1f743162f2414cfa3572994697dbff2ae0b44692a08dcc9e5d393a71ba",
     ".uxtospec/agents/discover/sources/competitors.md": "5f2c9e3c5a835e534868ee0dd249e520a3667e97b05fd748e988bc4be3d03097",
     ".uxtospec/agents/discover/sources/constraints.md": "3431f4acdd68a8ea5fdf0d89ef5cfa4d268be7c163f2c5fb6aae0009b3ebee27",
@@ -22,7 +22,7 @@
     ".uxtospec/agents/prototype/prototype.md": "5eb046be2294317a06652c9ddc30c5f9a8ffea43f535fa07892481927808df02",
     ".uxtospec/agents/specify/specify.md": "236b7d63dadada81084a8e8fb8eebb394e78e8d5f66358fd5f08c10ca96642c5",
     ".uxtospec/agents/validate/validate.md": "caa41fda781438808aa66cb63189fb15496aa8aad4a01c2e405c1e51efe28254",
-    ".uxtospec/constitution.md": "8045fa016236dcad493b84f52991e926dca4cc644858547dd2033981ca50582c",
+    ".uxtospec/constitution.md": "9d745d47454aaf416b54a355c4ca8846b5f7aa3f4c67388fc54dbfef0be1bc4f",
     ".uxtospec/scripts/guard-raw.mjs": "f44a64bc2afd3935cc86958b3d4cea13ea66733bd0294a6c6f5887edaa69f5ab",
     ".uxtospec/templates/decision.md": "a7fdd67a48b7d1aa0f5347124e629b6ed9789dc54e7a223380e988a48bf96b5d",
     ".uxtospec/templates/define/definition.md": "ae16910cb5941dfd646fc1a3e71748ff845a11f8c9b5f4959aa1a6b2b523bfd1",
@@ -75,11 +75,12 @@
     ".uxtospec/templates/validate/research-questions.md": "978d69784b3007cd488d7d7e7f9d6320ae16a8815bcb87c2d6f275bdc503f983",
     ".uxtospec/templates/validate/session.md": "7aebbaa5dc93d0c7b2a1320ac71b01c664c6800633a546730fb6f27e32e0058f",
     ".uxtospec/templates/validate/test-protocol.md": "d282274e2c87d0518c109c6aa403a964bafc3dc40dca34264fd0abc740ae2d39",
-    ".claude/skills/uxtospec-define/SKILL.md": "2696dd621466171bc0709caf73858cc3f425944ac54078bd252dcdca148d5af1",
-    ".claude/skills/uxtospec-discover/SKILL.md": "dfa639587db71dfefec2a6ff767a5b749a4c43615da662d6b6a5c2a5408949ff",
-    ".claude/skills/uxtospec-process-source/SKILL.md": "066b494ba830c2c67afad132031619422620aa50d4a12624c4453b6ca38b4757",
-    ".claude/skills/uxtospec-prototype/SKILL.md": "f01035e492280b581ce2115dd3adac297d048e5e33f406c6c5e41e0f32329917",
-    ".claude/skills/uxtospec-specify/SKILL.md": "f0db1d2d67311b3778733e079ebc1d11838a3c96fb3dfd0b9e28959b468e7035",
-    ".claude/skills/uxtospec-validate/SKILL.md": "b25532f568decc6977d18f046865b03e7e8d2c1fc5fbc5fbebcd7faec9aea88a"
+    ".claude/skills/uxtospec/SKILL.md": "e3e3304080d23fba0ec6b531d80f156a9b660f2f6f3b0865b71de34108f4346d",
+    ".claude/skills/uxtospec-define/SKILL.md": "1c0e6478637bead035059ed43c0a872089aac8c9a71d8be328ecb012b1677cdc",
+    ".claude/skills/uxtospec-discover/SKILL.md": "d151939ec520cecffb7b1c04c6e8304c4abf93415f1ca7df9e5ee91b8389c83c",
+    ".claude/skills/uxtospec-process-source/SKILL.md": "2737534992d4c3611f92702cdfa268716f9e9f36a4d928db80f75c08c251f22d",
+    ".claude/skills/uxtospec-prototype/SKILL.md": "0dd55a84918403332631b40b32e7c59e7876197e874406d2ad7208f3b1a3bfad",
+    ".claude/skills/uxtospec-specify/SKILL.md": "471678880ebd4c2c2f32d6293ac4db1383785320b0cf0feecd584075780ced33",
+    ".claude/skills/uxtospec-validate/SKILL.md": "a850b0f3d92cce70303816652214c669a4f3e178db19f5b76d34d5dbaefd2004"
   }
 }

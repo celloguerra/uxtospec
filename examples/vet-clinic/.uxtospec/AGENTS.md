@@ -6,17 +6,19 @@ This project follows the UXtoSpec method: an evidence-driven UX process that end
 
 ## Where things are
 
-| Path | What it is |
+The project's work lives in `uxtospec/`. **Every path in the method's procedures, and every path written inside project files (origins, links), is relative to `uxtospec/`**: `discover/` means `uxtospec/discover/`. `.uxtospec/` holds the method itself.
+
+| Path (inside `uxtospec/`) | What it is |
 | --- | --- |
-| `.uxtospec/config.yaml` | Project configuration: terrain, scope, type, spec target, active sources |
-| `cycles/<cycle>/cycle.yaml` | The current demand: type, track, active stages, slices, status |
+| `config.yaml` | Project configuration: terrain, scope, type, spec target, language. The active sources follow from the terrain |
+| `cycles/<cycle>/cycle.yaml` | The current demand: title, goal, type, track, active stages, slices, status |
 | `discover/` | Discovery: briefing, inventory, sources (`sources/<source>/raw/` and `processed/`), divergences, report |
 | `define/` | Problems (P), experience principles (XP), process map (FL) |
 | `prototype/app/` | The prototype app, with one folder per slice |
 | `specify/<capability>/` | Canonical spec and behavior log |
 | `decisions/` | Decisions in MADR format (DEC-NNNN) |
 
-Before any task, read `config.yaml` and the `cycle.yaml` of the active cycle (`status: active`). Run only the stages listed in `stages`.
+Before any task, read `uxtospec/config.yaml` and the `cycle.yaml` of the active cycle (`status: active`). Run only the stages listed in `stages`. `uxtospec status` tells where the project stands.
 
 ## Rules
 
@@ -30,4 +32,5 @@ Before any task, read `config.yaml` and the `cycle.yaml` of the active cycle (`s
 - **No evidence, ask.** A gap becomes `Q-NN`. An assumption becomes `H-NN`, with what would have to be true and how to verify it.
 - **Do not decide for the user.** Scope, prioritization, slicing, visual base and slice approval are human decisions. Propose options. Record the decision in `decisions/` only after it is accepted.
 - **Paths are a contract.** Do not rename or move method folders.
-- **Language.** Write project content in the language set by `language` in `.uxtospec/config.yaml`. Names of folders, files, slugs, IDs and field names (`Origin`, `Status`, `Class`) stay in English (kebab-case for folders, files and slugs).
+- **You commit for the user.** Nobody types git commands. After each step that writes project files, commit only paths inside `uxtospec/`, with a short message that says what changed. Never push, change branches or rewrite history unless the user asks. If the folder is not a Git repository, say so and offer to run `git init`.
+- **Language.** Write project content in the language set by `language` in `uxtospec/config.yaml`. Names of folders, files, slugs, IDs and field names (`Origin`, `Status`, `Class`) stay in English (kebab-case for folders, files and slugs).

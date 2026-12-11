@@ -40,7 +40,7 @@ Origin: discover/sources/interviews/raw/2026-11-03_interview_U-04.md (12:40–14
 - **Origin:** the path of the **original** file in `raw/`, relative to the project, plus the excerpt: time (interviews and recordings), page or section (documents), line (code, spreadsheets). If you read the converted version, cite the original and the page or section.
 - **Module:** use the names from `system-inventory.md`, when it exists.
 - **One finding, one idea.** Small findings combine later. Large findings do not split well.
-- **Language:** write the finding content in the project's language (`language` in `.uxtospec/config.yaml`). Field names (`Participant`, `Module`, `Type`, `Status`, `Origin`) stay in English.
+- **Language:** write the finding content in the project's language (`language` in `uxtospec/config.yaml`). Field names (`Participant`, `Module`, `Type`, `Status`, `Origin`) stay in English.
 
 ## Anonymization
 

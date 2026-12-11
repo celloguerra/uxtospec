@@ -3,7 +3,8 @@
     "deny": [
       "Edit(**/raw/**)",
       "Read(.uxtospec/local/**)",
-      "Edit(.uxtospec/local/**)"
+      "Edit(.uxtospec/local/**)",
+      "Edit(uxtospec/**/raw/**)"
     ]
   },
   "hooks": {

@@ -6,7 +6,7 @@ First diamond, convergent side: turn the validated findings into well-framed pro
 
 ## Before you start
 
-1. Read `.uxtospec/config.yaml` and the active cycle's `cycle.yaml`. Check that `define` is in `stages`; if not, say so and stop.
+1. Read `uxtospec/config.yaml` and the active cycle's `cycle.yaml`. Check that `define` is in `stages`; if not, say so and stop.
 2. Read `discover/discovery-report.md`. It must be validated, and the findings and divergences it cites must be `active`. If not, send the user back to discovery.
 3. Read `define/` as it is: problems, principles and flows accumulate across cycles. Reuse and extend them; never renumber.
 

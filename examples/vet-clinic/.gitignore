@@ -1,6 +1,5 @@
 # uxtospec:start
-# Raw material: stays only on the machine of whoever works on the project
-**/raw/
-# Participant key and other local method files
+# UXtoSpec — raw research material and the participant key never leave this machine
+uxtospec/**/raw/
 .uxtospec/local/
 # uxtospec:end

@@ -2,7 +2,7 @@
 
 Non-negotiable principles of the method. They apply in every stage, to people and agents.
 
-> Method file: it is replaced when UXtoSpec is updated. Do not edit it here. Project rules go in `.uxtospec/config.yaml` or in a decision in `decisions/`.
+> Method file: it is replaced when UXtoSpec is updated. Do not edit it here. Project rules go in `uxtospec/config.yaml` or in a decision in `decisions/`.
 
 1. **Every claim cites its evidence.** Without an origin, it is not a finding.
 2. **What has no evidence becomes a question or a hypothesis, never a fact.** Questions are `Q-NN`. Hypotheses are `H-NN`.

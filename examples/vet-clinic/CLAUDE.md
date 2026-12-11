@@ -1,8 +1,6 @@
 <!-- uxtospec:start -->
 ## UXtoSpec
 
-This project follows the UXtoSpec method. Read and follow:
-
-@.uxtospec/AGENTS.md
-@.uxtospec/constitution.md
+This project uses UXtoSpec: start with `/uxtospec`.
+Never write to `uxtospec/**/raw/` (raw research material) and never open `.uxtospec/local/` (the participant key).
 <!-- uxtospec:end -->
