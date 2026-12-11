@@ -8,7 +8,7 @@ user-invocable: false
 
 Follow the procedure in `.uxtospec/agents/discover/process-source.md` and, for the source at hand, `.uxtospec/agents/discover/sources/<source>.md` and `discover/sources/<source>/INSTRUCTIONS.md`.
 
-Read `.uxtospec/AGENTS.md` and `.uxtospec/constitution.md` first: they hold the method's rules. Paths are relative to `uxtospec/`. Run every `uxtospec` command as `npx -y uxtospec@0.4.0 <command>`.
+Read `.uxtospec/AGENTS.md` and `.uxtospec/constitution.md` first: they hold the method's rules. Paths are relative to `uxtospec/`. Run every `uxtospec` command as `npx -y uxtospec@0.5.0 <command>`.
 
 Rules that always apply:
 
