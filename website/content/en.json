@@ -23,9 +23,9 @@
       "scene": "supermarket",
       "heading": "Why it exists",
       "text": [
-        "Spec-Driven Development (SDD) solved an important problem: giving AI agents a clear specification before they generate code. But it assumes that you already know what should be built.",
-        "In practice, that is exactly the hardest part. Poorly understood processes, business rules hidden in the database, documentation that does not match the system, and screens designed before the flow is understood all produce well-written specifications of the wrong solutions. With AI, this happens faster and at greater volume.",
-        "UXtoSpec puts people back at the center of that process. It organizes design work (understand, define, prototype, validate and specify) so that the specification comes from evidence, not assumptions. AI extracts, organizes and drafts. People make the decisions and give the sign-off."
+        "Spec-Driven Development (SDD) gives AI agents a clear specification before they generate code. But it assumes that you already know what should be built.",
+        "In practice, that is the hardest part. Poorly understood processes, business rules hidden in the database and screens designed before the flow is understood all produce well-written specs of the wrong solutions. With AI, faster and at greater volume.",
+        "UXtoSpec puts people back at the center. It organizes design work so that the spec comes from evidence, not assumptions. AI extracts, organizes and drafts. People decide and sign off."
       ],
       "links": [
         {

@@ -28,7 +28,7 @@ describe('website', () => {
     assert.doesNotMatch(html, /fill="black"/)
     assert.match(html, /<link rel="canonical" href="https:\/\/uxtospec.org\/">/)
     assert.equal(readFileSync(join(out, 'CNAME'), 'utf8').trim(), 'uxtospec.org')
-    for (const f of ['robots.txt', 'sitemap.xml', 'llms.txt', 'main.js', 'draw.js', 'scenes.js', 'style.css']) assert.ok(existsSync(join(out, f)), f)
+    for (const f of ['favicon.ico', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'llms.txt', 'main.js', 'draw.js', 'scenes.js', 'style.css']) assert.ok(existsSync(join(out, f)), f)
   })
 
   it('every scene draws in its zone, at several moments of its loop', async () => {
