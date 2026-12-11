@@ -15,6 +15,11 @@
       "label": "npm package",
       "icon": "npm",
       "href": "https://www.npmjs.com/package/uxtospec"
+    },
+    {
+      "label": "LinkedIn: Marcelo Guerra",
+      "icon": "linkedin",
+      "href": "https://www.linkedin.com/in/celloguerra/"
     }
   ],
   "steps": [
