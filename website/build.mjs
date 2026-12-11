@@ -88,7 +88,6 @@ function page(c) {
     url: esc(c.url),
     statement: esc(c.statement),
     first: c.steps[0].id,
-    firstScene: c.steps[0].scene,
     logo: logo(),
     articles: indent(c.steps.map(article).join('\n'), 6),
     menu: c.steps.map((s, i) => `      <li><a href="#${s.id}" data-label="${esc(s.nav)}"${i === 0 ? ' aria-current="location"' : ''}>${esc(s.nav)}</a></li>`).join('\n'),

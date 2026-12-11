@@ -1,5 +1,5 @@
 // The page engine: one step per viewport, a scene per step, an ordered-dither dissolve
-// between scenes driven by scroll, and Pause / Play.
+// between scenes driven by scroll, and a Play / Pause button.
 import { P, S, clamp } from './draw.js'
 import { SCENES } from './scenes.js'
 
@@ -13,8 +13,6 @@ const B8 = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44,
 const canvas = document.getElementById('scene')
 const ctx = canvas.getContext('2d')
 const slot = document.querySelector('.slot')
-const controls = document.querySelector('.controls')
-const sceneName = document.getElementById('scene-name')
 const anchors = [...document.querySelectorAll('.step')]
 const articles = [...document.querySelectorAll('.step-text')]
 const menu = document.querySelector('.menu')
@@ -42,9 +40,8 @@ function layout() {
   S.cx = Math.round(S.W / 2)
   S.k = clamp(S.W / COLUMNS, 0.42, 1.15)
   S.top = Math.ceil(topPx / PX)
-  // The controls bar covers the bottom: people (and labels) stay above it.
-  const reserve = Math.ceil((controls.getBoundingClientRect().height + 16) / PX)
-  S.ground = S.H - reserve - 8
+  // A thin floor under the people; the play button floats over its corner.
+  S.ground = S.H - Math.max(9, Math.ceil(28 / PX))
   bufA = new Uint8Array(S.W * S.H)
   bufB = new Uint8Array(S.W * S.H)
   // The buffer is the canvas; CSS scales it up with nearest-neighbor.
@@ -85,8 +82,6 @@ function render() {
       for (let x = 0; x < W; x++) if (B8[row + (x & 7)] < th) bufA[o + x] = bufB[o + x]
     }
   }
-  const name = steps[f > 0.5 ? b : a].scene
-  if (sceneName.textContent !== name) sceneName.textContent = name
   setActive(Math.round(p))
 
   const d = img.data
@@ -140,7 +135,7 @@ motion.addEventListener('change', (e) => { reduce = e.matches; paused = reduce; 
 const pauseButton = document.getElementById('pause')
 function syncPause() {
   pauseButton.setAttribute('aria-pressed', String(paused))
-  pauseButton.textContent = paused ? 'Play' : 'Pause'
+  pauseButton.setAttribute('aria-label', paused ? 'Play the animation' : 'Pause the animation')
 }
 pauseButton.addEventListener('click', () => { paused = !paused; syncPause(); dirty = true })
 syncPause()

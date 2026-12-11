@@ -21,7 +21,7 @@ Open http://localhost:8000. The page uses JavaScript modules, so open it through
 | `src/style.css` | Layout: three columns on desktop, one on mobile; the sky (top) holds the text |
 | `src/draw.js` | Pixel engine: palette, primitives, sky, 3×5 font, the rig for people |
 | `src/scenes.js` | Scene registry: one `draw(t, pan)` function per scene |
-| `src/main.js` | Scroll steps, dither dissolve, Pause / Play, reduced motion |
+| `src/main.js` | Scroll steps, dither dissolve, the Play / Pause button, reduced motion |
 | `assets/logo.svg` | The official logo, inlined with `currentColor` |
 | `static/llms.txt` | Summary for agents |
 
