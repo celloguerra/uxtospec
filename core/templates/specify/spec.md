@@ -20,6 +20,7 @@ Behavior record: [behavior-record.md](behavior-record.md)
 ### R-NNN — <!-- observable behavior -->
 
 Status: active
+Priority: <!-- must | should | could -->
 
 - **Given** <!-- context -->, **when** <!-- action -->, **then** <!-- observable result -->.
 

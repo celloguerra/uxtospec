@@ -163,6 +163,26 @@ describe('uxtospec check', () => {
     assert.deepEqual(bad.errors, [], messages(bad.errors))
   })
 
+  it('priority of a requirement and confidence of a persona take a closed set of values', () => {
+    const r = check(project(VALID, {
+      'specify/orders/spec.md': '### R-001 — Keep\n\nPriority: must\nOrigin: P-01, V-001\n\n### R-002 — Other\n\nPriority: urgent\nOrigin: P-01, V-001\n',
+      'discover/artifacts/personas/PER-01.md': '# PER-01 — Analyst\n\nConfidence: evidenced\nOrigin: F-INT-001\n',
+      'discover/artifacts/personas/PER-02.md': '# PER-02 — Buyer\n\nConfidence: evidenced\nOrigin: P-01\n',
+      'discover/artifacts/personas/PER-03.md': '# PER-03 — Guess\n\nConfidence: assumed\nOrigin: P-01\n',
+      'discover/artifacts/personas/PER-04.md': '# PER-04 — Odd\n\nConfidence: maybe\nOrigin: F-INT-001\n',
+    }))
+    const e = messages(r.errors)
+    assert.match(e, /R-002 has an invalid priority "urgent"\. Use "Priority: must \| should \| could"/)
+    assert.match(e, /PER-04 has an invalid confidence "maybe"/)
+    assert.doesNotMatch(e, /R-001|PER-01|PER-02|PER-03/)
+    const w = messages(r.warnings)
+    assert.match(w, /PER-02 is "evidenced" but cites no finding \(F\) or divergence \(D\)/)
+    assert.doesNotMatch(w, /PER-03 is/)
+    const idx = itemIndex(r.items).items
+    assert.equal(idx.find((i) => i.id === 'R-001').priority, 'must')
+    assert.equal(idx.find((i) => i.id === 'PER-03').confidence, 'assumed')
+  })
+
   it('warns when an active item cites a deprecated item', () => {
     const r = check(project(VALID, {
       'discover/sources/support-tickets/processed/tickets.md': '### F-SUP-001 — X\n\nStatus: deprecated\nOrigin: discover/sources/support-tickets/raw/a.csv\n',
@@ -207,6 +227,8 @@ describe('uxtospec check', () => {
       status: null,
       origin: 'P-01, V-001',
       originIds: ['P-01', 'V-001'],
+      priority: null,
+      confidence: null,
       path: 'specify/orders/spec.md',
       line: 1,
       copies: ['cycles/2026-12-10-full-redesign/spec-delta/orders/spec.md'],

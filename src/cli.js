@@ -412,7 +412,7 @@ function runCycle(flags, args) {
     if (tier) console.log(`\nTier: ${tier}${brownfield ? ' + brownfield' : ''}.`)
     for (const n of notes) console.log(n)
     if (backlog.length) {
-      console.log(`\nBacklog from ${backlog[0].from}, waived there:`)
+      console.log(`\nBacklog from ${backlog[0].from} (waived artifacts and deferred slices):`)
       for (const b of backlog) console.log(`  ${b.type}${b.reason ? `: ${b.reason}` : ''}`)
     }
     console.log(`\nCycle ${id} is open. Next: Discover.`)

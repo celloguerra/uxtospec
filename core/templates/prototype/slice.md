@@ -1,6 +1,6 @@
 # Slice: <!-- slug -->
 
-Status: <!-- planned | prototyping | validating | approved | specified -->
+Status: <!-- planned | prototyping | validating | approved | specified | deferred (cite the DEC) -->
 
 ## Goal
 

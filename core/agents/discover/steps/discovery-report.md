@@ -14,7 +14,7 @@ One file per artifact, all with origin by ID. Propose to the user which ones mak
 
 - `artifacts/affinity-map.md`: findings grouped by affinity, with each group's name and the F items it gathers.
 - `artifacts/current-journey.md`: the current journey, step by step, with each step's pain points citing the findings.
-- `artifacts/personas/PER-NN.md` (`uxtospec next-id PER`): personas or jobs to be done, each backed by findings from more than one participant. A persona without evidence is a hypothesis.
+- `artifacts/personas/PER-NN.md` (`uxtospec next-id PER`): personas or jobs to be done, each backed by findings from more than one participant, with `Confidence: evidenced`. A persona without evidence is a hypothesis: write it as a proto-persona with `Confidence: assumed`, and say what would confirm it.
 
 ## 5b. Report
 

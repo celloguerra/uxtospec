@@ -1,6 +1,7 @@
 # PER-NN — <!-- role name, never a person's name -->
 
 Status: draft
+Confidence: <!-- evidenced (cites findings) | assumed (proto-persona, to check) -->
 
 ## Who they are
 

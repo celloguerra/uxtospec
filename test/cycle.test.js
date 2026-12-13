@@ -143,11 +143,27 @@ describe('uxtospec cycle close', () => {
     assert.match(again.stderr, /No active cycle/)
   })
 
+  it('a deferred slice leaves the cycle through a decision, and becomes the next cycle\'s backlog', () => {
+    const dir = project()
+    write(dir, `cycles/${CYCLE}/slices/later.md`, '# Slice: later\n\nStatus: deferred\n')
+    let r = cli(dir, 'cycle', 'close')
+    assert.equal(r.status, 1)
+    assert.match(r.stderr, /Deferred slice without a decision: later\. Cite the DEC that defers it/)
+
+    write(dir, 'decisions/0001-defer-later.md', '# Defer the later slice\n\nStatus: accepted\n')
+    write(dir, `cycles/${CYCLE}/slices/later.md`, '# Slice: later\n\nStatus: deferred\n\nDeferred by DEC-0001.\n')
+    r = cli(dir, 'cycle', 'close')
+    assert.equal(r.status, 0, r.stderr)
+    r = cli(dir, 'cycle', 'new', 'next', '--demand', 'adjustment')
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stdout, new RegExp(`Backlog from ${CYCLE} \\(waived artifacts and deferred slices\\):\\n  slice later: deferred`))
+  })
+
   it('refuses while a slice is not specified', () => {
     const dir = project({ status: 'validating' })
     const r = cli(dir, 'cycle', 'close')
     assert.equal(r.status, 1)
-    assert.match(r.stderr, /Not every slice is specified: demo \(validating\)/)
+    assert.match(r.stderr, /Not every slice is specified: demo \(validating\)\. Specify them, or defer them/)
     assert.match(readFileSync(join(dir, `uxtospec/cycles/${CYCLE}/cycle.yaml`), 'utf8'), /^status: active/m)
   })
 
@@ -368,5 +384,10 @@ describe('uxtospec cycle new and status', () => {
     r = cli(dir, 'status')
     assert.match(r.stdout, /✔ Specify/)
     assert.match(r.stdout, /close the cycle/)
+    // A deferred slice does not hold the cycle back.
+    write(dir, `cycles/${CYCLE}/slicing-plan.md`, plan('deferred', 'approved'))
+    assert.match(cli(dir, 'status').stdout, /● Specify/)
+    write(dir, `cycles/${CYCLE}/slicing-plan.md`, plan('specified', 'deferred'))
+    assert.match(cli(dir, 'status').stdout, /close the cycle/)
   })
 })

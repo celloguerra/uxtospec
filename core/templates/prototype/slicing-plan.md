@@ -6,4 +6,4 @@ Decision: <!-- DEC-NNNN -->
 
 | Order | Slice | Problem | Flows | Depends on | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [<!-- slug -->](slices/<!-- slug -->.md) | <!-- P-NN --> | <!-- FL-NN --> | — | <!-- planned | prototyping | validating | approved | specified --> |
+| 1 | [<!-- slug -->](slices/<!-- slug -->.md) | <!-- P-NN --> | <!-- FL-NN --> | — | <!-- planned | prototyping | validating | approved | specified | deferred --> |

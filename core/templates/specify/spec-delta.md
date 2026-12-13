@@ -26,6 +26,7 @@ record: do not put anything there that the spec needs.
 ### R-NNN — <!-- observable behavior -->
 
 Status: active
+Priority: <!-- must | should | could -->
 
 - **Given** <!-- context -->, **when** <!-- action -->, **then** <!-- observable result -->.
 
@@ -38,6 +39,7 @@ Origin: <!-- P-…, V-…, DEC-…, FL-… -->
 ### R-NNN — <!-- observable behavior, as it is now -->
 
 Status: active
+Priority: <!-- must | should | could -->
 
 - **Given** <!-- context -->, **when** <!-- action -->, **then** <!-- observable result -->.
 

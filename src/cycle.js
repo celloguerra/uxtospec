@@ -12,7 +12,8 @@ import { parseFlatYaml, readConfig, work, WORK } from './config.js'
 import { activeCycle } from './prototype.js'
 import { isSlug, today } from './triage.js'
 
-const DONE = ['specified']
+// A slice is done for the cycle when specified, or deferred to a later cycle with a decision.
+const DONE = ['specified', 'deferred']
 
 /** Slices of the cycle (slices/*.md) and their Status line. */
 function sliceStatuses(cycleDir) {
@@ -88,11 +89,16 @@ export function closeCycle(root, { date = today() } = {}) {
   const cycleDir = join(w, 'cycles', cycle)
   const deltaRel = `cycles/${cycle}/spec-delta`
 
-  const pending = sliceStatuses(cycleDir).filter((s) => !DONE.includes(s.status))
+  const statuses = sliceStatuses(cycleDir)
+  const pending = statuses.filter((s) => !DONE.includes(s.status))
   if (pending.length) {
     const list = pending.map((s) => `${s.slice} (${s.status})`).join(', ')
-    // TODO(decision): how a slice that is not specified leaves the cycle (dropped, or carried to the next cycle).
-    throw new Error(`Not every slice is specified: ${list}. Specify them before closing the cycle.`)
+    throw new Error(`Not every slice is specified: ${list}. Specify them, or defer them to a later cycle ("Status: deferred" and a decision), before closing the cycle.`)
+  }
+  // A deferred slice leaves the cycle through a recorded decision (decision #39).
+  const undecided = statuses.filter((s) => s.status === 'deferred' && !/(?<![\w-])DEC-\d{4,}(?![\w-])/.test(readFileSync(join(cycleDir, 'slices', `${s.slice}.md`), 'utf8')))
+  if (undecided.length) {
+    throw new Error(`Deferred slice without a decision: ${undecided.map((s) => s.slice).join(', ')}. Cite the DEC that defers it in its slices/<slice>.md.`)
   }
 
   const result = check(root)
@@ -174,6 +180,10 @@ export function newCycle(root, { slug, demand, title, goal, tier, brownfield, da
     ? readWaivers(readFileSync(join(work(root), 'cycles', last.id, 'waivers.md'), 'utf8'))
     : []
   const backlog = lastWaivers.map((wv) => ({ type: wv.type, reason: wv.reason, from: last.id }))
+  // Deferred slices of the last cycle join the backlog too.
+  for (const s of last ? sliceStatuses(join(work(root), 'cycles', last.id)).filter((x) => x.status === 'deferred') : []) {
+    backlog.push({ type: `slice ${s.slice}`, reason: 'deferred', from: last.id })
+  }
   const id = /^\d{4}-\d{2}-\d{2}-/.test(slug) ? slug : `${date}-${slug}`
   const dir = join(work(root), 'cycles', id)
   if (existsSync(dir)) throw new Error(`${WORK}/cycles/${id}/ already exists.`)
@@ -237,6 +247,8 @@ export function projectStatus(root) {
   let discoverDone = validated(join(w, 'discover', 'discovery-report.md')) && (!existsSync(focused) || validated(focused))
   let defineDone = validated(join(cdir, 'definition.md'))
   const slices = planStatuses(join(cdir, 'slicing-plan.md'))
+  // Deferred slices wait for a later cycle: they do not hold this one back.
+  const working = slices.filter((s) => s.status !== 'deferred')
 
   // With a tier (decision #22): a stage is done when its recommended artifacts are present or waived,
   // and the designer validated it. Without a discovery report, Discover and Define close together.
@@ -259,9 +271,9 @@ export function projectStatus(root) {
   let stage
   if (!discoverDone) stage = joint ? 'define' : 'discover'
   else if (!defineDone) stage = 'define'
-  else if (!slices.length) stage = 'prototype'
+  else if (!working.length) stage = slices.length ? 'close' : 'prototype'
   else {
-    const least = slices.map((s) => s.status).sort((a, b) => SLICE_ORDER.indexOf(a) - SLICE_ORDER.indexOf(b))[0]
+    const least = working.map((s) => s.status).sort((a, b) => SLICE_ORDER.indexOf(a) - SLICE_ORDER.indexOf(b))[0]
     stage = least === 'specified' ? 'close' : (STAGE_OF_SLICE[least] ?? 'prototype')
   }
   const current = stage === 'close' ? STAGES.length : STAGES.indexOf(stage)

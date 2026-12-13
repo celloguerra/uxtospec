@@ -142,7 +142,7 @@ describe('coverage and status', () => {
     writeFileSync(yaml, readFileSync(yaml, 'utf8').replace(/^status: active/m, 'status: closed'))
     r = cli(dir, 'cycle', 'new', 'next', '--demand', 'adjustment')
     assert.equal(r.status, 0, r.stderr)
-    assert.match(r.stdout, new RegExp(`Backlog from ${cycle}, waived there:\\n  persona: no access to users this cycle\\n  survey-result: not needed`))
+    assert.match(r.stdout, new RegExp(`Backlog from ${cycle} \\(waived artifacts and deferred slices\\):\\n  persona: no access to users this cycle\\n  survey-result: not needed`))
   })
 
   it('reads waivers in any list style, and ignores examples in code blocks', () => {

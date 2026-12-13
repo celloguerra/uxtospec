@@ -12,7 +12,7 @@ export const ALTERNATIVES = [['support-analysis', 'usage-data-report']]
 
 // [type, kind, tier, stage, place, id, aliases, minimum fields]. place and id are null when the type has none yet.
 const ROWS = [
-  ['project-brief', 'context', 'core', 'discover', 'discover/briefing.md', null, ['kickoff', 'briefing'], ['Goal', 'scope', 'constraints', 'greenfield or brownfield', 'demand type', 'deadline']],
+  ['project-brief', 'context', 'core', 'discover', 'discover/briefing.md', null, ['kickoff', 'briefing'], ['Goal', 'scope', 'constraints', 'greenfield or brownfield', 'deadline']],
   ['stakeholder-map', 'context', 'extended', 'discover', null, null, ['stakeholder interviews'], ['Roles', 'interests', 'influence', 'decisions they own']],
   ['business-goals', 'context', 'core', 'discover', 'discover/business-goals.md', null, ['value proposition', 'strategy plane'], ['Objectives', 'value proposition', 'business metrics']],
   ['context-of-use', 'context', 'extended', 'discover', null, null, ['ISO context'], ['User groups', 'tasks', 'environment', 'devices', 'constraints']],

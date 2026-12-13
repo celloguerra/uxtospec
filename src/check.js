@@ -245,6 +245,17 @@ export function check(root) {
           warn(path, line, `${id} is not validated (${exception}). Someone must accept this exception.`)
         }
       }
+      // Optional fields with a closed set of values.
+      if (type === 'R' && fields.priority && !/^(must|should|could)$/i.test(fields.priority.trim())) {
+        err(path, line, `${id} has an invalid priority "${fields.priority}". Use "Priority: must | should | could".`)
+      }
+      if (type === 'PER' && fields.confidence) {
+        if (!/^(assumed|evidenced)$/i.test(fields.confidence.trim())) {
+          err(path, line, `${id} has an invalid confidence "${fields.confidence}". Use "Confidence: assumed | evidenced".`)
+        } else if (/^evidenced$/i.test(fields.confidence.trim()) && cites('F', 'D').length === 0) {
+          warn(path, line, `${id} is "evidenced" but cites no finding (F) or divergence (D). Cite the evidence, or mark it "Confidence: assumed".`)
+        }
+      }
       if (['HMW', 'V', 'XP', 'UF', 'FL', 'M', 'PER'].includes(type) && !fields.origin) {
         warn(path, line, `${id} has no "Origin:" line.`)
       }
@@ -308,6 +319,8 @@ export function itemIndex(items) {
     status: blank(first.fields.status),
     origin: blank(first.fields.origin),
     originIds: idsIn(first.fields.origin ?? ''),
+    priority: blank(first.fields.priority),
+    confidence: blank(first.fields.confidence),
     path: first.path,
     line: first.line,
     copies: rest.map((d) => d.path),

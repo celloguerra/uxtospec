@@ -23,7 +23,7 @@ export const QUESTIONS = [
     flag: 'scope',
     text: 'How much of the system is this project about?',
     // Greenfield skips it: the whole product is new.
-    // TODO(decision): whether greenfield needs its own scope question (e.g. MVP vs full product).
+    // Decided (#42): greenfield has no scope question; the tier says how deep the work goes.
     when: (a) => a.terrain === 'brownfield',
     skipped: 'whole',
     options: [

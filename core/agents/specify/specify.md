@@ -19,7 +19,7 @@ Turn each approved slice into a specification ready for development, in which ev
     - Modified: the whole new block, with the existing ID. It replaces the old block.
     - Removed: the existing ID and a `Reason:` line citing the V or DEC. It is never deleted: at close it becomes `Status: deprecated`.
   - Any other section (business rules, states, data model, copy…) goes in the delta only if the cycle changes it, written whole, with the exact title of the canonical section. It replaces that section. The same goes for the delta's `behavior-record.md`.
-- **When the cycle closes:** `uxtospec cycle close` merges the delta into `specify/<capability>/`, once every slice is `specified` and `check` has no errors. It is the designer's call: suggest it, never run it on your own.
+- **When the cycle closes:** `uxtospec cycle close` merges the delta into `specify/<capability>/`, once every slice is `specified` (or `deferred` to a later cycle, citing the DEC that defers it) and `check` has no errors. It is the designer's call: suggest it, never run it on your own.
 
 Templates: `.uxtospec/templates/specify/`.
 
@@ -36,6 +36,7 @@ Read every round's `findings.md`. What the users confirmed (severity 0 findings)
 ### 3. Requirements
 
 - One `R-NNN` per observable behavior (`uxtospec next-id R`), with **given / when / then** acceptance criteria that a developer can test.
+- `Priority: must | should | could`, from the cycle's prioritization and the validation. Ask the designer when it is not clear; never guess.
 - `Origin:` the problem (P) **and** the validation finding (V), plus the decisions and flows. Without a V, add `Unvalidated: <reason>` (for example, an exception the test did not cover, a legal rule, a rule kept from the current code): `check` shows it so someone accepts it.
 - Never invent behavior the prototype does not have. A gap becomes a question.
 
