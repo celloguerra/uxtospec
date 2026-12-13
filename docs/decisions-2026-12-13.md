@@ -1,0 +1,55 @@
+# Decisions of 2026-12-13: Universal UX Standard and artifact tiers
+
+Dec 13, 2026 · Marcelo Guerra
+
+Decisions taken while designing the Universal UX Standard. Tie-breaking criteria, in order: what the UX discipline has consolidated (ISO 9241-210, NN/g and the schools below), what SDD tools have standardized (BMAD, OpenSpec), and the goals of UXtoSpec (traceability, local sources, anonymization, open source).
+
+## Universal UX Standard
+
+| # | Topic | Decision |
+| --- | --- | --- |
+| 1 | Purpose | UXtoSpec defines a tool-neutral standard for UX knowledge. Output adapters read it and never define it. |
+| 2 | Basis | Eleven schools: ISO 9241-210, Double Diamond, Design Thinking, Contextual Design, Goal-Directed Design, Elements of User Experience, Lean UX, GV Design Sprint, Service Design, Usability Engineering (NN/g), Jobs to Be Done. All share four activities (understand context, specify requirements, design, evaluate). |
+| 3 | Structure | Six knowledge kinds: context, evidence, insight, framing, solution, validation. Forty-three artifact types, named by what they hold. School names are kept as aliases. |
+| 4 | Item format | The format already enforced by `uxtospec check` stays: a heading with an immutable ID, then `Status:` and `Origin:` lines, several items per file. No YAML front matter in artifacts. |
+| 5 | Types | A file's type comes from its path (folder contract). An item's type comes from its ID prefix. |
+| 6 | Index | `uxtospec check` generates one index of every item (type, status, origin, file). Every adapter reads it and writes to `specify/exports/<target>/`. |
+| 7 | New prefixes | Proposed: `JOB` (job to be done), `UF` (user flow), `SC` (scenario). Every other new type is a document identified by its path. |
+
+## Artifact tiers
+
+| # | Topic | Decision |
+| --- | --- | --- |
+| 8 | Tiers | Three tiers: Core (12 artifacts), Extended (27) and Complete (43). Each tier includes the one below. The installer recommends a tier; the designer can change it. |
+| 9 | Core | The minimum for a quality result, one artifact per link of the evidence chain: project brief, business goals, interview records (at least 3 people), expert review, persona, problem statement, requirement, success metrics, user flow, prototype, content spec, test report. |
+| 10 | Extended adds | Context of use, stakeholder map, research plan, support analysis or usage data, synthesis, current journey, discovery report, experience principles, prioritization, information architecture, behavior spec, process map, accessibility audit, test plan, test session. |
+| 11 | Complete adds | System inventory, competitive analysis, the other of support analysis and usage data, document review, field observation, survey, content audit, job, current process, service blueprint, divergence map, How Might We, hypothesis, future journey, scenario, design system. |
+| 12 | Accessibility | WCAG 2.2 AA is a baseline line in the requirements at every tier. The full accessibility audit is an Extended artifact. |
+| 13 | Brownfield | Terrain (greenfield or brownfield) stays the first triage question. Brownfield is a modifier on any tier, never a forced jump to Complete. It can be switched on at any point in a cycle. It adds current journey, system inventory, document review, current process and divergence map. |
+
+## Guidance, not gates
+
+| # | Topic | Decision |
+| --- | --- | --- |
+| 14 | Principle | UXtoSpec recommends a path and never blocks it. This extends the rule already used for requirements (`Unvalidated:` is a warning, not an error). |
+| 15 | Waiver | A skipped artifact is recorded in the cycle as `Skipped: <type> — <reason>`, with the risk accepted. It is never silent. |
+| 16 | Coverage score | `uxtospec check` reports how much of the recommended path was followed, plus traceability health. It is printed on every generated spec. A waived item counts as a known gap, not as done. The score does not predict a loss of quality in percent. The report states in words which evidence is missing and what that risks. |
+| 17 | Next cycle | Waived items become the backlog of the next cycle. |
+| 18 | Hard rules | Two rules cannot be waived: anonymization of participants and valid ID references. |
+
+## Outputs
+
+| # | Topic | Decision |
+| --- | --- | --- |
+| 19 | Adapter priority | 1) development team handoff, 2) BMAD, 3) OpenSpec, 4) vibe coding tools. |
+| 20 | Implementation order | 1) record these decisions; 2) unblock the first output: delta format for an existing capability and the generated index; 3) complete the Core (business goals, user flow and content spec as their own artifacts); 4) tie tiers to tracks, waivers and coverage score in `check`; 5) adapters in priority order; 6) Extended and Complete artifacts when a real project needs them. |
+
+## Effect on open items
+
+| Open item ([method.md](method.md#open-items)) | Status |
+| --- | --- |
+| 3. Project size taxonomy and tracks | Partly decided: artifact tiers, brownfield modifier and waivers (#8–#18). A track change becomes a recorded waiver. Still open: project type taxonomy, stages per project × demand, and the tier recommended for each combination. |
+| 5. Format of each adapter | Priority decided (#19). The format of each adapter is still open. |
+| 7. Central register of open questions | Not decided. The generated index (#6) includes Q items, which favors "an index generated by `uxtospec check`". |
+| 8. Scope in the project or in the cycle | Not decided. The tier is chosen per cycle, which points to the cycle. |
+| 2, 4, 6, 9, parallel cycles | Unchanged. |

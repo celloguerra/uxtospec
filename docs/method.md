@@ -91,6 +91,7 @@ Decisions that cut across stages live in `decisions/NNNN-<slug>.md`, in MADR for
 | [traceability.md](traceability.md) | IDs, origin line, anonymization and `uxtospec check` |
 | [01-discover.md](01-discover.md) to [05-specify.md](05-specify.md) | One stage per file |
 | [manifesto-notes.md](manifesto-notes.md) | Notes for the manifesto, as they come up in practice |
+| [decisions-2026-12-13.md](decisions-2026-12-13.md) | Universal UX Standard, artifact tiers, waivers and coverage score, adapter priority |
 
 ## Open items
 
