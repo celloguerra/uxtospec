@@ -30,7 +30,7 @@ Because the simulated data is typed and the scenarios are named, much of the rec
 3. **Writing the spec:** requirements with acceptance criteria in **given / when / then** format, rules, exceptions, data and experience requirements, always with the origin of each item.
 4. **Open questions:** what the prototype does not resolve becomes a recorded question (Q-NN), addressed to business, development or users. It never becomes an assumption.
 5. **Refinement with the dev team:** a handoff session in which the developer reads the spec with the prototype open. Doubts come back as questions, and the answers update the spec.
-6. **Output generation:** the canonical spec is converted into the format of the target chosen at setup.
+6. **Output generation:** `uxtospec export` converts the canonical spec into the format of the target chosen at setup. It can run before the cycle closes, for the handoff session: it applies the active cycle's delta in memory.
 
 ## Spec content
 
@@ -110,7 +110,22 @@ The canonical spec is always the same. What changes is the format generated for 
 | OpenSpec, Spec Kit or BMAD | Files in each tool's input format, generated from the canonical spec |
 | Lovable and other vibe coding tools | A structured, leaner prompt, with flows, screens, states and copy |
 
-TODO(decision): format of each adapter (OpenSpec, Spec Kit, BMAD, Lovable), one at a time, once the method is working.
+### Dev team
+
+Decided ([decisions-2026-12-13.md](decisions-2026-12-13.md), #33). `uxtospec export` writes `specify/exports/dev-team/`, a folder that reads well outside the repository:
+
+| File | Content |
+| --- | --- |
+| `README.md` | The entry point: how to read the handoff, capabilities with their number of requirements, coverage, open questions (Q with `Status: open`) and prototypes |
+| `<capability>/spec.md`, `behavior-record.md`, `content-spec.md` | The canonical files, with the active cycle's delta applied. Each `spec.md` starts with the coverage block (#16) and links to its prototype. Links that point outside the export become text with the project path |
+| `traceability.md` | Every ID the spec cites, and what each one cites in turn, down to the research evidence: type, title, status, origin and where it lives |
+| `prototypes/<slice>.html` | The prototype of the last round of each slice |
+
+- The export refuses while `uxtospec check` finds errors: a handoff never carries a participant's name or a broken ID. Warnings, coverage included, do not block it: they show in the coverage block.
+- The whole folder is regenerated on each run. It is committed, so the change shows in review. `check` ignores `specify/exports/`.
+- When the active cycle has a delta, the README says so: those requirements may still change.
+
+TODO(decision): format of the other adapters (BMAD, OpenSpec, vibe coding tools, in this order), one at a time.
 
 ## Exit criteria
 

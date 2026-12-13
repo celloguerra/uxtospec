@@ -91,7 +91,7 @@ Formats of the `Origin:` line:
 
 ## `uxtospec check`
 
-`check` is the method's constitution enforced by machine. It reads every markdown file in the project except `raw/` and `.uxtospec/`, and exits with code 1 if there is an error.
+`check` is the method's constitution enforced by machine. It reads every markdown file in the project except `raw/`, `.uxtospec/` and the generated `specify/exports/`, and exits with code 1 if there is an error.
 
 | Rule | Level |
 | --- | --- |

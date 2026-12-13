@@ -102,7 +102,7 @@ Marked in the text as `TODO(decision)`:
 2. Default UXtoSpec design system ([03-prototype.md](03-prototype.md#uxtospec-default-design-system)).
 3. Project size taxonomy and tiers (above). Partly decided: artifact tiers, brownfield modifier, waivers, and tiers in place of tracks ([decisions-2026-12-13.md](decisions-2026-12-13.md)). Still open: project type taxonomy, and the recommended tier for each project × demand (draft above).
 4. Usage data collection ([01-discover.md](01-discover.md#3-sources)).
-5. Format of each target adapter ([05-specify.md](05-specify.md#output-by-target)). Priority decided: development team, BMAD, OpenSpec, vibe coding tools ([decisions-2026-12-13.md](decisions-2026-12-13.md)). The format of each adapter is still open.
+5. Format of each target adapter ([05-specify.md](05-specify.md#output-by-target)). Priority decided: development team, BMAD, OpenSpec, vibe coding tools ([decisions-2026-12-13.md](decisions-2026-12-13.md)). Dev team decided and built (`uxtospec export`). The others are still open.
 6. Templates for `spec.md`, `behavior-record.md` and `spec-delta/` ([05-specify.md](05-specify.md#spec-content)). Delta format for an existing capability decided, with its template `spec-delta.md` ([05-specify.md](05-specify.md#delta-for-an-existing-capability)).
 7. Central register of open questions ([traceability.md](traceability.md#uxtospec-check)).
 8. Scope in the project or in the cycle (above).
