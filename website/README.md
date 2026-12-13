@@ -25,6 +25,8 @@ Open http://localhost:8000. The page uses JavaScript modules, so open it through
 | `assets/logo.svg` | The official logo, inlined with `currentColor` |
 | `static/llms.txt` | Summary for agents |
 
+The page loads Google Tag Manager (`GTM-WTB7PN6V`) at the top of `<head>` in `src/index.html`: tags, Google Analytics included, are set up in the GTM container, not here.
+
 `build.mjs` also writes `robots.txt`, `sitemap.xml`, `CNAME` and `.nojekyll`, and refuses content with an unknown scene, a missing heading or link, or text over about 50 words.
 
 ## Adding a step

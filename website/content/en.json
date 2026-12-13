@@ -73,7 +73,7 @@
           "text": "prototype, validate and specify."
         }
       ],
-      "after": "Validation with users matters most. People actually use the prototype, and their response decides whether a slice moves on or goes back.",
+      "after": "Validation with users matters most. People actually use the prototype, and their response decides whether a slice moves on or goes back. Each cycle picks a tier (Core, Extended or Complete), so a small fix does not carry the weight of a new product.",
       "links": [
         {
           "label": "See how it works",
@@ -105,7 +105,7 @@
         },
         {
           "term": "Specify:",
-          "text": "given / when / then requirements, drawn from the prototype."
+          "text": "given / when / then requirements, drawn from the prototype, handed to the dev team with the evidence behind them."
         }
       ],
       "links": [
