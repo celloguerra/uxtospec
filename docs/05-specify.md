@@ -65,7 +65,7 @@ When the capability already exists in `specify/`, the delta holds only what the 
 | `## Modified requirements` | Each changed requirement as a full block, with the same ID | Replaces the block with that ID in the canonical spec |
 | `## Removed requirements` | The ID and a `Reason:` line | Stays in the canonical spec with `Status: deprecated` and the `Reason:` line |
 
-A removed requirement is never deleted, so old references do not break ([traceability.md](traceability.md#id-rules)). Adapters for tools that delete removed requirements, such as OpenSpec, turn it into a removal in their output.
+The three section titles are part of the format and stay in English, whatever the project language, like the item fields. A removed requirement is never deleted, so old references do not break ([traceability.md](traceability.md#id-rules)). Adapters for tools that delete removed requirements, such as OpenSpec, turn it into a removal in their output.
 
 ```markdown
 ## Modified requirements
@@ -86,7 +86,7 @@ Origin: P-07, V-018
 Reason: replaced by R-031 after V-018
 ```
 
-Other spec sections (flows, business rules, states and exceptions, data model, interface copy, experience requirements) have no IDs. A section present in the delta replaces the canonical section with the same heading, whole. A section absent from the delta stays as it is. `behavior-record.md` follows the same rule.
+Other spec sections (flows, business rules, states and exceptions, data model, interface copy, experience requirements) have no IDs. A section present in the delta replaces the canonical section with the same heading, whole. A section absent from the delta stays as it is. A section whose title matches no canonical section is added, and `check` warns, since it is often a typo. `behavior-record.md` follows the same rule. What sits above the delta's first `##` section (title, cycle, slices, prototype) stays in the cycle and does not reach the canonical spec.
 
 For a new capability there are no such sections: the delta is the whole spec. The template for a delta on an existing capability is `.uxtospec/templates/specify/spec-delta.md`.
 

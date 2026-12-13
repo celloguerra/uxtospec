@@ -14,11 +14,11 @@ Turn each approved slice into a specification ready for development, in which ev
 
 - **During the cycle:** `cycles/<cycle>/spec-delta/<capability>/` with `spec.md` and `behavior-record.md`.
   - New capability: the delta is the whole spec (`Delta type: new capability`, template `spec.md`).
-  - Existing capability (already in `specify/<capability>/`): use the template `spec-delta.md`. Every R goes under `## Added requirements`, `## Modified requirements` or `## Removed requirements`.
+  - Existing capability (already in `specify/<capability>/`): use the template `spec-delta.md`. Every R goes under `## Added requirements`, `## Modified requirements` or `## Removed requirements`. These three titles stay in English, even when the project language is another. Put nothing the spec needs above the first section: it does not reach the canonical spec.
     - Added: a full block with a new ID (`uxtospec next-id R`).
     - Modified: the whole new block, with the existing ID. It replaces the old block.
     - Removed: the existing ID and a `Reason:` line citing the V or DEC. It is never deleted: at close it becomes `Status: deprecated`.
-  - Any other section (business rules, states, data model, copy…) goes in the delta only if the cycle changes it, written whole. It replaces the canonical section. The same goes for the delta's `behavior-record.md`.
+  - Any other section (business rules, states, data model, copy…) goes in the delta only if the cycle changes it, written whole, with the exact title of the canonical section. It replaces that section. The same goes for the delta's `behavior-record.md`.
 - **When the cycle closes:** `uxtospec cycle close` merges the delta into `specify/<capability>/`, once every slice is `specified` and `check` has no errors. It is the designer's call: suggest it, never run it on your own.
 
 Templates: `.uxtospec/templates/specify/`.

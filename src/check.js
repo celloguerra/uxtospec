@@ -5,7 +5,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { parseFlatYaml, work } from './config.js'
-import { deltaRequirements } from './delta.js'
+import { deltaRequirements, sections } from './delta.js'
 import { idsIn, parseMarkdown, SOURCE_CODES, typeOf, TYPES } from './ids.js'
 
 const SKIP_ALWAYS = new Set(['.git', 'node_modules', 'dist', '.vite'])
@@ -140,16 +140,31 @@ export function check(root) {
   }
   const activeDelta = (path) => activeCycles.has(path.match(/^cycles\/([^/]+)\/spec-delta\//)?.[1])
 
-  // Deltas of the active cycle for a capability already in specify/: where each R sits.
+  // Deltas of the active cycle for a capability already in specify/: where each R sits,
+  // and the sections that add to the canonical file instead of replacing one of its sections.
   const removed = new Set() // "path#id" of requirements under Removed requirements
   for (const [rel, text] of texts) {
+    const file = rel.match(/^cycles\/[^/]+\/spec-delta\/([^/]+)\/([^/]+\.md)$/)
+    if (file && activeDelta(rel) && texts.has(`specify/${file[1]}/${file[2]}`)) {
+      const titles = new Set(sections(texts.get(`specify/${file[1]}/${file[2]}`)).map((s) => s.title.trim().toLowerCase()))
+      for (const s of sections(text)) {
+        const title = s.title.trim()
+        // A section holding requirements is already an error of its own, below.
+        if (s.kind || title.toLowerCase() === 'history' || titles.has(title.toLowerCase())) continue
+        if (deltaRequirements(s.lines.join('\n')).length) continue
+        const line = text.split('\n').findIndex((l) => /^##\s/.test(l) && l.replace(/^##\s+/, '').trim() === title) + 1
+        warn(rel, line, `section "## ${title}" does not exist in specify/${file[1]}/${file[2]}: at cycle close it is added, and replaces nothing. Check the title if it should replace a section.`)
+      }
+    }
+
     const m = rel.match(/^cycles\/[^/]+\/spec-delta\/([^/]+)\/spec\.md$/)
     if (!m || !activeDelta(rel) || !texts.has(`specify/${m[1]}/spec.md`)) continue
     const canonical = `specify/${m[1]}/spec.md`
     const inCanonical = (id) => (all.get(id) ?? []).some((d) => d.path === canonical)
     for (const r of deltaRequirements(text)) {
       if (!r.kind) {
-        err(rel, r.line, `${r.id} is outside Added, Modified and Removed requirements. In a delta for an existing capability, every requirement sits in one of them.`)
+        const where = r.section ? `sits under "## ${r.section}"` : 'sits outside any section'
+        err(rel, r.line, `${r.id} ${where}. In a delta for an existing capability, every requirement sits under "## Added requirements", "## Modified requirements" or "## Removed requirements", in English whatever the project language.`)
       } else if (r.kind === 'added') {
         const elsewhere = (all.get(r.id) ?? []).find((d) => d.path.startsWith('specify/'))
         if (elsewhere) err(rel, r.line, `${r.id} is under Added requirements, but ${elsewhere.path} already defines it. Use a new ID (uxtospec next-id R), or move it to Modified.`)

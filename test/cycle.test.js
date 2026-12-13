@@ -199,11 +199,14 @@ describe('uxtospec cycle close', () => {
     write(
       dir,
       `cycles/${CYCLE}/spec-delta/orders/spec.md`,
-      '# Spec delta: orders\n\n### R-005 — Loose\n\nStatus: active\n\nOrigin: P-01, V-001\n\n## Added requirements\n\n### R-001 — Again\n\nStatus: active\n\nOrigin: P-01, V-001\n\n## Modified requirements\n\n### R-002 — Not in orders\n\nStatus: active\n\nOrigin: P-01, V-001\n\n## Removed requirements\n\n### R-003 — Fax orders\n\nStatus: active\n',
+      '# Spec delta: orders\n\n### R-005 — Loose\n\nStatus: active\n\nOrigin: P-01, V-001\n\n## Added requirements\n\n### R-001 — Again\n\nStatus: active\n\nOrigin: P-01, V-001\n\n## Modified requirements\n\n### R-002 — Not in orders\n\nStatus: active\n\nOrigin: P-01, V-001\n\n## Removed requirements\n\n### R-003 — Fax orders\n\nStatus: active\n\n## Requisitos adicionados\n\n### R-006 — Translated title\n\nStatus: active\n\nOrigin: P-01, V-001\n',
     )
     const r = cli(dir, 'check')
     assert.equal(r.status, 1)
-    assert.match(r.stdout, /R-005 is outside Added, Modified and Removed requirements/)
+    assert.match(r.stdout, /R-005 sits outside any section\. .*"## Added requirements", "## Modified requirements" or "## Removed requirements", in English/)
+    assert.match(r.stdout, /R-006 sits under "## Requisitos adicionados"/)
+    // The section with requirements is an error already: no warning on top of it.
+    assert.doesNotMatch(r.stdout, /Requisitos adicionados" does not exist/)
     assert.match(r.stdout, /R-001 is under Added requirements, but specify\/orders\/spec\.md already defines it/)
     assert.match(r.stdout, /R-002 is under Modified requirements, but specify\/orders\/spec\.md does not define it/)
     assert.match(r.stdout, /R-003 is under Removed requirements without "Reason: <why>"/)
@@ -212,8 +215,18 @@ describe('uxtospec cycle close', () => {
 
     const close = cli(dir, 'cycle', 'close')
     assert.equal(close.status, 1)
-    assert.match(close.stderr, /check finds 4 error/)
+    assert.match(close.stderr, /check finds 5 error/)
     assert.doesNotMatch(readFileSync(join(dir, 'uxtospec/specify/orders/spec.md'), 'utf8'), /Again/)
+  })
+
+  it('check: warns when a delta section matches no canonical section', () => {
+    const dir = project()
+    write(dir, 'specify/orders/spec.md', CANONICAL)
+    write(dir, `cycles/${CYCLE}/spec-delta/orders/spec.md`, '# Spec delta: orders\n\n## States and exception\n\nTypo in the title.\n\n## Business rules\n\n1. Same title.\n')
+    const r = cli(dir, 'check')
+    assert.equal(r.status, 0, r.stdout + r.stderr)
+    assert.match(r.stdout, /spec-delta\/orders\/spec\.md:3.*section "## States and exception" does not exist in specify\/orders\/spec\.md: at cycle close it is added, and replaces nothing/)
+    assert.doesNotMatch(r.stdout, /"## Business rules" does not exist/)
   })
 
   it('check: the active delta of a modified requirement is checked, not hidden by the canonical copy', () => {

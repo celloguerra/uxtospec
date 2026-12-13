@@ -101,7 +101,8 @@ Formats of the `Origin:` line:
 | Every R cites a P. Exception: an R under `Removed requirements` in a spec delta, which carries only `Reason:` | Error |
 | Every R cites a V, unless it has `Unvalidated: <reason>` (for example `Unvalidated: legal rule`). Same exception for a removed R | Error |
 | R with `Unvalidated:`: the exception is shown so someone accepts it, and the matrix marks the R as not validated | Warning |
-| In the active cycle, a delta for an existing capability: every R sits in `Added`, `Modified` or `Removed requirements`; a modified or removed R exists in `specify/<capability>/spec.md`; an added R does not; a removed R has `Reason:` | Error |
+| In the active cycle, a delta for an existing capability: every R sits in `Added`, `Modified` or `Removed requirements`; a modified or removed R exists in `specify/<capability>/spec.md`; an added R exists nowhere in `specify/`; a removed R has `Reason:` | Error |
+| In the active cycle, a delta for an existing capability: a section whose title matches no section of the canonical file (it is added, and replaces nothing) | Warning |
 | No project path (including in `raw/`) and no processed markdown contains a name from the local participant key. The comparison ignores accents, case and separators (`Ana Souza`, `ana-souza`). The message cites the code, never the name | Error |
 | The item was born where the folder contract expects it (P in `define/problem-statements.md`, V in `findings.md`, etc.) and the F is in its source's folder | Warning |
 | D cites the compared F; HMW, V, XP, FL, M and PER have `Origin:` | Warning |

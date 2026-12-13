@@ -44,19 +44,23 @@ export function sections(text) {
     .map((h) => ({ title: h.title, kind: sectionKind(h.title), lines: lines.slice(h.index, blockEnd(lines, hs, h)) }))
 }
 
-/** Requirements of a delta and the section each sits in: [{ id, kind, line, reason }]. kind is null outside the three sections. */
+/** Requirements of a delta and the section each sits in: [{ id, kind, section, line, reason }]. kind is null outside the three sections. */
 export function deltaRequirements(text) {
   const lines = text.split('\n')
   const hs = headings(lines)
   const out = []
   let section = null
+  let title = null
   for (const h of hs) {
-    if (h.level <= 2) section = h.level === 2 ? sectionKind(h.title) : null
+    if (h.level <= 2) {
+      title = h.level === 2 ? h.title.trim() : null
+      section = title && sectionKind(title)
+    }
     const r = lines[h.index].match(R_HEADING_RE)
     if (!r) continue
     const body = lines.slice(h.index + 1, blockEnd(lines, hs, h))
     const reason = body.map((l) => l.match(REASON_RE)?.[1]?.trim()).find((x) => x) ?? ''
-    out.push({ id: r[1], kind: h.level > 2 ? section : null, line: h.index + 1, reason })
+    out.push({ id: r[1], kind: h.level > 2 ? section : null, section: h.level > 2 ? title : null, line: h.index + 1, reason })
   }
   return out
 }
