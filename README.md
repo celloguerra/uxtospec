@@ -92,6 +92,7 @@ The agent uses the CLI while it works, and you can too:
 ```bash
 npx uxtospec status            # where the project stands: cycle, stage, slices
 npx uxtospec check --matrix    # traceability: IDs, origins, evidence, leaked names; the matrix
+npx uxtospec export            # the handoff for the dev team, in uxtospec/specify/exports/
 npx uxtospec import interview.md --source interviews --new-participant user --name "…"
 ```
 

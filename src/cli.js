@@ -7,6 +7,7 @@ import { showBanner } from './banner.js'
 import { check, itemIndex, matrix } from './check.js'
 import { coverage, coverageReport } from './coverage.js'
 import { closeCycle, DEMANDS, newCycle, projectStatus, statusCard } from './cycle.js'
+import { exportSpec } from './export.js'
 import { isLegacy, readConfig, WORK } from './config.js'
 import { nextId } from './ids.js'
 import { importFiles, importLinks } from './import.js'
@@ -36,6 +37,8 @@ Usage:
   npx uxtospec publish <slice> [--round <n>]
                                     build the slice into one prototype.html for a validation round
   npx uxtospec cycle close          merge the cycle's spec delta into specify/ and close the cycle
+  npx uxtospec export [--target <target>]
+                                    generate the spec for the target in uxtospec/specify/exports/<target>/
 
 install options:
   --dir <folder>           project folder (default: current folder)
@@ -387,6 +390,14 @@ function runPublish(flags, slice) {
   return 0
 }
 
+function runExport(flags) {
+  const { dir, report, delta } = exportSpec(projectRoot(flags), { target: flags.target })
+  console.log(`\nExported ${report.length} file(s) to ${dir}`)
+  if (delta) console.log('It includes the active cycle\'s spec delta, which is not closed yet.')
+  console.log('Generated files: never edit them. Commit them, so the change shows in review.')
+  return 0
+}
+
 function runStatus(flags) {
   console.log(statusCard(projectStatus(projectRoot(flags))))
   return 0
@@ -488,6 +499,7 @@ export async function main(argv) {
 
   try {
     if (command === 'install') return await runInstall(flags)
+    if (command === 'export') return runExport(flags)
     if (command === 'check') return runCheck(flags)
     if (command === 'next-id') return runNextId(flags, positionals[1])
     if (command === 'import') return runImport(flags, positionals.slice(1))

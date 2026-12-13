@@ -88,7 +88,8 @@ export function check(root) {
   // Only the project's work is checked, and its paths are relative to uxtospec/.
   const w = work(root)
   const files = existsSync(w) ? walk(w) : []
-  const markdown = files.filter((f) => f.endsWith('.md') && !isRawPath(f))
+  // Generated exports repeat the spec's IDs: they are output, never a source.
+  const markdown = files.filter((f) => f.endsWith('.md') && !isRawPath(f) && !f.startsWith('specify/exports/'))
 
   const all = new Map() // id → [item, ...]
   const refs = []

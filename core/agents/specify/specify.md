@@ -45,7 +45,7 @@ Context and problem, goal, flows (Mermaid), business rules, states and exception
 
 ### 5. Review
 
-Run `uxtospec check` and `uxtospec check --matrix`. Show the designer the requirements, the `Unvalidated:` exceptions and the open questions. Then the handoff session: the dev team reads the spec with `prototype.html` open; their doubts come back as questions, and the answers update the spec.
+Run `uxtospec check` and `uxtospec check --matrix`. Show the designer the requirements, the `Unvalidated:` exceptions and the open questions. Then run `uxtospec export` and hold the handoff session: the dev team reads `specify/exports/<target>/README.md` and the specs with the prototypes open; their doubts come back as questions, and the answers update the spec (then export again). Never edit the export by hand.
 
 ### 6. Close the slice
 

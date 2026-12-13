@@ -12,7 +12,7 @@ Status: <!-- planned | prototyping | validating | approved | specified -->
 
 ## Flows
 
-<!-- FL-NN, and which side or part of it -->
+<!-- UF-NN or FL-NN, and which part of it -->
 
 ## Scenarios
 

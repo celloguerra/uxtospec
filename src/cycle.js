@@ -41,6 +41,46 @@ export function relink(text, fromDir, toDir, deltaDir) {
   })
 }
 
+/**
+ * A capability as it is once the cycle's delta is merged, without writing anything.
+ * A capability already in specify/ gets the delta applied; a new one gets the delta copied whole.
+ * Files of specify/ the delta does not touch are left out: only what the delta changes is returned.
+ * @param {string} w the project's work folder (uxtospec/)
+ * @param {{ date?: string, history?: boolean }} [opts] history: add the History row (default true)
+ * @returns {{ files: Array<[string, string]>, change: string | null }} file name → text, as in specify/<cap>/
+ */
+export function mergeCapability(w, cycle, cap, { date = today(), history = true } = {}) {
+  const deltaRel = `cycles/${cycle}/spec-delta`
+  const from = `${deltaRel}/${cap}`
+  const to = `specify/${cap}`
+  const existing = existsSync(join(w, to, 'spec.md'))
+  const files = []
+  let change = null
+  for (const file of readdirSync(join(w, from))) {
+    if (!statSync(join(w, from, file)).isFile()) continue
+    let text = readFileSync(join(w, from, file), 'utf8')
+    if (file.endsWith('.md')) text = relink(text, from, to, deltaRel)
+    const target = join(w, to, file)
+    if (existing && file.endsWith('.md') && existsSync(target)) {
+      let merged
+      try {
+        merged = applyDelta(readFileSync(target, 'utf8'), text)
+      } catch (e) {
+        throw new Error(`${WORK}/${from}/${file}: ${e.message}`)
+      }
+      text = merged.text
+      if (file === 'spec.md') {
+        change = describeChange(merged)
+        if (history) text = addHistory(text, `| ${date} | ${cycle} | ${change} |`)
+      }
+    } else if (file === 'spec.md' && history) {
+      text = addHistory(text, `| ${date} | ${cycle} | Created from the cycle's spec delta |`)
+    }
+    files.push([file, text])
+  }
+  return { files, change }
+}
+
 export function closeCycle(root, { date = today() } = {}) {
   readConfig(root)
   const cycle = activeCycle(root)
@@ -68,34 +108,9 @@ export function closeCycle(root, { date = today() } = {}) {
   const writes = []
   const report = []
   for (const cap of capabilities) {
-    const from = `${deltaRel}/${cap}`
-    const to = `specify/${cap}`
-    // A capability already in specify/ gets the delta applied; a new one gets the delta copied whole.
-    const existing = existsSync(join(w, to, 'spec.md'))
-    let change = null
-    for (const file of readdirSync(join(w, from))) {
-      if (!statSync(join(w, from, file)).isFile()) continue
-      let text = readFileSync(join(w, from, file), 'utf8')
-      if (file.endsWith('.md')) text = relink(text, from, to, deltaRel)
-      const target = join(w, to, file)
-      if (existing && file.endsWith('.md') && existsSync(target)) {
-        let merged
-        try {
-          merged = applyDelta(readFileSync(target, 'utf8'), text)
-        } catch (e) {
-          throw new Error(`${WORK}/${from}/${file}: ${e.message}`)
-        }
-        text = merged.text
-        if (file === 'spec.md') {
-          change = describeChange(merged)
-          text = addHistory(text, `| ${date} | ${cycle} | ${change} |`)
-        }
-      } else if (file === 'spec.md') {
-        text = addHistory(text, `| ${date} | ${cycle} | Created from the cycle's spec delta |`)
-      }
-      writes.push([target, text])
-    }
-    report.push(['merged', `${WORK}/${from}/ → ${WORK}/${to}/${change ? ` (${change})` : ''}`])
+    const { files, change } = mergeCapability(w, cycle, cap, { date })
+    for (const [file, text] of files) writes.push([join(w, 'specify', cap, file), text])
+    report.push(['merged', `${WORK}/${deltaRel}/${cap}/ → ${WORK}/specify/${cap}/${change ? ` (${change})` : ''}`])
   }
   for (const [target, text] of writes) {
     mkdirSync(join(target, '..'), { recursive: true })
