@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { after, describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { check, matrix } from '../src/check.js'
+import { check, itemIndex, matrix } from '../src/check.js'
 import { nextId, parseMarkdown } from '../src/ids.js'
 
 const BIN = fileURLToPath(new URL('../bin/uxtospec.js', import.meta.url))
@@ -168,6 +168,35 @@ describe('uxtospec check', () => {
     const m = matrix(check(project()).items)
     assert.match(m, /\| R-001 \| P-01 \| V-001 \| F-INT-001, F-SUP-001 \|/)
     assert.match(m, /raw\/2026-11-03_interview_U-04\.md/)
+  })
+
+  it('builds the index of every item, canonical copy first', () => {
+    const idx = itemIndex(check(project(VALID, {
+      'cycles/2026-12-10-full-redesign/spec-delta/orders/spec.md': '### R-001 — Keep the approval\n\nOrigin: P-01, V-001\n',
+    })).items)
+    assert.equal(idx.format, 1)
+    assert.deepEqual(idx.items.map((i) => i.id), ['D-001', 'DEC-0001', 'F-INT-001', 'F-SUP-001', 'P-01', 'R-001', 'V-001'])
+    const r = idx.items.find((i) => i.id === 'R-001')
+    assert.deepEqual(r, {
+      id: 'R-001',
+      type: 'R',
+      label: 'requirement',
+      title: 'Keep the approval when the cost center changes',
+      status: null,
+      origin: 'P-01, V-001',
+      originIds: ['P-01', 'V-001'],
+      path: 'specify/orders/spec.md',
+      line: 1,
+      copies: ['cycles/2026-12-10-full-redesign/spec-delta/orders/spec.md'],
+    })
+    assert.equal(idx.items.find((i) => i.id === 'F-INT-001').status, 'active')
+  })
+
+  it('through the CLI, --index prints only JSON on stdout', () => {
+    const r = spawnSync(process.execPath, [BIN, 'check', '--index', '--dir', project()], { encoding: 'utf8' })
+    assert.equal(r.status, 0, r.stderr)
+    assert.equal(JSON.parse(r.stdout).items.length, 7)
+    assert.match(r.stderr, /0 error\(s\), 0 warning\(s\)/)
   })
 
   it('through the CLI: exit code 1 with an error, 0 without', () => {

@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { showBanner } from './banner.js'
-import { check, matrix } from './check.js'
+import { check, itemIndex, matrix } from './check.js'
 import { closeCycle, DEMANDS, newCycle, projectStatus, statusCard } from './cycle.js'
 import { isLegacy, WORK } from './config.js'
 import { nextId } from './ids.js'
@@ -23,7 +23,8 @@ Usage:
   npx uxtospec status               where the project stands: active cycle, stage, slices
   npx uxtospec cycle new <slug> --demand <demand> [--title "…"] [--goal "…"]
                                     open a cycle (the /uxtospec router does it for you)
-  npx uxtospec check [--matrix]     check IDs, origins and anonymization
+  npx uxtospec check [--matrix|--index]
+                                    check IDs, origins and anonymization
   npx uxtospec next-id <prefix>     next free ID (e.g. F-INT, P, R, DEC)
   npx uxtospec import <file...> --source <source> [options]
                                     bring raw material into the source's raw/
@@ -70,6 +71,7 @@ publish options:
 check options:
   --dir <folder>           project folder (default: current folder)
   --matrix                 print the traceability matrix in markdown
+  --index                  print the index of every item in JSON; the report goes to stderr
 
   -h, --help               this help
   -v, --version            version
@@ -281,15 +283,18 @@ function runCheck(flags) {
   // Paths in the project's files are relative to uxtospec/; on screen they start from the project folder.
   const fmt = (p) => `${WORK}/${p.path}${p.line ? `:${p.line}` : ''}: ${p.message}`
 
-  for (const e of errors) console.log(`error   ${fmt(e)}`)
-  for (const w of warnings) console.log(`warning ${fmt(w)}`)
+  // With --index, stdout holds only the JSON, so tools can read it; the report goes to stderr.
+  const say = flags.index ? console.error : console.log
+  for (const e of errors) say(`error   ${fmt(e)}`)
+  for (const w of warnings) say(`warning ${fmt(w)}`)
 
   const types = Object.entries(stats.byType).map(([t, n]) => `${t} ${n}`).join(', ')
-  console.log(`\n${stats.files} files, ${stats.ids} IDs${types ? ` (${types})` : ''}` +
+  say(`\n${stats.files} files, ${stats.ids} IDs${types ? ` (${types})` : ''}` +
     `${stats.participants ? `, ${stats.participants} participants in the local key` : ''}.`)
-  console.log(`${errors.length} error(s), ${warnings.length} warning(s).`)
+  say(`${errors.length} error(s), ${warnings.length} warning(s).`)
 
-  if (flags.matrix) console.log(`\n${matrix(items)}`)
+  if (flags.matrix) say(`\n${matrix(items)}`)
+  if (flags.index) console.log(JSON.stringify(itemIndex(items), null, 2))
   return errors.length > 0 ? 1 : 0
 }
 
@@ -394,6 +399,7 @@ export async function main(argv) {
         language: { type: 'string' },
         yes: { type: 'boolean', short: 'y' },
         matrix: { type: 'boolean' },
+        index: { type: 'boolean' },
         source: { type: 'string' },
         'new-participant': { type: 'string' },
         name: { type: 'string' },

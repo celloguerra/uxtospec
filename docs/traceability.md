@@ -112,10 +112,13 @@ Formats of the `Origin:` line:
 ```
 uxtospec check              # errors and warnings, with file and line
 uxtospec check --matrix     # plus the traceability matrix in markdown
+uxtospec check --index      # the index of every item, in JSON (the report goes to stderr)
 uxtospec next-id F-INT      # next free ID for the prefix (F-INT-013, P-08, DEC-0003…)
 ```
 
 The matrix (R → P and V → F → origin) is generated on every run, not maintained by hand. To keep it, redirect the output to a file.
+
+The index lists every item once, sorted by ID: `id`, `type`, `label`, `title`, `status`, `origin`, `originIds`, `path`, `line` and `copies`. Paths are relative to `uxtospec/`. When an ID is defined in `specify/` and in a spec delta, the entry describes the canonical copy and `copies` lists the others. Adapters read it from `check` directly. It is not saved to a file: `--index` prints it on demand, and `format` is the version of its shape.
 
 `next-id` looks only at the local copy. Two people on different branches can still create the same ID: `check` flags the collision after both are merged, and renumbering is manual.
 

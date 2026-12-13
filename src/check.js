@@ -282,6 +282,29 @@ export function check(root) {
   }
 }
 
+/**
+ * Index of every item, for adapters and other tools: one entry per ID, sorted by ID.
+ * The first definition is the canonical one (specify/ before a spec delta); the others are in copies.
+ * Paths are relative to the project's work folder (uxtospec/).
+ */
+export function itemIndex(items) {
+  const blank = (v) => (v ?? '').trim() || null
+  const entries = [...items.entries()].map(([id, [first, ...rest]]) => ({
+    id,
+    type: first.type,
+    label: TYPES[first.type].label,
+    title: blank(first.title),
+    status: blank(first.fields.status),
+    origin: blank(first.fields.origin),
+    originIds: idsIn(first.fields.origin ?? ''),
+    path: first.path,
+    line: first.line,
+    copies: rest.map((d) => d.path),
+  }))
+  entries.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
+  return { format: 1, root: 'uxtospec', items: entries }
+}
+
 /** Generated traceability matrix: requirement → problem and validation → findings → origin. */
 export function matrix(items) {
   const get = (id) => items.get(id)?.[0]
