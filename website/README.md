@@ -22,10 +22,11 @@ Open http://localhost:8000. The page uses JavaScript modules, so open it through
 | `src/draw.js` | Pixel engine: palette, primitives, sky, 3×5 font, the rig for people |
 | `src/scenes.js` | Scene registry: one `draw(t, pan)` function per scene |
 | `src/main.js` | Scroll steps, dither dissolve, the Play / Pause button, reduced motion |
+| `src/consent.js` | The cookie banner and Google Consent Mode |
 | `assets/logo.svg` | The official logo, inlined with `currentColor` |
 | `static/llms.txt` | Summary for agents |
 
-The page loads Google Tag Manager (`GTM-WTB7PN6V`) at the top of `<head>` in `src/index.html`: tags, Google Analytics included, are set up in the GTM container, not here.
+The page loads Google Tag Manager (`GTM-WTB7PN6V`) at the top of `<head>` in `src/index.html`: tags, Google Analytics included, are set up in the GTM container, not here. Consent comes first (Google Consent Mode v2): `analytics_storage` starts denied, and `src/consent.js` shows the cookie banner, stores the choice in `localStorage` (`uxtospec-consent`) and updates GTM. "Cookie settings", at the bottom left once a choice is made, reopens it.
 
 `build.mjs` also writes `robots.txt`, `sitemap.xml`, `CNAME` and `.nojekyll`, and refuses content with an unknown scene, a missing heading or link, or text over about 50 words.
 

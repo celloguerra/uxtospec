@@ -2,13 +2,16 @@
 <html lang="{{lang}}">
 <head>
 <meta charset="utf-8">
-<!-- Google Tag Manager -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WTB7PN6V"></script>
+<!-- Consent first: nothing is stored until the visitor accepts (Google Consent Mode v2). See consent.js. -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', wait_for_update: 500 });
+  try { if (localStorage.getItem('uxtospec-consent') === 'granted') gtag('consent', 'update', { analytics_storage: 'granted' }); } catch (e) {}
   gtag('js', new Date());
 </script>
+<!-- Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WTB7PN6V"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
@@ -30,6 +33,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="main.js"></script>
+<script type="module" src="consent.js"></script>
 </head>
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
@@ -57,6 +61,15 @@
 <main class="steps">
 {{anchors}}
 </main>
+
+<button type="button" class="cookies-link" id="cookies-open" hidden>Cookie settings</button>
+<section class="consent" id="consent" aria-label="Cookies" hidden>
+  <p>We use Google Analytics cookies to count visits and see which sections people read. Nothing else, and nothing until you accept.</p>
+  <div class="consent-actions">
+    <button type="button" data-consent="denied">Decline</button>
+    <button type="button" data-consent="granted" class="primary">Accept</button>
+  </div>
+</section>
 
 <button type="button" class="play" id="pause" aria-label="Pause the animation">
   <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>

@@ -117,7 +117,7 @@ export function build(dest = out) {
   rmSync(dest, { recursive: true, force: true })
   mkdirSync(dest, { recursive: true })
   writeFileSync(join(dest, 'index.html'), page(content))
-  for (const f of ['style.css', 'main.js', 'draw.js', 'scenes.js']) copyFileSync(join(here, 'src', f), join(dest, f))
+  for (const f of ['style.css', 'main.js', 'consent.js', 'draw.js', 'scenes.js']) copyFileSync(join(here, 'src', f), join(dest, f))
   for (const f of ['llms.txt', 'favicon.ico', 'favicon.svg']) copyFileSync(join(here, 'static', f), join(dest, f))
   writeFileSync(join(dest, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${content.url}sitemap.xml\n`)
   writeFileSync(join(dest, 'sitemap.xml'), sitemap(content))
