@@ -124,6 +124,7 @@ Decided ([decisions-2026-12-13.md](decisions-2026-12-13.md), #33). `uxtospec exp
 - The export refuses while `uxtospec check` finds errors: a handoff never carries a participant's name or a broken ID. Warnings, coverage included, do not block it: they show in the coverage block.
 - The whole folder is regenerated on each run. It is committed, so the change shows in review. `check` ignores `specify/exports/`.
 - When the active cycle has a delta, the README says so: those requirements may still change.
+- The fixed text (README, coverage block, traceability) follows the project's `language`: pt-BR, en or es; other languages get English (#34). Only the README carries the date, so an export with no change in the spec leaves the other files as they were.
 
 TODO(decision): format of the other adapters (BMAD, OpenSpec, vibe coding tools, in this order), one at a time.
 

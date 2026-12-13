@@ -70,6 +70,7 @@ Added the same day, before tying tiers to the CLI.
 | 19 | Adapter priority | 1) development team handoff, 2) BMAD, 3) OpenSpec, 4) vibe coding tools. |
 | 20 | Implementation order | 1) record these decisions; 2) unblock the first output: delta format for an existing capability and the generated index; 3) complete the Core (business goals, user flow and content spec as their own artifacts); 4) tie tiers to tracks, waivers and coverage score in `check`; 5) adapters in priority order; 6) Extended and Complete artifacts when a real project needs them. |
 | 33 | Dev team adapter | `uxtospec export` (target from `spec_target`, or `--target`) writes `specify/exports/dev-team/`: the canonical files per capability with the active cycle's delta applied in memory, links outside the export turned into text with the project path, a generated `README.md` (capabilities, coverage, open questions, prototypes), a generated `traceability.md` (every cited ID down to the evidence) and the last round's prototype of each slice. Each `spec.md` starts with the coverage block. It refuses while `check` finds errors. The folder is regenerated whole and committed; `check` ignores it. |
+| 34 | Generated text | The fixed text that the CLI writes inside a project (exports) follows the project's `language`: pt-BR, en and es, in `src/i18n.js`, with the Core risk sentences and the type labels. Other languages fall back to English. Only the export's `README.md` carries the date, so an export with no change in the spec leaves every other file as it was. |
 
 ## Effect on open items
 
