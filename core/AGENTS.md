@@ -11,7 +11,8 @@ The project's work lives in `uxtospec/`. **Every path in the method's procedures
 | Path (inside `uxtospec/`) | What it is |
 | --- | --- |
 | `config.yaml` | Project configuration: terrain, scope, type, spec target, language. The active sources follow from the terrain |
-| `cycles/<cycle>/cycle.yaml` | The current demand: title, goal, type, track, active stages, slices, status |
+| `cycles/<cycle>/cycle.yaml` | The current demand: title, goal, type, tier, brownfield, stages, slices, status |
+| `cycles/<cycle>/waivers.md` | Recommended artifacts this cycle skips, with the reason, the risk and who accepted it |
 | `discover/` | Discovery: briefing, business goals, inventory, sources (`sources/<source>/raw/` and `processed/`), divergences, report |
 | `define/` | Problems (P), experience principles (XP), user flows (UF), process map (FL) |
 | `prototype/app/` | The prototype app, with one folder per slice |

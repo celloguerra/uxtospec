@@ -62,6 +62,25 @@ const ROWS = [
   ['test-report', 'validation', 'core', 'validate', 'cycles/<cycle>/validate/<slice>/round-NN/findings.md', 'V', ['usability report'], ['Findings', 'severity', 'metrics (task success, SUS)', 'decision: approve, revise, retest']],
 ]
 
+// What a gap risks, in words (docs/standard.md#risk-of-a-gap).
+export const RISKS = {
+  'project-brief': 'No agreed goal and scope: the work can drift, and nothing says what is out.',
+  'business-goals': 'Nothing ties the work to what the business needs: priorities rest on opinion.',
+  'interview-record': "Fewer than 3 people heard: a pain may be one person's view, not a pattern.",
+  'expert-review': 'Known usability problems of the current interface, or of the competitors, may be carried into the new one.',
+  'persona': 'The solution is designed for nobody in particular: flows and copy may fit no real user.',
+  'problem-statement': 'Requirements cannot point to a problem: the spec says what, never why.',
+  'requirement': 'The dev team gets no testable behavior to build from.',
+  'success-metrics': 'No way to tell, after release, whether the change worked.',
+  'user-flow': 'Screens come before the path is agreed: steps, decisions and exits may be missing.',
+  'prototype': 'Nothing for users to try: validation and the spec rest on descriptions.',
+  'content-spec': 'Interface copy is left to whoever builds it: wording may be inconsistent or unclear.',
+  'test-report': 'Nothing was tested with users: requirements reach no validation.',
+}
+export const GENERIC_RISK = 'Decisions in this area rest on assumptions, not on evidence.'
+
+export const riskOf = (type) => RISKS[type] ?? GENERIC_RISK
+
 /** The 43 artifact types, in the order of docs/standard.md. */
 export const ARTIFACT_TYPES = ROWS.map(([type, kind, tier, stage, place, id, aliases, minimum]) => ({ type, kind, tier, stage, place, id, aliases, minimum }))
 

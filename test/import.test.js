@@ -214,6 +214,7 @@ describe('skills install and draft rule', () => {
       '.uxtospec/templates/specify/content-spec.md',
       '.uxtospec/templates/define/user-flow.md',
       '.uxtospec/templates/discover/business-goals.md',
+      '.uxtospec/templates/waivers.md',
       '.uxtospec/templates/prototype/app/package.json',
       '.uxtospec/agents/discover/discover.md',
       '.uxtospec/agents/discover/process-source.md',

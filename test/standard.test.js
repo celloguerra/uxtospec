@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
-import { ALTERNATIVES, ARTIFACT_TYPES, BROWNFIELD, KINDS, recommended, TIERS } from '../src/standard.js'
+import { ALTERNATIVES, ARTIFACT_TYPES, BROWNFIELD, GENERIC_RISK, KINDS, recommended, RISKS, TIERS } from '../src/standard.js'
 import { TYPES } from '../src/ids.js'
 
 const DOC = readFileSync(new URL('../docs/standard.md', import.meta.url), 'utf8')
@@ -48,6 +48,13 @@ describe('Universal UX Standard', () => {
     })
     const line = DOC.split('\n').find((l) => l.startsWith('**Brownfield**'))
     assert.deepEqual([...BROWNFIELD].sort(), ticked(line.split('It adds')[1]).sort())
+  })
+
+  it('the risk sentences match the docs, one for each Core type', () => {
+    const fromDoc = Object.fromEntries(tableAfter('## Risk of a gap').map(([type, risk]) => [type.replace(/`/g, ''), risk]))
+    assert.deepEqual(RISKS, fromDoc)
+    assert.deepEqual(Object.keys(RISKS).sort(), recommended('core').types.sort())
+    assert.ok(DOC.includes(`Other types: "${GENERIC_RISK}"`))
   })
 
   it('recommends 12, 28 and 43 types; Extended counts as 27 with one of the two alternatives', () => {

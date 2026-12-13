@@ -1,42 +1,27 @@
-// Tracks: which stages run in a cycle, from crossing project type × demand.
+// Tiers: how many artifacts a cycle recommends (docs/standard.md#tiers).
+// They replace the old tracks: every cycle runs the five stages, and what it skips
+// is recorded as a waiver (docs/decisions-2026-12-13.md, #26–#32).
 //
-// TODO(decision): draft of open item 3 (project size taxonomy and
-// track calibration), copied from docs/method.md. The values will
-// change; the shape (project × demand → stages) stays.
+// TODO(decision): draft of open item 3 (recommended tier per project type × demand).
+// The values may change; the shape (project × demand → tier) stays.
 
-export const STAGES = ['discover', 'define', 'prototype', 'validate', 'specify']
+import { TIERS } from './standard.js'
 
-const ALL = STAGES
+export { TIERS }
 
 const DRAFT = {
-  adjustment: {
-    site: ['prototype', 'validate'],
-    'e-commerce': ['prototype', 'validate'],
-    system: ['discover', 'prototype', 'validate'], // focused discovery
-  },
-  'new-feature': {
-    site: ['define', 'prototype'],
-    'e-commerce': ['define', 'prototype', 'validate'],
-    system: ALL, // all stages, only on the slice
-  },
-  'new-product': {
-    site: ALL, // light
-    'e-commerce': ALL,
-    system: ALL,
-  },
-  'full-redesign': {
-    site: null, // does not apply
-    'e-commerce': ALL,
-    system: ALL, // slicing required
-  },
+  adjustment: { website: 'core', ecommerce: 'core', application: 'core' },
+  'new-feature': { website: 'core', ecommerce: 'extended', application: 'extended' },
+  'new-product': { website: 'core', ecommerce: 'extended', application: 'complete' },
+  'full-redesign': { website: 'extended', ecommerce: 'complete', application: 'complete' },
 }
 
-/**
- * Suggests the track of a cycle.
- * @returns {{ track: 'full' | 'partial', stages: string[] } | null} null when the combination does not apply
- */
-export function suggestTrack(projectType, demand) {
-  const stages = DRAFT[demand]?.[projectType]
-  if (!stages) return null
-  return { track: stages.length === STAGES.length ? 'full' : 'partial', stages: [...stages] }
+/** The tier recommended for a project type and a demand, or null when the combination is unknown. */
+export function recommendTier(projectType, demand) {
+  return DRAFT[demand]?.[projectType] ?? null
 }
+
+export const isTier = (t) => TIERS.includes(t)
+
+/** Reads a yes/no value from a flat YAML file. */
+export const yes = (v) => /^(true|yes)$/i.test(String(v ?? '').trim())

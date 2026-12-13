@@ -123,9 +123,20 @@ terrain: ${a.terrain.padEnd(17)}# brownfield | greenfield
 scope: ${a.scope.padEnd(19)}# whole | part
 scope_focus: ${yamlText(a.scopeFocus).padEnd(13)}# free text when scope = part
 project_type: ${a.projectType.padEnd(12)}# application | website | ecommerce   TODO(decision): taxonomy
-spec_target: ${a.specTarget.padEnd(13)}# dev-team | lovable | openspec | spec-kit | bmad
+${a.tier ? `tier: ${a.tier.padEnd(20)}# core | extended | complete: the default for new cycles\n` : ''}spec_target: ${a.specTarget.padEnd(13)}# dev-team | lovable | openspec | spec-kit | bmad
 language: ${a.language.padEnd(16)}# BCP 47: language of the project content
 `
+}
+
+/** Adds the tier to the config of a project set up before tiers existed. Returns false when it already has one. */
+export function setConfigTier(root, tier) {
+  const path = join(work(root), 'config.yaml')
+  const text = readFileSync(path, 'utf8')
+  if (/^tier:/m.test(text)) return false
+  const line = `tier: ${tier.padEnd(20)}# core | extended | complete: the default for new cycles`
+  const next = /^project_type:.*$/m.test(text) ? text.replace(/^(project_type:.*)$/m, `$1\n${line}`) : `${text.trimEnd()}\n${line}\n`
+  writeFileSync(path, next)
+  return true
 }
 
 /**

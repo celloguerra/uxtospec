@@ -4,7 +4,10 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { check } from './check.js'
+import { coverage, readWaivers, stageComplete } from './coverage.js'
 import { addHistory, applyDelta, describeChange } from './delta.js'
+import { recommended } from './standard.js'
+import { isTier, recommendTier, yes } from './tiers.js'
 import { parseFlatYaml, readConfig, work, WORK } from './config.js'
 import { activeCycle } from './prototype.js'
 import { isSlug, today } from './triage.js'
@@ -127,7 +130,7 @@ export function cycles(root) {
  * Opens a cycle: uxtospec/cycles/<date>-<slug>/cycle.yaml, and nothing else.
  * Only one cycle is active at a time. TODO(decision): parallel cycles.
  */
-export function newCycle(root, { slug, demand, title, goal, date = today() }) {
+export function newCycle(root, { slug, demand, title, goal, tier, brownfield, date = today() }) {
   const config = readConfig(root)
   if (!slug || !isSlug(slug)) throw new Error('Give the cycle slug: lowercase English, hyphens (e.g. user-registration).')
   if (!DEMANDS.includes(demand)) throw new Error(`Give the demand (--demand): ${DEMANDS.join(' | ')}.`)
@@ -138,6 +141,24 @@ export function newCycle(root, { slug, demand, title, goal, date = today() }) {
   }
   const active = all.filter((c) => c.status === 'active')
   if (active.length) throw new Error(`Cycle ${active[0].id} is still active. Close it first (uxtospec cycle close).`)
+  if (tier !== undefined && !isTier(tier)) throw new Error(`Invalid tier: ${tier}. Use: core | extended | complete.`)
+
+  // The cycle's tier starts from the project's default; the table recommends one per demand.
+  const chosen = tier ?? (isTier(config.tier) ? config.tier : null)
+  const suggested = recommendTier(config.project_type, demand)
+  const isBrownfield = brownfield ?? config.terrain === 'brownfield'
+  const notes = []
+  if (chosen && suggested && suggested !== chosen) {
+    notes.push(`The ${suggested} tier is recommended for ${demand} on this kind of project. To use it: --tier ${suggested}.`)
+  }
+  if (!chosen) notes.push('No tier: coverage is not computed. Set "tier:" in uxtospec/config.yaml, or pass --tier.')
+
+  // Waivers of the last closed cycle become this cycle's backlog.
+  const last = all.filter((c) => c.status === 'closed').sort((a, b) => a.id.localeCompare(b.id)).at(-1)
+  const lastWaivers = last && existsSync(join(work(root), 'cycles', last.id, 'waivers.md'))
+    ? readWaivers(readFileSync(join(work(root), 'cycles', last.id, 'waivers.md'), 'utf8'))
+    : []
+  const backlog = lastWaivers.map((wv) => ({ type: wv.type, reason: wv.reason, from: last.id }))
   const id = /^\d{4}-\d{2}-\d{2}-/.test(slug) ? slug : `${date}-${slug}`
   const dir = join(work(root), 'cycles', id)
   if (existsSync(dir)) throw new Error(`${WORK}/cycles/${id}/ already exists.`)
@@ -150,13 +171,14 @@ title: ${oneLine(title || slug)}
 goal: ${oneLine(goal)}
 opened: ${date}
 demand: ${demand.padEnd(22)}# adjustment | new-feature | new-product | full-redesign
-track: full                   # every demand runs the full track for now. TODO(decision): track calibration
+${chosen ? `tier: ${chosen.padEnd(24)}# core | extended | complete` : '# tier: core                  # core | extended | complete: no tier, no coverage score'}
+brownfield: ${String(isBrownfield).padEnd(18)}# true adds the brownfield artifacts; switch it on at any point
 stages: [${STAGES.join(', ')}]
 slices: []
 status: active                # active | closed
 `,
   )
-  return { id, report: [['created', `${WORK}/cycles/${id}/cycle.yaml`]] }
+  return { id, tier: chosen, brownfield: isBrownfield, notes, backlog, report: [['created', `${WORK}/cycles/${id}/cycle.yaml`]] }
 }
 
 const SLICE_ORDER = ['planned', 'prototyping', 'validating', 'approved', 'specified']
@@ -197,12 +219,30 @@ export function projectStatus(root) {
   const w = work(root)
   const cdir = join(w, 'cycles', cycle.id)
   const focused = join(cdir, 'discovery.md')
-  const discoverDone = validated(join(w, 'discover', 'discovery-report.md')) && (!existsSync(focused) || validated(focused))
-  const defineDone = validated(join(cdir, 'definition.md'))
+  let discoverDone = validated(join(w, 'discover', 'discovery-report.md')) && (!existsSync(focused) || validated(focused))
+  let defineDone = validated(join(cdir, 'definition.md'))
   const slices = planStatuses(join(cdir, 'slicing-plan.md'))
 
+  // With a tier (decision #22): a stage is done when its recommended artifacts are present or waived,
+  // and the designer validated it. Without a discovery report, Discover and Define close together.
+  let joint = false
+  let gaps = []
+  let toDo = []
+  const tiered = isTier(cycle.tier) ? { id: cycle.id, tier: cycle.tier, brownfield: yes(cycle.brownfield) } : null
+  if (tiered) {
+    const { items } = check(root)
+    const complete = (stageName) => stageComplete({ root, items, cycle: tiered, stageName })
+    joint = !recommended(tiered.tier, { brownfield: tiered.brownfield }).types.includes('discovery-report')
+    if (joint) {
+      discoverDone = defineDone = defineDone && complete('discover') && complete('define')
+    } else {
+      discoverDone = discoverDone && complete('discover')
+      defineDone = defineDone && complete('define')
+    }
+  }
+
   let stage
-  if (!discoverDone) stage = 'discover'
+  if (!discoverDone) stage = joint ? 'define' : 'discover'
   else if (!defineDone) stage = 'define'
   else if (!slices.length) stage = 'prototype'
   else {
@@ -211,7 +251,14 @@ export function projectStatus(root) {
   }
   const current = stage === 'close' ? STAGES.length : STAGES.indexOf(stage)
   const stages = STAGES.map((name, i) => ({ name, state: i < current ? 'done' : i === current ? 'current' : 'todo' }))
-  return { config, cycle, stage, stages, slices, others }
+  if (joint && stage === 'define') stages[0].state = 'current'
+  if (tiered) {
+    const c = coverage({ root, items: check(root).items, cycle: tiered, stages })
+    const label = (r) => (r.note ? `${r.type} (${r.note})` : r.type)
+    gaps = c.rows.filter((r) => r.state === 'missing').map(label)
+    toDo = c.rows.filter((r) => r.state === 'to-do').map(label)
+  }
+  return { config, cycle, stage, stages, slices, others, tier: tiered?.tier ?? null, brownfield: tiered?.brownfield ?? false, gaps, toDo }
 }
 
 const TERRAIN = { brownfield: 'Existing system', greenfield: 'New product' }
@@ -222,6 +269,7 @@ const NAMES = { discover: 'Discover', define: 'Define', prototype: 'Prototype', 
 const NEXT = {
   discover: 'Discover: bring in research material and run discovery (/uxtospec discover).',
   define: 'Define: frame the problems and agree on the scope (/uxtospec define).',
+  joint: 'Discover and Define close together in this tier: research, then frame the problems and agree on the scope (/uxtospec discover, /uxtospec define).',
   prototype: 'Prototype: plan the slices and build them (/uxtospec prototype).',
   validate: 'Validate: test the published round with users (/uxtospec validate).',
   specify: 'Specify: turn the approved slices into the spec (/uxtospec specify).',
@@ -243,10 +291,14 @@ export function statusCard(s) {
   }
   const title = s.cycle.title && s.cycle.title !== s.cycle.id ? ` · ${s.cycle.title}` : ''
   lines.push(`Cycle   ${s.cycle.id}${title} (${DEMAND[s.cycle.demand] ?? s.cycle.demand})`)
+  if (s.tier) lines.push(`Tier    ${s.tier}${s.brownfield ? ' + brownfield' : ''}`)
   const mark = { done: '✔ ', current: '● ', todo: '' }
   lines.push(`Stage   ${s.stages.map((st) => `${mark[st.state]}${NAMES[st.name]}`).join(' → ')}`)
   if (s.slices.length) lines.push(`Slices  ${s.slices.map((sl) => `${sl.slice} (${sl.status})`).join(', ')}`)
   if (s.others.length) lines.push(`Closed  ${s.others.join(', ')}`)
-  lines.push('', `Next: ${NEXT[s.stage]}`)
+  if (s.toDo?.length) lines.push(`To do   ${s.toDo.join(', ')}`)
+  if (s.gaps?.length) lines.push(`Missing ${s.gaps.join(', ')} (add them, or record a waiver in cycles/${s.cycle.id}/waivers.md)`)
+  const joint = s.stage === 'define' && s.stages[0].state === 'current'
+  lines.push('', `Next: ${NEXT[joint ? 'joint' : s.stage]}`)
   return lines.join('\n')
 }

@@ -6,6 +6,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { recommendTier } from './tiers.js'
 
 export const QUESTIONS = [
   {
@@ -40,6 +41,18 @@ export const QUESTIONS = [
       { value: 'application', label: 'System or web application', hint: 'internal tools, SaaS, back-offices' },
       { value: 'website', label: 'Website', hint: 'institutional, landing pages, portfolio' },
       { value: 'ecommerce', label: 'E-commerce' },
+    ],
+  },
+  {
+    key: 'tier',
+    flag: 'tier',
+    text: 'How thorough should the UX work be? (each cycle can change it)',
+    // The project's default tier: the one recommended for a new product of this type.
+    default: (a) => recommendTier(a.projectType, 'new-product') ?? 'extended',
+    options: [
+      { value: 'core', label: 'Core: 12 artifacts', hint: 'the minimum for a quality result: sites, small products' },
+      { value: 'extended', label: 'Extended: 27 artifacts', hint: 'new features, modules, e-commerce' },
+      { value: 'complete', label: 'Complete: 43 artifacts', hint: 'whole systems, redesigns' },
     ],
   },
   {
@@ -161,6 +174,7 @@ export function defaultFor(q, answers) {
  */
 export function resolveAnswers(answers) {
   const out = { ...answers }
+  out.tier ??= defaultFor(QUESTIONS.find((q) => q.key === 'tier'), out)
   for (const q of QUESTIONS) {
     if (q.when && !q.when(out)) {
       out[q.key] = q.skipped

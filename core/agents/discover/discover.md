@@ -7,7 +7,7 @@ First diamond, divergent side: understand the system, the people and the pain po
 ## Before you start
 
 1. Read `uxtospec/config.yaml` (terrain, language; the active sources follow from the terrain) and the `cycle.yaml` of the cycle with `status: active` in `cycles/`.
-2. Check that `discover` is in the cycle's `stages`. If it is not, say so and stop: this cycle's track has no discovery.
+2. Read the cycle's `tier` and run `uxtospec status`: its "To do" line lists the artifacts the tier recommends for this stage. What the user decides to skip goes to `cycles/<cycle>/waivers.md` (template `.uxtospec/templates/waivers.md`), with the reason, the risk and who accepted it. Never skip silently.
 3. If `discover/discovery-report.md` already exists and was validated in a previous cycle, this cycle runs a **focused discovery**: the new work goes to `cycles/<cycle>/discovery.md`, and sources and findings keep accumulating in `discover/`. Ask the user what the demand needs to discover.
 
 ## Where discovery stands
@@ -47,4 +47,4 @@ For each active source, report: material imported in `raw/` (yes or no), process
 - Report validated by the designer.
 - `uxtospec check` with no errors.
 
-When everything is met, say that discovery can be closed and that the next stage of the track is Definition (if it is in `stages`).
+When everything is met, say that discovery can be closed and that the next stage is Definition.

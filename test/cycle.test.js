@@ -313,7 +313,11 @@ describe('uxtospec cycle new and status', () => {
     const yaml = readFileSync(join(dir, 'uxtospec/cycles', id, 'cycle.yaml'), 'utf8')
     assert.match(yaml, /^title: "Cadastro de usuário"$/m)
     assert.match(yaml, /^goal: "Trava no passo #2"$/m)
-    assert.match(yaml, /^track: full\s/m)
+    // The tier comes from the project (application → complete); the table suggests extended for a new feature.
+    assert.match(yaml, /^tier: complete\s/m)
+    assert.match(yaml, /^brownfield: true\s/m)
+    assert.doesNotMatch(yaml, /^track:/m)
+    assert.match(r.stdout, /The extended tier is recommended for new-feature on this kind of project\. To use it: --tier extended\./)
     assert.match(yaml, /^status: active\s/m)
 
     r = cli(dir, 'cycle', 'new', 'other', '--demand', 'adjustment')
@@ -329,8 +333,11 @@ describe('uxtospec cycle new and status', () => {
     assert.equal(cli(green, 'cycle', 'new', 'shop', '--demand', 'new-product').status, 0)
   })
 
-  it('reads the stage from the files, with no state file', () => {
+  it('reads the stage from the files, with no state file (project without a tier)', () => {
     const dir = fresh()
+    // A project set up before tiers: no tier, no coverage, the gates of before.
+    const config = join(dir, 'uxtospec/config.yaml')
+    writeFileSync(config, readFileSync(config, 'utf8').replace(/^tier:.*\n/m, ''))
     let r = cli(dir, 'status')
     assert.match(r.stdout, /Cycle {3}none active/)
     assert.match(r.stdout, /\/uxtospec new/)

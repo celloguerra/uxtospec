@@ -71,9 +71,11 @@ Then run:
 {{cli}} cycle new <slug> --demand <demand> --title "<title>" --goal "<answer to question 1, in the user's words>"
 ```
 
+The cycle takes the project's tier. If the command says another tier is recommended for this demand, tell the user in one sentence what each tier means (Core: 12 artifacts, the minimum; Extended: 27; Complete: 43) and ask which to use. To change it, edit `tier:` in the new `cycle.yaml` and record the change as a decision.
+
 The command creates `uxtospec/cycles/<today>-<slug>/cycle.yaml` and nothing else: the stage files appear as each stage runs. **Commit**, show **Status**, then ask: "Shall we start Discover?" On yes → **Hand off**.
 
-Track: every demand runs the full track for now. Track calibration by demand size is still open; do not invent shorter tracks.
+Tier: every cycle runs the five stages. The tier says which artifacts each stage recommends. What the user skips is a waiver in `cycles/<cycle>/waivers.md`, never a silent gap.
 
 ## Status
 
@@ -82,12 +84,14 @@ Show the card from `{{cli}} status`, translated to the user's language, then exa
 ```
 UXtoSpec · <project summary from config>
 Cycle   2026-12-11-user-registration · User registration (new feature)
+Tier    core
 Stage   ✔ Discover → ● Define → Prototype → Validate → Specify
+To do   problem-statement, success-metrics, user-flow
 
 Next: <one concrete action for the current stage>
 ```
 
-Done stages have ✔, the current one ●, upcoming ones are plain. In Prototype, Validate and Specify, the card adds a line with each slice and its status.
+Done stages have ✔, the current one ●, upcoming ones are plain. "To do" lists the artifacts the tier recommends for the current stage; "Missing" lists those of done stages that are absent and not waived. In Prototype, Validate and Specify, the card adds a line with each slice and its status.
 
 ## Hand off
 

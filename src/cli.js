@@ -5,15 +5,17 @@ import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { showBanner } from './banner.js'
 import { check, itemIndex, matrix } from './check.js'
+import { coverage, coverageReport } from './coverage.js'
 import { closeCycle, DEMANDS, newCycle, projectStatus, statusCard } from './cycle.js'
-import { isLegacy, WORK } from './config.js'
+import { isLegacy, readConfig, WORK } from './config.js'
 import { nextId } from './ids.js'
 import { importFiles, importLinks } from './import.js'
 import { initPrototype, publish } from './prototype.js'
 import { LOCK_SUPPORTED } from './raw.js'
 import { updateCode } from './source.js'
-import { install, isInstalled, legacyPlan, migrate, VERSION } from './install.js'
+import { install, isInstalled, legacyPlan, migrate, setConfigTier, VERSION } from './install.js'
 import { accent, bold, createPrompter, dim, ok } from './prompt.js'
+import { isTier, recommendTier } from './tiers.js'
 import { defaultFor, defaultLanguage, hasCode, languageFromName, languageLabel, LANGUAGES, QUESTIONS, resolveAnswers } from './triage.js'
 
 const HELP = `uxtospec ${VERSION}: from the UX process to a traceable spec
@@ -21,7 +23,7 @@ const HELP = `uxtospec ${VERSION}: from the UX process to a traceable spec
 Usage:
   npx uxtospec [install] [options]  set up UXtoSpec in the project, or update it (the default command)
   npx uxtospec status               where the project stands: active cycle, stage, slices
-  npx uxtospec cycle new <slug> --demand <demand> [--title "…"] [--goal "…"]
+  npx uxtospec cycle new <slug> --demand <demand> [--tier <tier>] [--brownfield] [--title "…"] [--goal "…"]
                                     open a cycle (the /uxtospec router does it for you)
   npx uxtospec check [--matrix|--index]
                                     check IDs, origins and anonymization
@@ -41,6 +43,7 @@ install options:
   --scope <value>          whole | part
   --focus "<text>"         which part, when --scope part (e.g. "checkout")
   --type <value>           application | website | ecommerce
+  --tier <value>           core | extended | complete: the default tier of new cycles
   --target <value>         dev-team (lovable, openspec, spec-kit and bmad: coming soon)
   --lang <tag>             language of the project content (e.g. pt-BR, en, es; default: from the system)
   --yes                    ask nothing: use the flags and the defaults for the rest
@@ -68,6 +71,11 @@ source update code options:
 publish options:
   --round <n>              round number (default: the next one)
 
+cycle new options:
+  --demand <demand>        adjustment | new-feature | new-product | full-redesign
+  --tier <value>           core | extended | complete (default: the project's tier in config.yaml)
+  --brownfield             add the brownfield artifacts (default: on when the terrain is brownfield)
+
 check options:
   --dir <folder>           project folder (default: current folder)
   --matrix                 print the traceability matrix in markdown
@@ -92,6 +100,7 @@ const SUMMARY = {
   terrain: { brownfield: 'Existing system', greenfield: 'New product' },
   scope: { whole: 'whole system', part: 'one part' },
   projectType: { application: 'web application', website: 'website', ecommerce: 'e-commerce' },
+  tier: { core: 'Core (12 artifacts)', extended: 'Extended (27 artifacts)', complete: 'Complete (43 artifacts)' },
   specTarget: { 'dev-team': 'Dev team (Markdown + prototype)' },
 }
 
@@ -102,6 +111,7 @@ function summary(a) {
 ${bold("Here's your setup:")}
 
   Project   ${project}
+  Tier      ${SUMMARY.tier[a.tier]}
   Spec for  ${SUMMARY.specTarget[a.specTarget] ?? a.specTarget}
   Language  ${languageLabel(a.language)}
 
@@ -160,7 +170,7 @@ async function triage(root, flags) {
   }
 
   const p = createPrompter()
-  console.log(`\nLet's set up UXtoSpec for this project.\n${dim('Up to 5 quick questions. Press Enter to accept the default.')}`)
+  console.log(`\nLet's set up UXtoSpec for this project.\n${dim('Up to 6 quick questions. Press Enter to accept the default.')}`)
   let previous = given
   for (;;) {
     const answers = resolveAnswers(await askAll(p, root, previous))
@@ -213,6 +223,23 @@ function printInstallReport(report) {
   for (const [action, path] of groupReport(report)) console.log(dim(`  ${action.padEnd(30)} ${path}`))
 }
 
+/**
+ * A project set up before tiers has none: the update asks once (or takes --tier).
+ * Without a terminal and without --tier, nothing changes: no tier, no coverage score.
+ */
+async function askTierOnce(root, flags, report) {
+  const config = readConfig(root)
+  if (isTier(config.tier)) return
+  let tier = flags.tier
+  if (tier !== undefined && !isTier(tier)) throw new Error(`Invalid tier: ${tier}. Use: core | extended | complete.`)
+  if (!tier && !flags.yes && process.stdin.isTTY) {
+    const q = QUESTIONS.find((x) => x.key === 'tier')
+    console.log(dim('\nUXtoSpec now recommends artifacts by tier. Your project has none yet.'))
+    tier = await createPrompter().choose(q.text, q.options, recommendTier(config.project_type, 'new-product') ?? 'extended')
+  }
+  if (tier && setConfigTier(root, tier)) report.push([`set tier: ${tier}`, `${WORK}/config.yaml`])
+}
+
 async function runInstall(flags) {
   const root = resolve(flags.dir ?? process.cwd())
   showBanner(VERSION)
@@ -250,6 +277,7 @@ async function runInstall(flags) {
         if (choice === 'cancel') return 0
       }
       const report = install({ root, answers: null })
+      await askTierOnce(root, flags, report)
       if (!report.length) console.log(dim('\nEverything is up to date.'))
       printInstallReport(report)
       done()
@@ -280,6 +308,15 @@ function runCheck(flags) {
   if (isLegacy(root)) throw new Error('This project uses the layout of UXtoSpec 0.4. Run "npx uxtospec" to move it into uxtospec/.')
   if (!isInstalled(root)) console.warn(`Warning: this folder has no ${WORK}/config.yaml. Checking anyway.`)
   const { errors, warnings, items, stats } = check(root)
+  // Coverage, when the active cycle has a tier: guidance, so it adds warnings and never errors.
+  let covered = null
+  if (isInstalled(root)) {
+    const s = projectStatus(root)
+    if (s.cycle && s.tier) {
+      covered = coverage({ root, items, cycle: { id: s.cycle.id, tier: s.tier, brownfield: s.brownfield }, stages: s.stages })
+      warnings.push(...covered.warnings)
+    }
+  }
   // Paths in the project's files are relative to uxtospec/; on screen they start from the project folder.
   const fmt = (p) => `${WORK}/${p.path}${p.line ? `:${p.line}` : ''}: ${p.message}`
 
@@ -292,6 +329,7 @@ function runCheck(flags) {
   say(`\n${stats.files} files, ${stats.ids} IDs${types ? ` (${types})` : ''}` +
     `${stats.participants ? `, ${stats.participants} participants in the local key` : ''}.`)
   say(`${errors.length} error(s), ${warnings.length} warning(s).`)
+  if (covered) say(`\n${coverageReport(covered)}`)
 
   if (flags.matrix) say(`\n${matrix(items)}`)
   if (flags.index) console.log(JSON.stringify(itemIndex(items), null, 2))
@@ -356,8 +394,16 @@ function runStatus(flags) {
 
 function runCycle(flags, args) {
   if (args[0] === 'new') {
-    const { id, report } = newCycle(projectRoot(flags), { slug: args[1], demand: flags.demand, title: flags.title, goal: flags.goal })
+    const { id, tier, brownfield, notes, backlog, report } = newCycle(projectRoot(flags), {
+      slug: args[1], demand: flags.demand, title: flags.title, goal: flags.goal, tier: flags.tier, brownfield: flags.brownfield || undefined,
+    })
     printReport(report)
+    if (tier) console.log(`\nTier: ${tier}${brownfield ? ' + brownfield' : ''}.`)
+    for (const n of notes) console.log(n)
+    if (backlog.length) {
+      console.log(`\nBacklog from ${backlog[0].from}, waived there:`)
+      for (const b of backlog) console.log(`  ${b.type}${b.reason ? `: ${b.reason}` : ''}`)
+    }
     console.log(`\nCycle ${id} is open. Next: Discover.`)
     return 0
   }
@@ -395,6 +441,8 @@ export async function main(argv) {
         goal: { type: 'string' },
         target: { type: 'string' },
         demand: { type: 'string' },
+        tier: { type: 'string' },
+        brownfield: { type: 'boolean' },
         cycle: { type: 'string' },
         language: { type: 'string' },
         yes: { type: 'boolean', short: 'y' },
