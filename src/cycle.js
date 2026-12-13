@@ -4,6 +4,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { check } from './check.js'
+import { addHistory, applyDelta, describeChange } from './delta.js'
 import { parseFlatYaml, readConfig, work, WORK } from './config.js'
 import { activeCycle } from './prototype.js'
 import { isSlug, today } from './triage.js'
@@ -60,29 +61,42 @@ export function closeCycle(root, { date = today() } = {}) {
   const capabilities = existsSync(deltaDir)
     ? readdirSync(deltaDir).filter((c) => statSync(join(deltaDir, c)).isDirectory())
     : []
-  const existing = capabilities.filter((c) => existsSync(join(w, 'specify', c)))
-  if (existing.length) {
-    // TODO(decision): delta format for an existing capability (ADDED / MODIFIED / REMOVED) and its merge.
-    throw new Error(
-      `specify/ already has ${existing.join(', ')}. Merging changes into an existing capability is not supported yet: the delta format is an open decision.`,
-    )
-  }
-
+  // Everything is computed first and written after, so a failed merge leaves specify/ untouched.
+  const writes = []
   const report = []
   for (const cap of capabilities) {
     const from = `${deltaRel}/${cap}`
     const to = `specify/${cap}`
-    mkdirSync(join(w, to), { recursive: true })
+    // A capability already in specify/ gets the delta applied; a new one gets the delta copied whole.
+    const existing = existsSync(join(w, to, 'spec.md'))
+    let change = null
     for (const file of readdirSync(join(w, from))) {
       if (!statSync(join(w, from, file)).isFile()) continue
       let text = readFileSync(join(w, from, file), 'utf8')
       if (file.endsWith('.md')) text = relink(text, from, to, deltaRel)
-      if (file === 'spec.md') {
-        text = `${text.trimEnd()}\n\n## History\n\n| Date | Cycle | Change |\n| --- | --- | --- |\n| ${date} | ${cycle} | Created from the cycle's spec delta |\n`
+      const target = join(w, to, file)
+      if (existing && file.endsWith('.md') && existsSync(target)) {
+        let merged
+        try {
+          merged = applyDelta(readFileSync(target, 'utf8'), text)
+        } catch (e) {
+          throw new Error(`${WORK}/${from}/${file}: ${e.message}`)
+        }
+        text = merged.text
+        if (file === 'spec.md') {
+          change = describeChange(merged)
+          text = addHistory(text, `| ${date} | ${cycle} | ${change} |`)
+        }
+      } else if (file === 'spec.md') {
+        text = addHistory(text, `| ${date} | ${cycle} | Created from the cycle's spec delta |`)
       }
-      writeFileSync(join(w, to, file), text)
+      writes.push([target, text])
     }
-    report.push(['merged', `${WORK}/${from}/ → ${WORK}/${to}/`])
+    report.push(['merged', `${WORK}/${from}/ → ${WORK}/${to}/${change ? ` (${change})` : ''}`])
+  }
+  for (const [target, text] of writes) {
+    mkdirSync(join(target, '..'), { recursive: true })
+    writeFileSync(target, text)
   }
 
   const yamlPath = join(cycleDir, 'cycle.yaml')

@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { after, describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { relink } from '../src/cycle.js'
+import { addHistory, applyDelta, deltaRequirements } from '../src/delta.js'
 
 const BIN = fileURLToPath(new URL('../bin/uxtospec.js', import.meta.url))
 const CYCLE = '2026-12-10-test'
@@ -42,6 +43,72 @@ function project({ status = 'specified' } = {}) {
   write(dir, `${c}/spec-delta/payments/spec.md`, '# Spec: payments\n\n### R-002 — Pay\n\nStatus: active\nUnvalidated: legal rule\n\nOrigin: P-01\n')
   return dir
 }
+
+const CANONICAL = `# Spec: orders
+
+## Context and problem
+
+See P-01.
+
+## Requirements and acceptance criteria
+
+### R-001 — Order placed by phone
+
+Status: active
+
+Origin: P-01, V-001
+
+### R-003 — Fax orders
+
+Status: active
+
+Origin: P-01, V-001
+
+## Business rules
+
+1. Untouched rule.
+
+## States and exceptions
+
+Old states.
+
+## History
+
+| Date | Cycle | Change |
+| --- | --- | --- |
+| 2026-11-01 | 2026-11-01-first | Created from the cycle's spec delta |
+`
+
+const DELTA = `# Spec delta: orders
+
+Cycle: ${CYCLE}. Delta type: changes to an existing capability
+
+## Added requirements
+
+### R-004 — Cancel an order
+
+Status: active
+
+Origin: P-01, V-001
+
+## Modified requirements
+
+### R-001 — Order with delivery date
+
+Status: active
+
+Origin: P-01, V-001
+
+## Removed requirements
+
+### R-003 — Fax orders
+
+Reason: no one uses fax (V-001)
+
+## States and exceptions
+
+New states. See the [problem](../../../../define/problem-statements.md#p-01).
+`
 
 describe('uxtospec cycle close', () => {
   it('merges each new capability into specify/, fixes links and closes the cycle', () => {
@@ -84,13 +151,78 @@ describe('uxtospec cycle close', () => {
     assert.match(readFileSync(join(dir, `uxtospec/cycles/${CYCLE}/cycle.yaml`), 'utf8'), /^status: active/m)
   })
 
-  it('refuses a delta for a capability that already exists in specify/', () => {
+  it('applies a delta to an existing capability: added, modified, removed and replaced sections', () => {
     const dir = project()
-    write(dir, 'specify/orders/spec.md', '# Spec: orders\n')
+    write(dir, 'specify/orders/spec.md', CANONICAL)
+    write(dir, 'specify/orders/behavior-record.md', '# Behavior record\n\n## States\n\n| Scenario | What the person sees |\n| --- | --- |\n| empty | Nothing yet |\n\n## Interface copy\n\nOld copy.\n')
+    write(dir, `cycles/${CYCLE}/spec-delta/orders/spec.md`, DELTA)
+    write(dir, `cycles/${CYCLE}/spec-delta/orders/behavior-record.md`, '# Behavior record\n\n## States\n\n| Scenario | What the person sees |\n| --- | --- |\n| empty | An empty list and a button |\n')
+
+    const before = cli(dir, 'check')
+    assert.equal(before.status, 0, before.stdout + before.stderr)
+
     const r = cli(dir, 'cycle', 'close')
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stdout, /specify\/orders\/ \(1 added, 1 modified, 1 removed; replaced: States and exceptions\)/)
+
+    const spec = readFileSync(join(dir, 'uxtospec/specify/orders/spec.md'), 'utf8')
+    // Modified: the whole block is replaced.
+    assert.match(spec, /### R-001 — Order with delivery date\n\nStatus: active\n\nOrigin: P-01, V-001\n/)
+    assert.doesNotMatch(spec, /Order placed by phone/)
+    // Removed: kept, deprecated, with the reason.
+    assert.match(spec, /### R-003 — Fax orders\n\nStatus: deprecated\nReason: no one uses fax \(V-001\)\n\nOrigin: P-01, V-001\n/)
+    // Added: at the end of the requirements section, before the next section.
+    assert.match(spec, /Fax orders[\s\S]*### R-004 — Cancel an order[\s\S]*Origin: P-01, V-001\n\n## Business rules\n\n1\. Untouched rule\.\n/)
+    // Replaced section, and the section absent from the delta stays.
+    assert.match(spec, /## States and exceptions\n\nNew states\. /)
+    assert.doesNotMatch(spec, /Old states/)
+    // Link rewritten for the new depth.
+    assert.match(spec, /\[problem\]\(\.\.\/\.\.\/define\/problem-statements\.md#p-01\)/)
+    // History: the first row stays, the new one says what changed.
+    assert.match(spec, /\| 2026-11-01 \| 2026-11-01-first \| Created from the cycle's spec delta \|\n\| \d{4}-\d{2}-\d{2} \| 2026-12-10-test \| 1 added, 1 modified, 1 removed; replaced: States and exceptions \|/)
+    assert.doesNotMatch(spec, /Added requirements|Spec delta/)
+
+    const record = readFileSync(join(dir, 'uxtospec/specify/orders/behavior-record.md'), 'utf8')
+    assert.match(record, /An empty list and a button/)
+    assert.match(record, /## Interface copy\n\nOld copy\./)
+    // The new capability in the same cycle is still copied whole.
+    assert.ok(existsSync(join(dir, 'uxtospec/specify/payments/spec.md')))
+
+    const after = cli(dir, 'check')
+    assert.equal(after.status, 0, after.stdout + after.stderr)
+    assert.doesNotMatch(after.stdout, /spec-delta/)
+  })
+
+  it('check: a delta for an existing capability must place and point every requirement', () => {
+    const dir = project()
+    write(dir, 'specify/orders/spec.md', CANONICAL)
+    write(
+      dir,
+      `cycles/${CYCLE}/spec-delta/orders/spec.md`,
+      '# Spec delta: orders\n\n### R-005 — Loose\n\nStatus: active\n\nOrigin: P-01, V-001\n\n## Added requirements\n\n### R-001 — Again\n\nStatus: active\n\nOrigin: P-01, V-001\n\n## Modified requirements\n\n### R-002 — Not in orders\n\nStatus: active\n\nOrigin: P-01, V-001\n\n## Removed requirements\n\n### R-003 — Fax orders\n\nStatus: active\n',
+    )
+    const r = cli(dir, 'check')
     assert.equal(r.status, 1)
-    assert.match(r.stderr, /specify\/ already has orders/)
-    assert.ok(!existsSync(join(dir, 'uxtospec/specify/payments')))
+    assert.match(r.stdout, /R-005 is outside Added, Modified and Removed requirements/)
+    assert.match(r.stdout, /R-001 is under Added requirements, but specify\/orders\/spec\.md already defines it/)
+    assert.match(r.stdout, /R-002 is under Modified requirements, but specify\/orders\/spec\.md does not define it/)
+    assert.match(r.stdout, /R-003 is under Removed requirements without "Reason: <why>"/)
+    // A removed requirement needs no P or V of its own.
+    assert.doesNotMatch(r.stdout, /R-003 cites no/)
+
+    const close = cli(dir, 'cycle', 'close')
+    assert.equal(close.status, 1)
+    assert.match(close.stderr, /check finds 4 error/)
+    assert.doesNotMatch(readFileSync(join(dir, 'uxtospec/specify/orders/spec.md'), 'utf8'), /Again/)
+  })
+
+  it('check: the active delta of a modified requirement is checked, not hidden by the canonical copy', () => {
+    const dir = project()
+    write(dir, 'specify/orders/spec.md', CANONICAL)
+    write(dir, `cycles/${CYCLE}/spec-delta/orders/spec.md`, '# Spec delta: orders\n\n## Modified requirements\n\n### R-001 — No origin\n\nStatus: active\n')
+    const r = cli(dir, 'check')
+    assert.equal(r.status, 1)
+    assert.match(r.stdout, /spec-delta\/orders\/spec\.md.*R-001 cites no problem/)
   })
 
   it('refuses while check finds errors', () => {
@@ -107,6 +239,26 @@ describe('uxtospec cycle close', () => {
     const r = cli(dir, 'check')
     assert.equal(r.status, 1)
     assert.match(r.stdout, /Q-01 defined more than once/)
+  })
+})
+
+describe('spec delta', () => {
+  it('ignores IDs and headings inside code blocks', () => {
+    const delta = '## Added requirements\n\n```markdown\n### R-009 — Example\n## Removed requirements\n```\n\n### R-004 — Real\n\nOrigin: P-01\n'
+    assert.deepEqual(deltaRequirements(delta).map((r) => [r.id, r.kind]), [['R-004', 'added']])
+  })
+
+  it('accepts the OpenSpec spelling of the section names', () => {
+    const delta = '## ADDED Requirements\n\n### R-004 — A\n\n## REMOVED Requirements\n\n### R-001 — B\n\nReason: gone\n'
+    assert.deepEqual(deltaRequirements(delta).map((r) => [r.id, r.kind, r.reason]), [['R-004', 'added', ''], ['R-001', 'removed', 'gone']])
+  })
+
+  it('refuses to modify a requirement the canonical spec does not have', () => {
+    assert.throws(() => applyDelta('# Spec\n\n## Requirements\n\n### R-001 — A\n', '## Modified requirements\n\n### R-002 — B\n'), /R-002 is under Modified requirements/)
+  })
+
+  it('creates the History section when the spec has none', () => {
+    assert.equal(addHistory('# Spec\n', '| d | c | x |'), '# Spec\n\n## History\n\n| Date | Cycle | Change |\n| --- | --- | --- |\n| d | c | x |\n')
   })
 })
 

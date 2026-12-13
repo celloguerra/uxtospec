@@ -4,7 +4,8 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { work } from './config.js'
+import { parseFlatYaml, work } from './config.js'
+import { deltaRequirements } from './delta.js'
 import { idsIn, parseMarkdown, SOURCE_CODES, typeOf, TYPES } from './ids.js'
 
 const SKIP_ALWAYS = new Set(['.git', 'node_modules', 'dist', '.vite'])
@@ -129,6 +130,39 @@ export function check(root) {
   for (const defs of all.values()) defs.sort((a, b) => Number(b.path.startsWith('specify/')) - Number(a.path.startsWith('specify/')))
   const inDelta = (path) => /^cycles\/[^/]+\/spec-delta\//.test(path)
 
+  // The delta of a cycle that is not active is an audit trail. Without a cycle.yaml, it counts as closed.
+  const activeCycles = new Set()
+  if (existsSync(join(w, 'cycles'))) {
+    for (const c of readdirSync(join(w, 'cycles'))) {
+      const yaml = join(w, 'cycles', c, 'cycle.yaml')
+      if (existsSync(yaml) && parseFlatYaml(readFileSync(yaml, 'utf8')).status === 'active') activeCycles.add(c)
+    }
+  }
+  const activeDelta = (path) => activeCycles.has(path.match(/^cycles\/([^/]+)\/spec-delta\//)?.[1])
+
+  // Deltas of the active cycle for a capability already in specify/: where each R sits.
+  const removed = new Set() // "path#id" of requirements under Removed requirements
+  for (const [rel, text] of texts) {
+    const m = rel.match(/^cycles\/[^/]+\/spec-delta\/([^/]+)\/spec\.md$/)
+    if (!m || !activeDelta(rel) || !texts.has(`specify/${m[1]}/spec.md`)) continue
+    const canonical = `specify/${m[1]}/spec.md`
+    const inCanonical = (id) => (all.get(id) ?? []).some((d) => d.path === canonical)
+    for (const r of deltaRequirements(text)) {
+      if (!r.kind) {
+        err(rel, r.line, `${r.id} is outside Added, Modified and Removed requirements. In a delta for an existing capability, every requirement sits in one of them.`)
+      } else if (r.kind === 'added') {
+        const elsewhere = (all.get(r.id) ?? []).find((d) => d.path.startsWith('specify/'))
+        if (elsewhere) err(rel, r.line, `${r.id} is under Added requirements, but ${elsewhere.path} already defines it. Use a new ID (uxtospec next-id R), or move it to Modified.`)
+      } else if (!inCanonical(r.id)) {
+        err(rel, r.line, `${r.id} is under ${r.kind === 'modified' ? 'Modified' : 'Removed'} requirements, but ${canonical} does not define it.`)
+      }
+      if (r.kind === 'removed') {
+        removed.add(`${rel}#${r.id}`)
+        if (!r.reason) err(rel, r.line, `${r.id} is under Removed requirements without "Reason: <why>".`)
+      }
+    }
+  }
+
   const item = (id) => all.get(id)?.[0]
   const deprecated = (id) => /deprecated/i.test(item(id)?.fields.status ?? '')
   const draft = (id) => /^draft\b/i.test(item(id)?.fields.status ?? '')
@@ -151,7 +185,8 @@ export function check(root) {
   for (const defs of all.values()) {
     for (const it of defs) {
       // A delta already merged into specify/ is an audit trail: the canonical copy is checked instead.
-      if (inDelta(it.path) && defs[0].path.startsWith('specify/')) continue
+      // The active cycle's delta is still checked: it holds the requirements as they will be.
+      if (inDelta(it.path) && !activeDelta(it.path) && defs[0].path.startsWith('specify/')) continue
       const { id, type, path, line, fields } = it
       const originIds = idsIn(fields.origin)
       const cites = (...types) => originIds.filter((o) => types.includes(typeOf(o)))
@@ -178,7 +213,8 @@ export function check(root) {
       if (type === 'P' && cites('F', 'D', 'V').length === 0) {
         err(path, line, `${id} cites no finding (F or V) or divergence (D) in its origin. A problem without evidence becomes a question (Q).`)
       }
-      if (type === 'R') {
+      // A removed requirement carries only its reason: the canonical copy keeps the evidence.
+      if (type === 'R' && !removed.has(`${path}#${id}`)) {
         const p = cites('P').length > 0
         const v = cites('V').length > 0
         const exception = (fields.unvalidated ?? '').trim()
