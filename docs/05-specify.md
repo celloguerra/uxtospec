@@ -41,7 +41,7 @@ Because the simulated data is typed and the scenarios are named, much of the rec
 | Context and problem | Who suffers, what, and what the impact is | `define/problem-statements.md` (P) |
 | Goal | What the capability solves and the slices that built it | `cycles/<cycle>/slices/<slice>.md` |
 | Flows | Main and alternative paths, in Mermaid | `define/user-flows/` (UF) and `define/process-map/` (FL) |
-| Requirements and acceptance criteria | Each requirement (R-NNN) with given / when / then scenarios and an origin line | Behavior record and validation |
+| Requirements and acceptance criteria | Each requirement (R-NNN) with given / when / then scenarios, an origin line and, optionally, `Priority: must \| should \| could` | Behavior record, validation and prioritization |
 | Business rules | Validations, calculations and permissions | Process map and behavior record |
 | States and exceptions | Each screen state and what happens in each exception | Behavior record |
 | Reference data model | Entities, fields and types used in the interface | Simulated data types |

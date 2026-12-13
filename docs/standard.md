@@ -48,7 +48,7 @@ Minimum fields are body sections the artifact must contain, beyond its heading, 
 
 | Type | Aliases | Minimum fields |
 | --- | --- | --- |
-| `project-brief` | kickoff, briefing | Goal, scope, constraints, greenfield or brownfield, demand type, deadline |
+| `project-brief` | kickoff, briefing | Goal, scope, constraints, greenfield or brownfield, deadline |
 | `stakeholder-map` | stakeholder interviews | Roles, interests, influence, decisions they own |
 | `business-goals` | value proposition, strategy plane | Objectives, value proposition, business metrics |
 | `context-of-use` | ISO context | User groups, tasks, environment, devices, constraints |
@@ -220,9 +220,5 @@ UXtoSpec recommends a path and never blocks it ([decisions-2026-12-13.md](decisi
 
 ## Open items
 
-- TODO(decision): places for the types with a dash above. The Core has a place for each of its 12 types.
-- TODO(decision): the stage of each type in the table above is a proposal, to confirm when stage completion (#22) is implemented.
-- TODO(decision): `persona` may be assumed (proto-persona), and its minimum fields include confidence. `Status:` only takes `draft`, `active` and `deprecated`: a confidence field or a new status.
-- TODO(decision): `project-brief` asks for the demand type, which belongs to each cycle (`cycle.yaml`), not to the project.
-- TODO(decision): `requirement` asks for a priority, which R items do not have today.
-- TODO(decision): whether some of the 43 types should merge (for example `scenario` into `future-journey`).
+- TODO(decision): places for the types with a dash above, when a real project needs them (step 6 of the plan, #20). The Core has a place for each of its 12 types.
+- Decided (#35–#44): the stage column above is confirmed; a persona's confidence is the `Confidence:` field; a requirement's priority is the optional `Priority:` field; the demand type belongs to each cycle, not to the brief; the 43 types stay as they are until the Extended and Complete artifacts are built.

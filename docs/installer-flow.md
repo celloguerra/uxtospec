@@ -243,5 +243,4 @@ npx uxtospec --scope part --focus "checkout" --yes
 ## Open questions
 
 - Project type taxonomy and size calibration (which stages each size runs).
-- Whether greenfield needs its own scope question (e.g. MVP vs full product).
 - Parallel cycles: today only one cycle is active at a time.

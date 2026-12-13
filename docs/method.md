@@ -49,7 +49,7 @@ TODO(decision): project type taxonomy and the recommended tier per project × de
 | New product or module | Core | Extended | Complete |
 | Full redesign | Extended | Complete | Complete |
 
-TODO(decision): the project scope (whole system or feature) and the cycle's demand type partly overlap. Confirm whether scope stays in the project or moves to the cycle.
+The project scope (whole system or one part) stays in the project: it says what the UXtoSpec project covers. The demand and the tier, per cycle, say how much of it runs now ([decisions-2026-12-13.md](decisions-2026-12-13.md), #41).
 
 Knowledge about the system does not restart with each demand: sources, findings, problems, prototype, spec and decisions accumulate. An adjustment requested six months later already finds all of that.
 
@@ -100,12 +100,12 @@ Marked in the text as `TODO(decision)`:
 
 1. Base stack for prototypes: decided ([03-prototype.md](03-prototype.md#base-stack)).
 2. Default UXtoSpec design system ([03-prototype.md](03-prototype.md#uxtospec-default-design-system)).
-3. Project size taxonomy and tiers (above). Partly decided: artifact tiers, brownfield modifier, waivers, and tiers in place of tracks ([decisions-2026-12-13.md](decisions-2026-12-13.md)). Still open: project type taxonomy, and the recommended tier for each project × demand (draft above).
+3. Project size taxonomy and tiers (above). Partly decided: artifact tiers, brownfield modifier, waivers, and tiers in place of tracks ([decisions-2026-12-13.md](decisions-2026-12-13.md)). Still open: project type taxonomy, and the recommended tier for each project × demand (the draft above stays until the first real project with tiers).
 4. Usage data collection ([01-discover.md](01-discover.md#3-sources)).
 5. Format of each target adapter ([05-specify.md](05-specify.md#output-by-target)). Priority decided: development team, BMAD, OpenSpec, vibe coding tools ([decisions-2026-12-13.md](decisions-2026-12-13.md)). Dev team decided and built (`uxtospec export`). The others are still open.
 6. Templates for `spec.md`, `behavior-record.md` and `spec-delta/` ([05-specify.md](05-specify.md#spec-content)). Delta format for an existing capability decided, with its template `spec-delta.md` ([05-specify.md](05-specify.md#delta-for-an-existing-capability)).
-7. Central register of open questions ([traceability.md](traceability.md#uxtospec-check)).
-8. Scope in the project or in the cycle (above).
+7. Central register of open questions: decided, none; the index and the export list them ([traceability.md](traceability.md#ids)).
+8. Scope in the project or in the cycle: decided, in the project (above).
 9. Protecting `raw/` on Windows ([folder-structure.md](folder-structure.md#protecting-raw-from-writes)).
 10. Canonical name of item fields: decided, English (`Origin:`, `Status:`, `Class:`). The old `Origem:` and `Classe:` are still accepted ([traceability.md](traceability.md#item-format)).
 11. Section titles of a spec delta in other languages. For now they stay in English (`Added`, `Modified`, `Removed requirements`). Still open: accepting translated aliases per language, as with `Origem:` ([05-specify.md](05-specify.md#delta-for-an-existing-capability)).

@@ -141,14 +141,14 @@ Sources keep the same internal contract (`INSTRUCTIONS.md`, `raw/`, `processed/`
 | Active cycle | The `cycles/<cycle>/cycle.yaml` with `status: active` |
 | Discover done | `discover/discovery-report.md` has a filled `Validated:` line (and the cycle's `discovery.md`, when there is one). With a tier, the stage's recommended artifacts are also present or waived. In a tier without a discovery report (Core), Discover closes with Define |
 | Define done | The cycle's `definition.md` has a filled `Validated:` line. With a tier, the stage's recommended artifacts are also present or waived |
-| Prototype, Validate, Specify | Each slice's status in `slicing-plan.md`: `planned`, `prototyping`, `validating`, `approved`, `specified`. The cycle is in the stage of its least advanced slice |
-| Ready to close | Every slice is `specified` |
+| Prototype, Validate, Specify | Each slice's status in `slicing-plan.md`: `planned`, `prototyping`, `validating`, `approved`, `specified`, or `deferred` to a later cycle. The cycle is in the stage of its least advanced slice; deferred slices do not count |
+| Ready to close | Every slice is `specified` or `deferred` |
 
 **Closing the cycle** (`uxtospec cycle close`): the `spec-delta/` is merged into the canonical spec in `specify/`, the `status` in `cycle.yaml` becomes `closed`, and the cycle folder is frozen as an audit trail. A closed cycle folder is never edited.
 
-The command refuses while a slice is not `specified` or `uxtospec check` finds errors. For a new capability, it copies the delta to `specify/<capability>/`, rewrites the relative links for the new depth and adds a History table to the spec. For an existing capability, it applies the delta's added, modified and removed requirements and its replaced sections ([05-specify.md](05-specify.md#delta-for-an-existing-capability)), rewrites the links the same way, and adds a row to the History table with what changed (for example "2 added, 1 modified, 1 removed; replaced: States and exceptions"). The delta stays in the cycle: `check` accepts an ID defined both there and in `specify/`.
+The command refuses while a slice is not `specified` or `deferred`, while a deferred slice cites no decision (DEC) in its `slices/<slice>.md`, or while `uxtospec check` finds errors. For a new capability, it copies the delta to `specify/<capability>/`, rewrites the relative links for the new depth and adds a History table to the spec. For an existing capability, it applies the delta's added, modified and removed requirements and its replaced sections ([05-specify.md](05-specify.md#delta-for-an-existing-capability)), rewrites the links the same way, and adds a row to the History table with what changed (for example "2 added, 1 modified, 1 removed; replaced: States and exceptions"). The delta stays in the cycle: `check` accepts an ID defined both there and in `specify/`.
 
-TODO(decision): how a slice that is not specified leaves the cycle.
+A slice that is not specified leaves the cycle as `deferred`, with a decision that says why. Its requirements stay out of the delta. The next `uxtospec cycle new` lists it in the backlog, with the waivers ([decisions-2026-12-13.md](decisions-2026-12-13.md), #39).
 
 ## `.uxtospec/` and `uxtospec/`
 
