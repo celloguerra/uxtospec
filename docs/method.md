@@ -102,7 +102,7 @@ Marked in the text as `TODO(decision)`:
 3. Project size taxonomy and tracks (above). Partly decided: artifact tiers, brownfield modifier and waivers ([decisions-2026-12-13.md](decisions-2026-12-13.md)). Still open: project type taxonomy, stages per project × demand, and the recommended tier for each combination.
 4. Usage data collection ([01-discover.md](01-discover.md#3-sources)).
 5. Format of each target adapter ([05-specify.md](05-specify.md#output-by-target)). Priority decided: development team, BMAD, OpenSpec, vibe coding tools ([decisions-2026-12-13.md](decisions-2026-12-13.md)). The format of each adapter is still open.
-6. Templates for `spec.md`, `behavior-record.md` and `spec-delta/` ([05-specify.md](05-specify.md#spec-content)). Delta format for an existing capability decided ([05-specify.md](05-specify.md#delta-for-an-existing-capability)). The `spec-delta/` template is still to write.
+6. Templates for `spec.md`, `behavior-record.md` and `spec-delta/` ([05-specify.md](05-specify.md#spec-content)). Delta format for an existing capability decided, with its template `spec-delta.md` ([05-specify.md](05-specify.md#delta-for-an-existing-capability)).
 7. Central register of open questions ([traceability.md](traceability.md#uxtospec-check)).
 8. Scope in the project or in the cycle (above).
 9. Protecting `raw/` on Windows ([folder-structure.md](folder-structure.md#protecting-raw-from-writes)).

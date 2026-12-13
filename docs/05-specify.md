@@ -88,7 +88,7 @@ Reason: replaced by R-031 after V-018
 
 Other spec sections (flows, business rules, states and exceptions, data model, interface copy, experience requirements) have no IDs. A section present in the delta replaces the canonical section with the same heading, whole. A section absent from the delta stays as it is. `behavior-record.md` follows the same rule.
 
-For a new capability there are no such sections: the delta is the whole spec.
+For a new capability there are no such sections: the delta is the whole spec. The template for a delta on an existing capability is `.uxtospec/templates/specify/spec-delta.md`.
 
 ## Output by target
 
