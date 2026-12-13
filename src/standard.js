@@ -14,7 +14,7 @@ export const ALTERNATIVES = [['support-analysis', 'usage-data-report']]
 const ROWS = [
   ['project-brief', 'context', 'core', 'discover', 'discover/briefing.md', null, ['kickoff', 'briefing'], ['Goal', 'scope', 'constraints', 'greenfield or brownfield', 'demand type', 'deadline']],
   ['stakeholder-map', 'context', 'extended', 'discover', null, null, ['stakeholder interviews'], ['Roles', 'interests', 'influence', 'decisions they own']],
-  ['business-goals', 'context', 'core', 'discover', null, null, ['value proposition', 'strategy plane'], ['Objectives', 'value proposition', 'business metrics']],
+  ['business-goals', 'context', 'core', 'discover', 'discover/business-goals.md', null, ['value proposition', 'strategy plane'], ['Objectives', 'value proposition', 'business metrics']],
   ['context-of-use', 'context', 'extended', 'discover', null, null, ['ISO context'], ['User groups', 'tasks', 'environment', 'devices', 'constraints']],
   ['system-inventory', 'context', 'complete', 'discover', 'discover/system-inventory.md', null, ['technical analysis'], ['Stack', 'modules', 'data entities', 'integrations', 'known limits']],
   ['competitive-analysis', 'context', 'complete', 'discover', 'discover/sources/competitors/', 'F-CMP', ['benchmark'], ['Products compared', 'criteria', 'strengths', 'gaps']],
@@ -49,11 +49,11 @@ const ROWS = [
   ['future-journey', 'solution', 'complete', 'define', 'cycles/<cycle>/future-journey.md', null, ['to-be journey', 'storyboard'], ['Actor', 'stages', 'intended experience', 'changes vs current']],
   ['scenario', 'solution', 'complete', 'define', null, 'SC', ['context scenario', 'key-path scenario'], ['Persona', 'situation', 'steps', 'outcome']],
   ['information-architecture', 'solution', 'extended', 'define', null, null, ['site map', 'navigation', 'card sort result'], ['Hierarchy', 'labels', 'navigation model']],
-  ['user-flow', 'solution', 'core', 'define', null, 'UF', ['task flow', 'flowchart'], ['Entry point', 'steps', 'decisions', 'exit points']],
+  ['user-flow', 'solution', 'core', 'define', 'define/user-flows/', 'UF', ['task flow', 'flowchart'], ['Entry point', 'steps', 'decisions', 'exit points']],
   ['process-map', 'solution', 'extended', 'define', 'define/process-map/', 'FL', ['to-be process', 'business rules'], ['Steps', 'rules', 'states', 'transitions', 'exceptions']],
   ['prototype', 'solution', 'core', 'prototype', 'prototype/app/', null, ['wireframe', 'mockup', 'interactive prototype'], ['Slice', 'screens or routes', 'states covered', 'link or path']],
   ['design-system', 'solution', 'complete', 'prototype', 'prototype/app/src/design-system/', null, ['style guide', 'tokens'], ['Tokens', 'components', 'usage rules']],
-  ['content-spec', 'solution', 'core', 'specify', null, null, ['microcopy', 'UX writing'], ['Screen or component', 'text', 'tone', 'variants', 'errors']],
+  ['content-spec', 'solution', 'core', 'specify', 'specify/<capability>/content-spec.md', null, ['microcopy', 'UX writing'], ['Screen or component', 'text', 'tone', 'variants', 'errors']],
   ['accessibility-requirements', 'solution', 'extended', 'specify', null, null, ['WCAG'], ['Level target', 'criteria', 'component-specific rules']],
   ['behavior-spec', 'solution', 'extended', 'specify', 'specify/<capability>/behavior-record.md', null, ['functional spec', 'form and behavior'], ['Element', 'trigger', 'behavior', 'states', 'edge cases', 'data']],
 

@@ -18,7 +18,7 @@ Each prototype hands the spec a behavior record: a structured description of wha
 | States | Empty, loading, error, success, no permission and others specific to the screen | Data simulation scenarios |
 | Business rules | Validations, calculations, permissions and conditions | Process map and prototype code |
 | Exceptions | What happens when something leaves the main path | Process map and error scenarios |
-| Interface copy | Labels, messages, warnings and confirmations | Prototype |
+| Interface copy | Recorded in the content spec (`content-spec.md`), not here | Prototype |
 | Data | Entities, fields, types and whether they are required | TypeScript types of the simulated data |
 
 Because the simulated data is typed and the scenarios are named, much of the record can be extracted automatically by the agent and then reviewed by a person.
@@ -40,12 +40,12 @@ Because the simulated data is typed and the scenarios are named, much of the rec
 | --- | --- | --- |
 | Context and problem | Who suffers, what, and what the impact is | `define/problem-statements.md` (P) |
 | Goal | What the capability solves and the slices that built it | `cycles/<cycle>/slices/<slice>.md` |
-| Flows | Main and alternative paths, in Mermaid | `define/process-map/` (FL) |
+| Flows | Main and alternative paths, in Mermaid | `define/user-flows/` (UF) and `define/process-map/` (FL) |
 | Requirements and acceptance criteria | Each requirement (R-NNN) with given / when / then scenarios and an origin line | Behavior record and validation |
 | Business rules | Validations, calculations and permissions | Process map and behavior record |
 | States and exceptions | Each screen state and what happens in each exception | Behavior record |
 | Reference data model | Entities, fields and types used in the interface | Simulated data types |
-| Interface copy | Labels, messages and confirmations | Prototype |
+| Interface copy | A link to the content spec | `content-spec.md` |
 | Experience requirements | Accessibility (WCAG 2.2 AA), error messages, perceived performance and experience principles | `define/experience-principles.md` (XP) |
 | Validation evidence | What the test confirmed and what changed after it | `cycles/<cycle>/validate/<slice>/round-NN/findings.md` (V) |
 | Open questions | What still depends on someone answering | Steps 4 and 5 (Q) |
@@ -89,6 +89,16 @@ Reason: replaced by R-031 after V-018
 Other spec sections (flows, business rules, states and exceptions, data model, interface copy, experience requirements) have no IDs. A section present in the delta replaces the canonical section with the same heading, whole. A section absent from the delta stays as it is. A section whose title matches no canonical section is added, and `check` warns, since it is often a typo. `behavior-record.md` follows the same rule. What sits above the delta's first `##` section (title, cycle, slices, prototype) stays in the cycle and does not reach the canonical spec.
 
 For a new capability there are no such sections: the delta is the whole spec. The template for a delta on an existing capability is `.uxtospec/templates/specify/spec-delta.md`.
+
+## Content spec
+
+`specify/<capability>/content-spec.md` is the single place for the capability's interface copy: labels, messages, warnings, confirmations, empty states and errors. The spec and the behavior record link to it.
+
+- A `Tone` section, then one section per screen or shared component, with a table: element, state or variant, text, maximum length and notes, and the screen's errors.
+- The copy is written in the project's language, exactly as the prototype shows it.
+- During the cycle it lives in `spec-delta/<capability>/` like the rest. In a delta for an existing capability, keep only the screens that change, written whole: each replaces the canonical section with the same heading.
+
+Template: `.uxtospec/templates/specify/content-spec.md`.
 
 ## Output by target
 

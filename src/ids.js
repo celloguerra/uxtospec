@@ -25,6 +25,7 @@ export const TYPES = {
   XP: { digits: 2, home: /^define\/experience-principles\.md$/, label: 'experience principle' },
   HMW: { digits: 2, home: /^cycles\/[^/]+\/how-might-we\.md$/, label: 'How Might We' },
   M: { digits: 2, home: /^cycles\/[^/]+\/metrics\.md$/, label: 'metric' },
+  UF: { digits: 2, home: /^define\/user-flows\//, label: 'user flow' },
   FL: { digits: 2, home: /^define\/process-map\//, label: 'process flow' },
   V: { digits: 3, home: /^cycles\/[^/]+\/validate\/[^/]+\/round-\d+\/findings\.md$/, label: 'validation finding' },
   R: { digits: 3, home: /^(specify\/[^/]+\/spec\.md|cycles\/[^/]+\/spec-delta\/)/, label: 'requirement' },
@@ -33,7 +34,7 @@ export const TYPES = {
 
 const codes = Object.keys(SOURCE_CODES).join('|')
 // Order matters: long prefixes before short ones (PER before P, HMW before H).
-const ID_SOURCE = `(?:F-(?:${codes})-\\d{3,}|PER-\\d{2,}|HMW-\\d{2,}|DEC-\\d{4,}|XP-\\d{2,}|FL-\\d{2,}|D-\\d{3,}|H-\\d{2,}|Q-\\d{2,}|P-\\d{2,}|M-\\d{2,}|V-\\d{3,}|R-\\d{3,})`
+const ID_SOURCE = `(?:F-(?:${codes})-\\d{3,}|PER-\\d{2,}|HMW-\\d{2,}|DEC-\\d{4,}|XP-\\d{2,}|UF-\\d{2,}|FL-\\d{2,}|D-\\d{3,}|H-\\d{2,}|Q-\\d{2,}|P-\\d{2,}|M-\\d{2,}|V-\\d{3,}|R-\\d{3,})`
 
 /** Finds IDs in a text. Does not match inside words (e.g. "COVID-190"). */
 export const ID_RE = new RegExp(`(?<![\\w-])${ID_SOURCE}(?![\\w-])`, 'g')

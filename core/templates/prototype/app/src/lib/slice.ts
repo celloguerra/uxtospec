@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-/** A named state the moderator can switch to, matching a state or exception of the process map. */
+/** A named state the moderator can switch to, matching a state or exception of the slice's flows (user flow or process map). */
 export interface Scenario {
   id: string // English, kebab-case: it is a contract (?scenario=<id>)
   label: string // what the moderator reads

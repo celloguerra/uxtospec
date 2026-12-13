@@ -10,6 +10,10 @@ import { idsIn, parseMarkdown, SOURCE_CODES, typeOf, TYPES } from './ids.js'
 
 const SKIP_ALWAYS = new Set(['.git', 'node_modules', 'dist', '.vite'])
 
+// Traceability chain (docs/standard.md): solution items cite framing items.
+const SOLUTION = ['UF', 'FL']
+const FRAMING = ['P', 'M', 'XP', 'HMW']
+
 // Requirement rule: P is always required. V is required too, unless the requirement carries a
 // justified exception (`Unvalidated: <reason>`), which is shown as a warning so a person accepts it.
 
@@ -240,8 +244,14 @@ export function check(root) {
           warn(path, line, `${id} is not validated (${exception}). Someone must accept this exception.`)
         }
       }
-      if (['HMW', 'V', 'XP', 'FL', 'M', 'PER'].includes(type) && !fields.origin) {
+      if (['HMW', 'V', 'XP', 'UF', 'FL', 'M', 'PER'].includes(type) && !fields.origin) {
         warn(path, line, `${id} has no "Origin:" line.`)
+      }
+      // A solution item cites framing. It never cites a requirement, which is written after validation.
+      if (SOLUTION.includes(type) && fields.origin) {
+        if (cites(...FRAMING).length === 0) warn(path, line, `${id} (${TYPES[type].label}) cites no framing item (${FRAMING.join(', ')}) in its origin.`)
+        const rs = cites('R')
+        if (rs.length) warn(path, line, `${id} (${TYPES[type].label}) cites ${rs.join(', ')}. A solution cites framing, never a requirement: requirements are written after validation.`)
       }
       if (!deprecated(id)) {
         for (const o of it.refs) {

@@ -4,7 +4,9 @@ Validated: <!-- YYYY-MM-DD by <role> -->
 
 ## Why the project exists
 
-<!-- Business goal, in a few sentences, in the words of whoever asked for it. -->
+<!-- In a few sentences, in the words of whoever asked for it. The detailed goals go in business-goals.md. -->
+
+Business goals: [business-goals.md](business-goals.md)
 
 ## Questions discovery must answer
 

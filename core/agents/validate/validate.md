@@ -7,7 +7,7 @@ Second diamond, convergent side: put each slice's prototype in front of real use
 ## Before you start
 
 1. Read `config.yaml` and the active cycle's `cycle.yaml`. Check that `validate` is in `stages`.
-2. Read the slice: `cycles/<cycle>/slices/<slice>.md` (goal, scenarios) and its flow in `define/process-map/`.
+2. Read the slice: `cycles/<cycle>/slices/<slice>.md` (goal, scenarios) and its flows in `define/user-flows/` and `define/process-map/`.
 3. A round exists only after `uxtospec publish <slice>`: `cycles/<cycle>/validate/<slice>/round-NN/` with `prototype.html` and `round.yaml`. Never edit a published round's `prototype.html`.
 
 ## A round, step by step

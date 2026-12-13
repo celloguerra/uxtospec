@@ -8,7 +8,7 @@ Second diamond, divergent side: turn the definition into fully functional protot
 
 1. Read `config.yaml` and the active cycle's `cycle.yaml`. Check that `prototype` is in `stages`.
 2. Read `cycles/<cycle>/definition.md`. It must be validated, with the scope decision accepted.
-3. **Flow before screen.** A slice starts only when its flow (FL) is in `define/process-map/`, with rules and exceptions. If not, go back to definition.
+3. **Flow before screen.** A slice starts only when its flow is mapped: a user flow (UF) in `define/user-flows/` or a process (FL) in `define/process-map/`. If not, go back to definition.
 
 ## Where prototyping stands
 

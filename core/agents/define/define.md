@@ -22,8 +22,9 @@ Diagnose from the files and show a short table before proposing the next step:
 | 4. Experience principles | `define/experience-principles.md` (XP-NN) | A few principles, reviewed |
 | 5. Future journey | `cycles/<cycle>/future-journey.md` | Current and future side by side |
 | 6. Metrics | `cycles/<cycle>/metrics.md` (M-NN) | HEART metrics with baseline or "no baseline" |
-| 7. Process map | `define/process-map/fl-NN-<slug>.md` (FL-NN) | One flow per process in scope, with rules, states and exceptions |
-| 8. Definition | `cycles/<cycle>/definition.md` | Validated, with the scope decision accepted |
+| 7. User flows | `define/user-flows/uf-NN-<slug>.md` (UF-NN) | One flow per task in scope, with entry, steps, decisions and exits |
+| 8. Process map | `define/process-map/fl-NN-<slug>.md` (FL-NN) | One flow per process in scope, with rules, states and exceptions. Extended tier and up |
+| 9. Definition | `cycles/<cycle>/definition.md` | Validated, with the scope decision accepted |
 
 Templates: `.uxtospec/templates/define/`. Decisions: `.uxtospec/templates/decision.md`.
 
@@ -63,29 +64,36 @@ Templates: `.uxtospec/templates/define/`. Decisions: `.uxtospec/templates/decisi
 - HEART: Happiness, Engagement, Adoption, Retention, Task success. Pick only the ones that measure the problems in scope.
 - Each metric with its baseline and source (usage data, tickets, an estimate from a stakeholder). Write "Baseline: none" when there is none, and how it will be measured.
 
-### 7. Process map
+### 7. User flows
+
+- One file per task: `define/user-flows/uf-NN-<slug>.md`. The file title has no ID; the flow is a `### UF-NN — …` heading inside it.
+- The path of one persona (`Persona: PER-NN`) through the interface: entry point, steps, decisions and exit points, with a Mermaid diagram.
+- `Origin:` cites framing (P, M, XP, HMW). Never cite an R: requirements are written later, in specify.
+- **Flow before screen:** the prototype of a slice starts only after its flow is mapped, here or in the process map.
+
+### 8. Process map
 
 - One file per process: `define/process-map/fl-NN-<slug>.md`. The file title has no ID; the flow is a `### FL-NN — …` heading inside it.
 - A Mermaid diagram (state or flow), then **business rules** (numbered, citing decisions and principles) and **exceptions** (what goes wrong and what happens then).
 - Every state and every exception will need a scenario in the prototype. Name them clearly.
-- **Flow before screen:** the prototype of a slice starts only after its flow is here.
+- A user flow is one person's path through the screens; a process is the business flow around it, across actors and systems.
 
-### 8. Definition document
+### 9. Definition document
 
-- `cycles/<cycle>/definition.md`: the single entry point of the cycle. It summarizes and links: problems in order, HMW, principles, future journey, process map, metrics, risks and open questions, and the scope decision.
+- `cycles/<cycle>/definition.md`: the single entry point of the cycle. It summarizes and links: problems in order, HMW, principles, future journey, user flows and process map, metrics, risks and open questions, and the scope decision.
 - Show it to the user for validation. Once validated, fill `Validated: <date> by <role>`.
 
 ## How to run it
 
 - One step at a time, with the user's review at the end of each. Steps 3 to 6 can be proposed together once the scope is clear.
-- New IDs with `uxtospec next-id <prefix>` (P, HMW, XP, M, FL, DEC). Close each step with `uxtospec check`.
+- New IDs with `uxtospec next-id <prefix>` (P, HMW, XP, M, UF, FL, DEC). Close each step with `uxtospec check`.
 - When a stakeholder answers an open question, set the Q to `Status: answered` with the answer, and record a decision when it sets a rule.
 
 ## Stage exit criteria
 
 - Each problem in scope traces to discovery evidence.
 - The scope decision is `accepted`, with who approved it (role) and what was left out.
-- Each process in scope has its flow, rules and exceptions in the process map.
+- Each task in scope has its user flow; each process in scope, when there is a process map, has its flow, rules and exceptions.
 - Definition validated. `uxtospec check` with no errors.
 
 When everything is met, say that definition can be closed and that the next stage is Prototyping, which starts with the slicing plan.

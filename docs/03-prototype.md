@@ -2,14 +2,14 @@
 
 Second diamond, divergent side: turn the Definition into fully functional prototypes that serve as a testable specification before development.
 
-- **Input:** `cycles/<cycle>/definition.md` and the process map.
+- **Input:** `cycles/<cycle>/definition.md`, the user flows and, when there is one, the process map.
 - **Output:** the prototype of each slice, published at a link the user opens and uses.
 
 ## Prototype principles
 
 - **Fully functional:** they keep state, handle exceptions and reach the micro-details of the interaction.
 - **Selectable scope:** the whole system, modules, processes, screens or parts of a process.
-- **Behavior fidelity, not stack fidelity.** The prototype respects the data, permissions, states and rules gathered from the code and the process map, but it does not need to use the dev team's technology: the spec is the bridge. It must be light and run with a minimal environment (Node).
+- **Behavior fidelity, not stack fidelity.** The prototype respects the data, permissions, states and rules gathered from the code and the flows (user flows and process map), but it does not need to use the dev team's technology: the spec is the bridge. It must be light and run with a minimal environment (Node).
 - **The prototype is the source of truth.** Figma is optional. If it exists, it comes in as evidence, but it does not come before the prototype and is not required.
 
 ## 1. Slicing plan
@@ -87,5 +87,5 @@ Decided: Vue 3, TypeScript, Vite, Vue Router (hash mode) and Pinia, with a stati
 ## 4. Exit criteria (per slice)
 
 - The slice's definition of done has been met.
-- Each state and each exception in the slice's process map has a named scenario.
+- Each state and each exception in the slice's flows (user flow or process map) has a named scenario.
 - The prototype is published (`prototype.html` in the round folder) and the commit is tagged for the validation round.

@@ -12,7 +12,7 @@ Turn each approved slice into a specification ready for development, in which ev
 
 ## Where the spec lives
 
-- **During the cycle:** `cycles/<cycle>/spec-delta/<capability>/` with `spec.md` and `behavior-record.md`.
+- **During the cycle:** `cycles/<cycle>/spec-delta/<capability>/` with `spec.md`, `behavior-record.md` and `content-spec.md`.
   - New capability: the delta is the whole spec (`Delta type: new capability`, template `spec.md`).
   - Existing capability (already in `specify/<capability>/`): use the template `spec-delta.md`. Every R goes under `## Added requirements`, `## Modified requirements` or `## Removed requirements`. These three titles stay in English, even when the project language is another. Put nothing the spec needs above the first section: it does not reach the canonical spec.
     - Added: a full block with a new ID (`uxtospec next-id R`).
@@ -27,7 +27,7 @@ Templates: `.uxtospec/templates/specify/`.
 
 ### 1. Behavior record
 
-Walk through the slice's prototype, at the version of the approved round (its tag): routes, scenarios, `service.ts` (rules), views (copy) and `types.ts` (data). Fill `behavior-record.md`: screens and routes, states (one per scenario), business rules (with where they are in the code and the ID that justifies them), exceptions, interface copy and data. Show it to the designer for review.
+Walk through the slice's prototype, at the version of the approved round (its tag): routes, scenarios, `service.ts` (rules), views (copy) and `types.ts` (data). Fill `behavior-record.md`: screens and routes, states (one per scenario), business rules (with where they are in the code and the ID that justifies them), exceptions and data. Write the interface copy in `content-spec.md`, one section per screen, exactly as the prototype shows it; the behavior record links to it. Show both to the designer for review.
 
 ### 2. Cross-check with validation
 
@@ -41,7 +41,7 @@ Read every round's `findings.md`. What the users confirmed (severity 0 findings)
 
 ### 4. The rest of the spec
 
-Context and problem, goal, flows (Mermaid), business rules, states and exceptions, reference data model, interface copy, experience requirements (WCAG 2.2 AA, XP), validation evidence (rounds table) and open questions (`Q-NN`, with the audience).
+Context and problem, goal, flows (Mermaid), business rules, states and exceptions, reference data model, interface copy (a link to `content-spec.md`), experience requirements (WCAG 2.2 AA, XP), validation evidence (rounds table) and open questions (`Q-NN`, with the audience).
 
 ### 5. Review
 

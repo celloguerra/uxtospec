@@ -35,6 +35,8 @@ Origin: <!-- P-…, V-…, DEC-…, FL-… -->
 
 ## Interface copy
 
+See [content-spec.md](content-spec.md).
+
 ## Experience requirements
 
 - WCAG 2.2 AA. <!-- plus the XP principles that apply -->

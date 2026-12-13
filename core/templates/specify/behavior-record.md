@@ -25,8 +25,7 @@ Source code: `prototype/app/src/slices/<!-- slice -->/`.
 
 ## Interface copy
 
-| Where | Text |
-| --- | --- |
+Recorded in [content-spec.md](content-spec.md).
 
 ## Data
 

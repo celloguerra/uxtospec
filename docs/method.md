@@ -24,7 +24,7 @@ Non-negotiable principles, checked by the agents at every stage and, when possib
 3. **Everything traceable by ID down to the evidence.** See [traceability.md](traceability.md).
 4. **People become roles.** Anonymize before any processed file exists.
 5. **Sources are read-only.** The agent reads `raw/` and never writes to it.
-6. **Flow before screen.** No prototype before the flow is in the process map.
+6. **Flow before screen.** No prototype before the slice's flow is mapped, in a user flow or in the process map.
 7. **Fidelity of behavior, not of stack.** The prototype respects data, permissions, states and rules, in any lightweight stack.
 8. **Knowledge outside the chat.** Everything becomes a versioned artifact, reviewed in a pull request.
 9. **The human approves.** AI speeds things up; people make the decisions and give the sign-off.

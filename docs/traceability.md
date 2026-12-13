@@ -11,6 +11,7 @@ flowchart LR
   F --> P["P-NN<br/>problem"]
   D --> P
   P --> HMW["HMW-NN"] --> SL["slice"]
+  P --> UF["UF-NN<br/>user flow"] --> SL
   P --> FL["FL-NN<br/>process"] --> SL
   SL --> V["V-NNN<br/>validation finding"]
   V --> R["R-NNN<br/>requirement"]
@@ -41,6 +42,7 @@ Every traceable item has an immutable ID, with a prefix by type. Links between d
 | Experience principle | `XP-NN` | XP-02 | `define/experience-principles.md` |
 | How Might We | `HMW-NN` | HMW-05 | `cycles/<cycle>/how-might-we.md` |
 | Metric | `M-NN` | M-03 | `cycles/<cycle>/metrics.md` |
+| User flow | `UF-NN` | UF-02 | `define/user-flows/` |
 | Process flow | `FL-NN` | FL-05 | `define/process-map/` |
 | Validation finding | `V-NNN` | V-018 | `cycles/<cycle>/validate/<slice>/round-NN/findings.md` |
 | Requirement | `R-NNN` | R-042 | `specify/<capability>/spec.md` |
@@ -105,7 +107,8 @@ Formats of the `Origin:` line:
 | In the active cycle, a delta for an existing capability: a section whose title matches no section of the canonical file (it is added, and replaces nothing) | Warning |
 | No project path (including in `raw/`) and no processed markdown contains a name from the local participant key. The comparison ignores accents, case and separators (`Ana Souza`, `ana-souza`). The message cites the code, never the name | Error |
 | The item was born where the folder contract expects it (P in `define/problem-statements.md`, V in `findings.md`, etc.) and the F is in its source's folder | Warning |
-| D cites the compared F; HMW, V, XP, FL, M and PER have `Origin:` | Warning |
+| D cites the compared F; HMW, V, XP, UF, FL, M and PER have `Origin:` | Warning |
+| A solution item (UF, FL) cites at least one framing item (P, M, XP, HMW) and never an R ([standard.md](standard.md#traceability-chain)) | Warning |
 | An active item cites a `deprecated` item | Warning |
 | An item, or the running text of a document outside `discover/sources/`, cites an F or D still in `draft` | Warning |
 

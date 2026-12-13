@@ -47,6 +47,7 @@ Added the same day, to resolve contradictions between the tiers and the method.
 | 22 | Stage completion | A stage is done when every artifact its tier recommends for it is present or waived, and the designer has validated it. In a tier without a discovery report, Discover and Define close together, with the `Validated:` line of `definition.md`. With a discovery report, the gates stay as they are. |
 | 23 | Requirement in the chain | The requirement (R) is framing by nature, but it is written last, in `specify/`, and cites the validation (V). The chain: framing (P, M, XP, HMW, JOB) → solution (UF, FL, SC, prototype) → validation (V) → requirement (R). A solution item cites framing, never an R. |
 | 24 | Waiver scope | A waiver (`Skipped:`) covers a whole artifact the tier recommends. The item rules of `uxtospec check` stay as they are: an error stays an error, with the escape hatches that exist (`Unvalidated:`). |
+| 25 | Core artifacts | The three Core types without a place get one. `business-goals`: `discover/business-goals.md`, global, no IDs. `user-flow`: `define/user-flows/uf-NN-<slug>.md`, prefix `UF` confirmed, separate from the process map (FL). `content-spec`: `specify/<capability>/content-spec.md`, the single place for interface copy, one section per screen, so a spec delta replaces only the screens that change. Principle 6 (flow before screen) accepts a user flow or the process map. A solution item (UF, FL) that cites no framing, or cites an R, gets a warning. |
 
 ## Outputs
 

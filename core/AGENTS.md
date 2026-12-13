@@ -12,10 +12,10 @@ The project's work lives in `uxtospec/`. **Every path in the method's procedures
 | --- | --- |
 | `config.yaml` | Project configuration: terrain, scope, type, spec target, language. The active sources follow from the terrain |
 | `cycles/<cycle>/cycle.yaml` | The current demand: title, goal, type, track, active stages, slices, status |
-| `discover/` | Discovery: briefing, inventory, sources (`sources/<source>/raw/` and `processed/`), divergences, report |
-| `define/` | Problems (P), experience principles (XP), process map (FL) |
+| `discover/` | Discovery: briefing, business goals, inventory, sources (`sources/<source>/raw/` and `processed/`), divergences, report |
+| `define/` | Problems (P), experience principles (XP), user flows (UF), process map (FL) |
 | `prototype/app/` | The prototype app, with one folder per slice |
-| `specify/<capability>/` | Canonical spec and behavior log |
+| `specify/<capability>/` | Canonical spec, behavior record and content spec |
 | `decisions/` | Decisions in MADR format (DEC-NNNN) |
 
 Before any task, read `uxtospec/config.yaml` and the `cycle.yaml` of the active cycle (`status: active`). Run only the stages listed in `stages`. `uxtospec status` tells where the project stands.

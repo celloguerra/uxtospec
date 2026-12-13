@@ -16,7 +16,7 @@ Diagnose the state from the files and show the user a short table before you pro
 
 | Step | Done when | Procedure |
 | --- | --- | --- |
-| 1. Briefing | `discover/briefing.md` exists and was validated | [steps/briefing.md](steps/briefing.md) |
+| 1. Briefing | `discover/briefing.md` and `discover/business-goals.md` exist and were validated | [steps/briefing.md](steps/briefing.md) |
 | 2. Inventory | `discover/system-inventory.md` exists and was validated | [steps/inventory.md](steps/inventory.md) |
 | 3. Sources | Each active source has `processed/` with `active` findings, or is marked unavailable | [process-source.md](process-source.md) (skill `uxtospec-process-source`) |
 | 4. Divergence map | `discover/divergence-map.md` exists and was validated | [steps/divergence-map.md](steps/divergence-map.md) |

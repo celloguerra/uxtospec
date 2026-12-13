@@ -22,7 +22,9 @@ Left out: <!-- … -->
 
 ## Future journey
 
-## Process map
+## Flows
+
+<!-- User flows (UF) of the scope and, when there is one, the process map (FL). -->
 
 ## Success metrics
 

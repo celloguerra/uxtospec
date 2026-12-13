@@ -193,6 +193,19 @@ describe('uxtospec cycle close', () => {
     assert.doesNotMatch(after.stdout, /spec-delta/)
   })
 
+  it('a content spec delta replaces only the screens that change', () => {
+    const dir = project()
+    write(dir, 'specify/orders/spec.md', CANONICAL)
+    write(dir, 'specify/orders/content-spec.md', '# Content spec: orders\n\n## Tone\n\nPlain.\n\n## Order list\n\n| Element | Text |\n| --- | --- |\n| title | Orders |\n\n## Order detail\n\n| Element | Text |\n| --- | --- |\n| title | Order |\n')
+    write(dir, `cycles/${CYCLE}/spec-delta/orders/spec.md`, '# Spec delta: orders\n\n## Business rules\n\n1. Untouched rule.\n')
+    write(dir, `cycles/${CYCLE}/spec-delta/orders/content-spec.md`, '# Content spec delta: orders\n\n## Order detail\n\n| Element | Text |\n| --- | --- |\n| title | Order details |\n')
+    const r = cli(dir, 'cycle', 'close')
+    assert.equal(r.status, 0, r.stderr)
+    const copy = readFileSync(join(dir, 'uxtospec/specify/orders/content-spec.md'), 'utf8')
+    assert.match(copy, /## Tone\n\nPlain\.\n\n## Order list\n[\s\S]*\| title \| Orders \|\n\n## Order detail\n[\s\S]*\| title \| Order details \|\n$/)
+    assert.doesNotMatch(copy, /Content spec delta|\| title \| Order \|/)
+  })
+
   it('check: a delta for an existing capability must place and point every requirement', () => {
     const dir = project()
     write(dir, 'specify/orders/spec.md', CANONICAL)

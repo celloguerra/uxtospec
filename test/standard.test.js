@@ -63,7 +63,7 @@ describe('Universal UX Standard', () => {
   })
 
   it('every ID prefix in the registry exists in the ID rules, or is one of the proposed ones', () => {
-    const proposed = ['JOB', 'UF', 'SC']
+    const proposed = ['JOB', 'SC']
     for (const { type, id } of ARTIFACT_TYPES.filter((t) => t.id)) {
       const prefix = id.startsWith('F-') ? 'F' : id
       assert.ok(TYPES[prefix] || proposed.includes(prefix), `${type}: ${id}`)

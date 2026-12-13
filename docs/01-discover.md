@@ -19,6 +19,8 @@ Discovery accumulates across cycles. In a new cycle, the earlier sources, findin
 
 Without this, the AI analyzes everything and prioritizes nothing.
 
+The business goals get their own file, `discover/business-goals.md`: objectives, value proposition and business metrics. It accumulates across cycles. Each cycle's own goal stays in its `cycle.yaml`. It has no IDs: metrics and the definition link to it.
+
 ## 2. System inventory
 
 `discover/system-inventory.md`. The map where every finding fits, from the experience point of view:

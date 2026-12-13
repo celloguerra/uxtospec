@@ -43,7 +43,7 @@ flowchart LR
 | Stage | What happens | Deliverable |
 | --- | --- | --- |
 | **1. Discovery** | Six sources (code, documentation, interviews, support, heuristic evaluation, usage data), processed with anonymization and origin, and cross-checked in a divergence map | Discovery report, with gaps and hypotheses |
-| **2. Definition** | Problem statements, prioritization, How Might We, experience principles, future journey, HEART metrics, process map | Definition document, with agreed scope |
+| **2. Definition** | Problem statements, prioritization, How Might We, experience principles, future journey, HEART metrics, user flows, process map | Definition document, with agreed scope |
 | **3. Prototyping** | Slicing plan and fully functional prototypes: states, exceptions, mock data and scenarios | Prototype of each slice, published at a link |
 | **4. Validation** | Moderated testing with think-aloud, Nielsen's 0–4 severity, short rounds | Findings and the decision: approve or redo |
 | **5. Specification** | Behavior record extracted from the prototype, given / when / then requirements, open questions | Canonical spec + navigable prototype |

@@ -6,7 +6,7 @@ First diamond, convergent side: turn the findings into a well-framed problem and
 - **Output:** `cycles/<cycle>/definition.md`, the cycle's backbone document, with the agreed scope.
 - **Still no screens or solutions.** That is the next stage.
 
-Part of the work accumulates across cycles (problems, principles, process map, in `define/`). Another part belongs to the cycle (prioritization, How Might We, future journey, metrics, backbone document, in `cycles/<cycle>/`).
+Part of the work accumulates across cycles (problems, principles, user flows, process map, in `define/`). Another part belongs to the cycle (prioritization, How Might We, future journey, metrics, backbone document, in `cycles/<cycle>/`).
 
 ## 1. Problem statements
 
@@ -50,15 +50,22 @@ Part of the work accumulates across cycles (problems, principles, process map, i
 - HEART model (Google): Happiness, Engagement, Adoption, Retention, Task success.
 - Today's baseline, when usage data allows it.
 
-## 7. Process map
+## 7. User flows
 
-`define/process-map/`, one file per process, `FL-NN`. It closes the stage.
+`define/user-flows/`, one file per flow, `UF-NN`.
 
-- End-to-end flows in Mermaid, with business rules, states and exceptions.
-- Links the future journey to the prototype. Without it, prototyping cannot be sliced by process.
-- **Flow before screen:** no prototype starts before the slice's flow is in the map.
+- The path of one persona through the interface to finish one task: entry point, steps, decisions and exit points, in Mermaid.
+- `Origin:` cites framing (P, M, XP, HMW), never a requirement (R), which is written later ([standard.md](standard.md#traceability-chain)).
+- **Flow before screen:** no prototype starts before the slice's flow is mapped, here or in the process map.
 
-## 8. Definition document (deliverable)
+## 8. Process map
+
+`define/process-map/`, one file per process, `FL-NN`. Recommended from the Extended tier on ([standard.md](standard.md#tiers)), where business rules start to matter.
+
+- End-to-end flows in Mermaid, across actors and systems, with business rules, states and exceptions.
+- A user flow is one person's path through the screens. A process is the business flow around it.
+
+## 9. Definition document (deliverable)
 
 `cycles/<cycle>/definition.md`. The cycle's single entry point, for the agent and for the stakeholder. It answers which problem to solve, in what order, and what the experience will be once it is solved. It summarizes and links:
 
@@ -66,14 +73,14 @@ Part of the work accumulates across cycles (problems, principles, process map, i
 - How Might We;
 - experience principles;
 - future journey compared with the current one;
-- process map;
+- user flows and process map;
 - success metrics with baseline;
 - **scope agreed with the stakeholders:** what is in, in what order, what is left out.
 
 The agreed scope is also recorded as a decision in `decisions/` (MADR format): who approved it (by role), when, which options were discarded and what was left out.
 
-## 9. Exit criteria
+## 10. Exit criteria
 
 - Alignment with the stakeholders on what is in and in what order, recorded as a decision.
 - Traceability from each problem to the evidence.
-- Flows of the prioritized parts in the process map.
+- Flows of the prioritized parts mapped, as user flows or in the process map.

@@ -179,7 +179,10 @@ export function applyDelta(canonical, delta) {
     result.added = added.length
   }
 
-  return { text: lines.join('\n'), ...result }
+  // Keep the final newline when the last section was replaced.
+  let text = lines.join('\n')
+  if (canonical.endsWith('\n') && !text.endsWith('\n')) text += '\n'
+  return { text, ...result }
 }
 
 /** One line for the History table: "2 added, 1 modified, 1 removed; replaced: States and exceptions". */

@@ -141,6 +141,28 @@ describe('uxtospec check', () => {
     assert.match(messages(r.warnings), /P-01 \(problem\) outside the place expected/)
   })
 
+  it('user flow: cites framing, never a requirement, and lives in define/user-flows/', () => {
+    const ok = check(project(VALID, {
+      'define/user-flows/uf-01-approve.md': '# User flow: approve\n\n### UF-01 — Analyst approves an order\n\nStatus: active\nOrigin: P-01\n',
+    }))
+    assert.deepEqual(ok.errors, [], messages(ok.errors))
+    assert.deepEqual(ok.warnings, [], messages(ok.warnings))
+    assert.equal(ok.items.get('UF-01')[0].type, 'UF')
+
+    const bad = check(project(VALID, {
+      'define/user-flows/uf-01-approve.md': '### UF-01 — No framing\n\nOrigin: F-INT-001\n\n### UF-02 — Cites a requirement\n\nOrigin: P-01, R-001\n\n### UF-03 — No origin\n',
+      'define/process-map/fl-01-orders.md': '### FL-01 — Orders\n\nOrigin: D-001\n',
+      'define/flows.md': '### UF-04 — Elsewhere\n\nOrigin: P-01\n',
+    }))
+    const w = messages(bad.warnings)
+    assert.match(w, /UF-01 \(user flow\) cites no framing item \(P, M, XP, HMW\)/)
+    assert.match(w, /UF-02 \(user flow\) cites R-001\. A solution cites framing, never a requirement/)
+    assert.match(w, /UF-03 has no "Origin:" line/)
+    assert.match(w, /FL-01 \(process flow\) cites no framing item/)
+    assert.match(w, /UF-04 \(user flow\) outside the place expected/)
+    assert.deepEqual(bad.errors, [], messages(bad.errors))
+  })
+
   it('warns when an active item cites a deprecated item', () => {
     const r = check(project(VALID, {
       'discover/sources/support-tickets/processed/tickets.md': '### F-SUP-001 — X\n\nStatus: deprecated\nOrigin: discover/sources/support-tickets/raw/a.csv\n',
@@ -225,8 +247,8 @@ describe('IDs', () => {
   })
 
   it('does not confuse similar prefixes or pieces of words', () => {
-    const { refs } = parseMarkdown('x.md', 'PER-01, P-02, HMW-03, H-04, DEC-0005, D-006, COVID-190, XP-07a\n')
-    assert.deepEqual(refs.map((r) => r.id), ['PER-01', 'P-02', 'HMW-03', 'H-04', 'DEC-0005', 'D-006'])
+    const { refs } = parseMarkdown('x.md', 'PER-01, P-02, HMW-03, H-04, DEC-0005, D-006, COVID-190, XP-07a, UF-08, UF-INT-001\n')
+    assert.deepEqual(refs.map((r) => r.id), ['PER-01', 'P-02', 'HMW-03', 'H-04', 'DEC-0005', 'D-006', 'UF-08'])
   })
 
   it('computes the next free ID per prefix', () => {
@@ -235,6 +257,7 @@ describe('IDs', () => {
     assert.equal(nextId('F-SUP', ids), 'F-SUP-001')
     assert.equal(nextId('P', ids), 'P-08')
     assert.equal(nextId('DEC', ids), 'DEC-0003')
+    assert.equal(nextId('UF', ids), 'UF-01')
     assert.throws(() => nextId('F', ids), /source code/i)
     assert.throws(() => nextId('X', ids), /Unknown prefix/)
   })
