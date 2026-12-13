@@ -2,7 +2,7 @@
 
 **From UX research to specification.** An evidence-driven UX process method that ends in a software specification where every requirement points to the problem and the evidence that justify it.
 
-> Status: **v0.1, under construction.** The method is already in use on a real project, and this documentation is being written from that practice.
+> Status: **v0.6, under construction.** The method is already in use on a real project, and this documentation is being written from that practice.
 
 ---
 
@@ -50,6 +50,12 @@ flowchart LR
 
 **Validation with users is the most important stage of the method.** Users actually use the prototype, and their response decides whether the slice moves on or goes back.
 
+### How much to do: tiers
+
+Not every demand needs every artifact. The [Universal UX Standard](docs/standard.md) lists 43 UX artifact types in three tiers: **Core** (12, the minimum for any demand), **Extended** (27) and **Complete** (43). Brownfield adds 5 more. Each cycle picks a tier, suggested from the project type and the demand.
+
+Skipping a recommended artifact is allowed, but never silent: it goes into a waivers file with the reason and the risk, and someone accepts it. `uxtospec status` shows a coverage score, and the spec carries it to the dev team.
+
 ## Principles
 
 1. Every claim cites the evidence.
@@ -78,7 +84,7 @@ Requires Node 22 or newer and [Claude Code](https://claude.com/claude-code). In 
 npx uxtospec@latest
 ```
 
-The installer asks up to five questions about the project (what you are working on, how much of it, what kind of product, who builds from the spec, and the content language), shows what it will create and asks before writing. Your source code is not touched. It creates:
+The installer asks up to six questions about the project (what you are working on, how much of it, what kind of product, the tier, who builds from the spec, and the content language), shows what it will create and asks before writing. Your source code is not touched. It creates:
 
 - `uxtospec/config.yaml`: your answers. The project's work (research, decisions, cycles, prototype, spec) grows in `uxtospec/` as you go;
 - `.uxtospec/`: the method (constitution, agent instructions, templates, scripts), replaced on update;
@@ -90,7 +96,7 @@ Then open Claude Code in the folder and type `/uxtospec`. It asks what you want 
 The agent uses the CLI while it works, and you can too:
 
 ```bash
-npx uxtospec status            # where the project stands: cycle, stage, slices
+npx uxtospec status            # where the project stands: cycle, stage, slices, coverage
 npx uxtospec check --matrix    # traceability: IDs, origins, evidence, leaked names; the matrix
 npx uxtospec export            # the handoff for the dev team, in uxtospec/specify/exports/
 npx uxtospec import interview.md --source interviews --new-participant user --name "…"
@@ -101,8 +107,11 @@ Running `npx uxtospec` again updates the method without touching the work. A pro
 ## Documentation
 
 - [The method](docs/method.md): positioning, constitution, triage and the five stages
+- The stages: [discover](docs/01-discover.md), [define](docs/02-define.md), [prototype](docs/03-prototype.md), [validate](docs/04-validate.md), [specify](docs/05-specify.md)
+- [Universal UX Standard](docs/standard.md): the 43 artifact types, tiers and the risk of each gap
 - [Folder structure](docs/folder-structure.md): the folder contract of a project
 - [Traceability and anonymization](docs/traceability.md)
+- [Decisions of 2026-12-13](docs/decisions-2026-12-13.md): tiers, waivers, coverage, spec deltas and the dev team handoff
 - [Notes for the manifesto](docs/manifesto-notes.md)
 - [Example: a complete cycle](examples/README.md), on a fictional vet clinic
 
@@ -117,8 +126,11 @@ Running `npx uxtospec` again updates the method without touching the work. A pro
 - [x] **M5:** validation stage (`uxtospec import --round`)
 - [x] **M6:** specification, with output for a dev team without an SDD method
 - [x] Closing a cycle (`uxtospec cycle close`): the spec delta of a new capability becomes the canonical spec
-- [ ] Changes to an existing capability: delta format and merge
-- [ ] Later: adapters (OpenSpec, Spec Kit, BMAD, Lovable), integration with other tools
+- [x] Changes to an existing capability: delta format and merge
+- [x] Tiers, waivers and coverage score (Core, Extended, Complete)
+- [x] Dev team handoff (`uxtospec export`), in the project language
+- [ ] Adapters, in this order: BMAD, OpenSpec, vibe coding tools
+- [ ] Extended and Complete artifacts, as real projects need them
 
 ## Inspirations
 

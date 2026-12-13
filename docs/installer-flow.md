@@ -56,7 +56,7 @@ Folders move with `git mv` when tracked, so history follows the files. Without a
 
 ```
 Let's set up UXtoSpec for this project.
-Up to 5 quick questions. Press Enter to accept the default.
+Up to 6 quick questions. Press Enter to accept the default.
 ```
 
 ## Q1 — Terrain
