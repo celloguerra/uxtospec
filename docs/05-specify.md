@@ -55,7 +55,40 @@ The navigable prototype goes with the spec as a visual and behavioral reference.
 
 Templates for `spec.md` and `behavior-record.md` are in the method (`.uxtospec/templates/specify/`), with a filled-in example in `examples/vet-clinic/`. During the cycle, both live in `cycles/<cycle>/spec-delta/<capability>/`. For a new capability, the delta is the whole spec.
 
-TODO(decision): the delta format for an existing capability (ADDED / MODIFIED / REMOVED sections, in the OpenSpec style) and how the cycle close merges it into `specify/`.
+### Delta for an existing capability
+
+When the capability already exists in `specify/`, the delta holds only what the cycle changes, in the OpenSpec style. The delta's `spec.md` has up to three sections for requirements:
+
+| Section | What it holds | At cycle close |
+| --- | --- | --- |
+| `## Added requirements` | New requirements, each a full block (heading with the ID, `Status:`, `Origin:`, scenarios) | Added at the end of the canonical spec's requirements section |
+| `## Modified requirements` | Each changed requirement as a full block, with the same ID | Replaces the block with that ID in the canonical spec |
+| `## Removed requirements` | The ID and a `Reason:` line | Stays in the canonical spec with `Status: deprecated` and the `Reason:` line |
+
+A removed requirement is never deleted, so old references do not break ([traceability.md](traceability.md#id-rules)). Adapters for tools that delete removed requirements, such as OpenSpec, turn it into a removal in their output.
+
+```markdown
+## Modified requirements
+
+### R-031 — Approval follows the order when the cost center changes
+
+Status: active
+Origin: P-07, V-018
+
+- Given an approved order
+- When the user changes its cost center
+- Then the approval stays valid and the change is logged
+
+## Removed requirements
+
+### R-029 — Approval redone after any change
+
+Reason: replaced by R-031 after V-018
+```
+
+Other spec sections (flows, business rules, states and exceptions, data model, interface copy, experience requirements) have no IDs. A section present in the delta replaces the canonical section with the same heading, whole. A section absent from the delta stays as it is. `behavior-record.md` follows the same rule.
+
+For a new capability there are no such sections: the delta is the whole spec.
 
 ## Output by target
 

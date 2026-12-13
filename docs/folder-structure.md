@@ -141,9 +141,9 @@ Sources keep the same internal contract (`INSTRUCTIONS.md`, `raw/`, `processed/`
 
 **Closing the cycle** (`uxtospec cycle close`): the `spec-delta/` is merged into the canonical spec in `specify/`, the `status` in `cycle.yaml` becomes `closed`, and the cycle folder is frozen as an audit trail. A closed cycle folder is never edited.
 
-The command refuses while a slice is not `specified` or `uxtospec check` finds errors. It copies each capability's delta to `specify/<capability>/`, rewrites the relative links for the new depth and adds a History table to the spec. The delta stays in the cycle: `check` accepts an ID defined both there and in `specify/`.
+The command refuses while a slice is not `specified` or `uxtospec check` finds errors. For a new capability, it copies the delta to `specify/<capability>/`, rewrites the relative links for the new depth and adds a History table to the spec. For an existing capability, it applies the delta's added, modified and removed requirements and its replaced sections ([05-specify.md](05-specify.md#delta-for-an-existing-capability)), rewrites the links the same way, and adds a row to the History table with what changed (for example "2 added, 1 modified, 1 removed; replaced: States and exceptions"). The delta stays in the cycle: `check` accepts an ID defined both there and in `specify/`.
 
-TODO(decision): a delta for a capability that already exists in `specify/` (the command refuses it for now), and how a slice that is not specified leaves the cycle.
+TODO(decision): how a slice that is not specified leaves the cycle.
 
 ## `.uxtospec/` and `uxtospec/`
 
