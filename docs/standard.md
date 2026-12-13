@@ -134,7 +134,7 @@ Core keeps the whole evidence chain alive with one artifact per link: something 
 
 **Brownfield** is a modifier on any tier, never a forced jump to Complete. It can be switched on at any point in a cycle. It adds `current-journey`, `system-inventory`, `document-review`, `current-process` and `divergence-map`.
 
-**Method scaffolding** is not an artifact type: `definition.md`, `slicing-plan.md`, `slices/`, `changes.md`, `spec-delta/`, `decisions/` and open questions (Q). It exists at every tier and does not count in the coverage score.
+**Method scaffolding** is not an artifact type: `definition.md`, `slicing-plan.md`, `slices/`, `changes.md`, `spec-delta/`, `waivers.md`, `decisions/` and open questions (Q). It exists at every tier and does not count in the coverage score.
 
 ## Where each type lives
 
@@ -188,12 +188,33 @@ The stage says which gate the artifact counts for ([decisions-2026-12-13.md](dec
 
 `support-analysis` and `usage-data-report` share one Extended slot: Extended recommends one of them, Complete both.
 
+## Risk of a gap
+
+When a recommended artifact is missing or waived, `uxtospec check` says what that risks, in words. The score never predicts a loss of quality in percent.
+
+| Type | Risk when it is missing |
+| --- | --- |
+| `project-brief` | No agreed goal and scope: the work can drift, and nothing says what is out. |
+| `business-goals` | Nothing ties the work to what the business needs: priorities rest on opinion. |
+| `interview-record` | Fewer than 3 people heard: a pain may be one person's view, not a pattern. |
+| `expert-review` | Known usability problems of the current interface, or of the competitors, may be carried into the new one. |
+| `persona` | The solution is designed for nobody in particular: flows and copy may fit no real user. |
+| `problem-statement` | Requirements cannot point to a problem: the spec says what, never why. |
+| `requirement` | The dev team gets no testable behavior to build from. |
+| `success-metrics` | No way to tell, after release, whether the change worked. |
+| `user-flow` | Screens come before the path is agreed: steps, decisions and exits may be missing. |
+| `prototype` | Nothing for users to try: validation and the spec rest on descriptions. |
+| `content-spec` | Interface copy is left to whoever builds it: wording may be inconsistent or unclear. |
+| `test-report` | Nothing was tested with users: requirements reach no validation. |
+
+Other types: "Decisions in this area rest on assumptions, not on evidence."
+
 ## Guidance, not gates
 
 UXtoSpec recommends a path and never blocks it ([decisions-2026-12-13.md](decisions-2026-12-13.md), #14–#18 and #24).
 
-- **Waiver.** A skipped artifact is recorded in the cycle as `Skipped: <type> — <reason>`, with the risk accepted. It covers a whole artifact, never an item rule of `check`.
-- **Coverage score.** `uxtospec check` reports how much of the recommended path was followed, plus traceability health. A waived artifact counts as a known gap, not as done. The report says in words which evidence is missing and what that risks.
+- **Waiver.** A skipped artifact is recorded in `cycles/<cycle>/waivers.md` as `Skipped: <type> — <reason>`, then `Risk:` and `Accepted by: <role>`. It covers a whole artifact, never an item rule of `check`. Template: `.uxtospec/templates/waivers.md`.
+- **Coverage score.** `uxtospec check` reports how much of the recommended path was followed, plus traceability health. A waived artifact counts as a known gap, not as done. An absent artifact of a stage already done is missing; of the current stage, to do; of a later stage, not yet. The report says in words which evidence is missing and what that risks ([risk of a gap](#risk-of-a-gap)).
 - **Next cycle.** Waived artifacts become the backlog of the next cycle.
 - **Hard rules.** Anonymization of participants and valid ID references have no waiver and no escape hatch.
 

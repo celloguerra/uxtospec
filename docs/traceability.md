@@ -119,6 +119,8 @@ uxtospec check --index      # the index of every item, in JSON (the report goes 
 uxtospec next-id F-INT      # next free ID for the prefix (F-INT-013, P-08, DEC-0003…)
 ```
 
+When the active cycle has a tier, `check` also prints its coverage ([standard.md](standard.md#guidance-not-gates)): how many recommended artifacts are present, waived, missing, to do in this stage or not yet; a risk sentence for each gap; and how many requirements reach evidence (R → P → F, D or V). A missing artifact, or a waiver without its reason, risk or acceptance, is a warning, never an error.
+
 The matrix (R → P and V → F → origin) is generated on every run, not maintained by hand. To keep it, redirect the output to a file.
 
 The index lists every item once, sorted by ID: `id`, `type`, `label`, `title`, `status`, `origin`, `originIds`, `path`, `line` and `copies`. Paths are relative to `uxtospec/`. When an ID is defined in `specify/` and in a spec delta, the entry describes the canonical copy and `copies` lists the others. Adapters read it from `check` directly. It is not saved to a file: `--index` prints it on demand, and `format` is the version of its shape.

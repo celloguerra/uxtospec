@@ -92,9 +92,22 @@ What kind of product is it?
 ```
 
 - Default: **System or web application** for brownfield, **Website** for greenfield.
-- Note: the option names and the size/track calibration are still open. This is a placeholder taxonomy.
+- Note: the option names and the recommended tier per type are still open. This is a placeholder taxonomy.
 
-## Q4 — Spec target
+## Q4 — Tier
+
+```
+How thorough should the UX work be? (each cycle can change it)
+  Core: 12 artifacts       (the minimum for a quality result: sites, small products)
+  Extended: 27 artifacts   (new features, modules, e-commerce)
+❯ Complete: 43 artifacts   (whole systems, redesigns)
+```
+
+- Default: the tier recommended for a new product of the chosen type (website → Core, e-commerce → Extended, application → Complete). Draft table: [method.md](method.md#triage-project-and-cycle).
+- Saved as `tier:` in `config.yaml`, the default for new cycles. Flag: `--tier`.
+- An update of a project set up before tiers asks this question once in a terminal, or takes `--tier`. Without either, the project keeps no tier and gets no coverage score.
+
+## Q5 — Spec target
 
 ```
 Who will build from the specification?
@@ -107,7 +120,7 @@ Who will build from the specification?
 
 "Coming soon" options are shown dimmed and can't be selected (decided 2026-12-11: no adapter exists yet, Lovable included). The arrow keys skip them.
 
-## Q5 — Language
+## Q6 — Language
 
 ```
 Language for the project content (research, specs, prototypes)?
@@ -127,6 +140,7 @@ Language for the project content (research, specs, prototypes)?
 Here's your setup:
 
   Project   Existing system · whole system · web application
+  Tier      Complete (43 artifacts)
   Spec for  Dev team (Markdown + prototype)
   Language  Português (Brasil)
 
@@ -172,6 +186,7 @@ terrain: brownfield        # brownfield | greenfield
 scope: whole               # whole | part
 scope_focus: null          # free text when scope = part
 project_type: application  # application | website | ecommerce
+tier: complete             # core | extended | complete
 spec_target: dev-team      # dev-team | lovable | openspec | spec-kit | bmad
 language: pt-BR            # BCP-47
 ```

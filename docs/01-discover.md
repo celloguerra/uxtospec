@@ -6,7 +6,7 @@ First diamond, divergent side: understand the system, the people and the pain po
 - **Output:** `discover/discovery-report.md`, validated by the designer.
 - **AI's role:** convert, extract, anonymize, cross-check and draft. The designer validates the findings, with context and empathy. This is the counterweight to AI slop.
 
-Discovery accumulates across cycles. In a new cycle, the earlier sources, findings and report still hold, and the track may call for just a **focused discovery**, recorded in `cycles/<cycle>/discovery.md`.
+Discovery accumulates across cycles. In a new cycle, the earlier sources, findings and report still hold, and the tier may call for just a **focused discovery**, recorded in `cycles/<cycle>/discovery.md`.
 
 ## 1. Briefing
 

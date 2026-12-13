@@ -84,7 +84,8 @@ Items marked `(local)` are in `.gitignore` and never leave the machine of the pe
     │   # ── belongs to each cycle ────────────────────────────────
     └── cycles/
         └── <cycle>/                   # e.g. 2026-11-03-full-redesign
-            ├── cycle.yaml             # demand, track, stages, slices, status
+            ├── cycle.yaml             # demand, tier, brownfield, stages, slices, status
+            ├── waivers.md             # recommended artifacts this cycle skips, with risk
             ├── discovery.md           # focused discovery, when there is one
             ├── prioritization.md      # prioritization: defines the demand's scope
             ├── how-might-we.md        # HMW-NN
@@ -123,7 +124,7 @@ Sources keep the same internal contract (`INSTRUCTIONS.md`, `raw/`, `processed/`
 
 | Accumulates across cycles (`uxtospec/`) | Belongs to the cycle (`uxtospec/cycles/<cycle>/`) |
 | --- | --- |
-| Sources and F findings (`discover/sources/`) | `cycle.yaml`: demand, track, active stages, status |
+| Sources and F findings (`discover/sources/`) | `cycle.yaml`: demand, tier, brownfield, stages, status; `waivers.md` |
 | Business goals, inventory, divergences, artifacts, discovery report | `discovery.md`: focused discovery, when there is one |
 | P problems, XP principles, UF user flows, FL process map | `prioritization.md`, `how-might-we.md`, `future-journey.md`, `metrics.md`, `definition.md` |
 | Prototype app and design system | `slicing-plan.md` and `slices/<slice>.md` |
@@ -137,8 +138,8 @@ Sources keep the same internal contract (`INSTRUCTIONS.md`, `raw/`, `processed/`
 | Question | Answer, from the files |
 | --- | --- |
 | Active cycle | The `cycles/<cycle>/cycle.yaml` with `status: active` |
-| Discover done | `discover/discovery-report.md` has a filled `Validated:` line (and the cycle's `discovery.md`, when there is one) |
-| Define done | The cycle's `definition.md` has a filled `Validated:` line |
+| Discover done | `discover/discovery-report.md` has a filled `Validated:` line (and the cycle's `discovery.md`, when there is one). With a tier, the stage's recommended artifacts are also present or waived. In a tier without a discovery report (Core), Discover closes with Define |
+| Define done | The cycle's `definition.md` has a filled `Validated:` line. With a tier, the stage's recommended artifacts are also present or waived |
 | Prototype, Validate, Specify | Each slice's status in `slicing-plan.md`: `planned`, `prototyping`, `validating`, `approved`, `specified`. The cycle is in the stage of its least advanced slice |
 | Ready to close | Every slice is `specified` |
 
@@ -168,6 +169,7 @@ terrain: brownfield        # brownfield | greenfield
 scope: whole               # whole | part
 scope_focus: null          # free text when scope = part
 project_type: application  # application | website | ecommerce   TODO(decision): taxonomy and size calibration
+tier: complete             # core | extended | complete: the default for new cycles (absent in projects set up before tiers)
 spec_target: dev-team      # dev-team | lovable | openspec | spec-kit | bmad
 language: pt-BR            # BCP 47
 ```
@@ -180,7 +182,8 @@ The sources turned on follow from `terrain` (see the table above). The installed
 id: 2026-11-03-full-redesign
 opened: 2026-11-03
 demand: full-redesign        # adjustment | new-feature | new-product | full-redesign
-track: full                  # every demand runs the full track for now. TODO(decision): track calibration
+tier: complete               # core | extended | complete
+brownfield: true             # adds the brownfield artifacts; it can be switched on at any point
 stages: [discover, define, prototype, validate, specify]
 slices: [orders, approval, billing]
 status: active               # active | closed

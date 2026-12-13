@@ -38,16 +38,16 @@ The method works on two levels. **The project says what exists in the method. Th
 - **Project**, asked once by the installer (`npx uxtospec`) and saved in `uxtospec/config.yaml`: terrain (greenfield or brownfield), scope (whole system or one part), project type, spec target and content language. It defines which sources, artifacts and output formats exist.
 - **Demand**, asked at every cycle by `/uxtospec` in Claude Code and saved in `uxtospec/cycles/<cycle>/cycle.yaml`: adjustment, new feature, new product or module, full redesign. It defines which stages run, how deep, and how many validation rounds.
 
-Each cycle's track comes from crossing the two. For now every demand runs the full track. TODO(decision): track calibration by project × demand; changing a cycle's track will require a recorded decision. In greenfield, the first cycle is always "new product".
+Each cycle has a **tier** ([standard.md](standard.md#tiers)): Core, Extended or Complete, plus the brownfield modifier. The tier says which artifacts the cycle recommends. Every cycle runs the five stages; what it skips is recorded as a waiver in `cycles/<cycle>/waivers.md`, with the reason, the risk and who accepted it. The project has a default tier in `config.yaml`; each cycle confirms or changes it in `cycle.yaml`. In greenfield, the first cycle is always "new product". Decisions: [decisions-2026-12-13.md](decisions-2026-12-13.md), #26–#32.
 
-TODO(decision): project size taxonomy and track calibration. Draft:
+TODO(decision): project type taxonomy and the recommended tier per project × demand. Draft, in `src/tiers.js`:
 
-| Demand \ Project | Site or showcase | E-commerce | System |
+| Demand \ Project | Website | E-commerce | Application |
 | --- | --- | --- | --- |
-| Adjustment | Prototype + short validation | Prototype + validation | Focused discovery + prototype + validation |
-| New feature | Light definition + prototype | Definition + prototype + validation | All stages, on the slice only |
-| New product or module | All stages, light | All stages | All stages |
-| Full redesign | Does not apply | All stages | All stages, with mandatory slicing |
+| Adjustment | Core | Core | Core |
+| New feature | Core | Extended | Extended |
+| New product or module | Core | Extended | Complete |
+| Full redesign | Extended | Complete | Complete |
 
 TODO(decision): the project scope (whole system or feature) and the cycle's demand type partly overlap. Confirm whether scope stays in the project or moves to the cycle.
 
@@ -81,7 +81,7 @@ Validation with users is the most important stage of the method.
 
 ## Decisions
 
-Decisions that cut across stages live in `decisions/NNNN-<slug>.md`, in MADR format: status, context and problem, options considered, chosen option with the reason, consequences, and links to the IDs. Always record: agreed scope, slicing, visual base, every post-test adjustment that changes behavior, every exception to an experience principle, and every track change.
+Decisions that cut across stages live in `decisions/NNNN-<slug>.md`, in MADR format: status, context and problem, options considered, chosen option with the reason, consequences, and links to the IDs. Always record: agreed scope, slicing, visual base, every post-test adjustment that changes behavior, every exception to an experience principle, and every change of a cycle's tier.
 
 ## Documents
 
@@ -100,7 +100,7 @@ Marked in the text as `TODO(decision)`:
 
 1. Base stack for prototypes: decided ([03-prototype.md](03-prototype.md#base-stack)).
 2. Default UXtoSpec design system ([03-prototype.md](03-prototype.md#uxtospec-default-design-system)).
-3. Project size taxonomy and tracks (above). Partly decided: artifact tiers, brownfield modifier and waivers ([decisions-2026-12-13.md](decisions-2026-12-13.md)). Still open: project type taxonomy, stages per project × demand, and the recommended tier for each combination.
+3. Project size taxonomy and tiers (above). Partly decided: artifact tiers, brownfield modifier, waivers, and tiers in place of tracks ([decisions-2026-12-13.md](decisions-2026-12-13.md)). Still open: project type taxonomy, and the recommended tier for each project × demand (draft above).
 4. Usage data collection ([01-discover.md](01-discover.md#3-sources)).
 5. Format of each target adapter ([05-specify.md](05-specify.md#output-by-target)). Priority decided: development team, BMAD, OpenSpec, vibe coding tools ([decisions-2026-12-13.md](decisions-2026-12-13.md)). The format of each adapter is still open.
 6. Templates for `spec.md`, `behavior-record.md` and `spec-delta/` ([05-specify.md](05-specify.md#spec-content)). Delta format for an existing capability decided, with its template `spec-delta.md` ([05-specify.md](05-specify.md#delta-for-an-existing-capability)).
