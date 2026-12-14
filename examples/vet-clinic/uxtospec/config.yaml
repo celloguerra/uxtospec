@@ -4,6 +4,6 @@ version: 1
 terrain: brownfield       # brownfield | greenfield
 scope: whole              # whole | part
 scope_focus: null         # free text when scope = part
-project_type: application # application | website | ecommerce   TODO(decision): taxonomy
+project_type: application # application | website | other
 spec_target: dev-team     # dev-team | lovable | openspec | spec-kit | bmad
 language: en              # BCP 47: language of the project content

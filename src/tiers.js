@@ -10,15 +10,17 @@ import { TIERS } from './standard.js'
 export { TIERS }
 
 const DRAFT = {
-  adjustment: { website: 'core', ecommerce: 'core', application: 'core' },
-  'new-feature': { website: 'core', ecommerce: 'extended', application: 'extended' },
-  'new-product': { website: 'core', ecommerce: 'extended', application: 'complete' },
-  'full-redesign': { website: 'extended', ecommerce: 'complete', application: 'complete' },
+  adjustment: { website: 'core', other: 'core', application: 'core' },
+  'new-feature': { website: 'core', other: 'extended', application: 'extended' },
+  'new-product': { website: 'core', other: 'extended', application: 'complete' },
+  'full-redesign': { website: 'extended', other: 'complete', application: 'complete' },
 }
 
 /** The tier recommended for a project type and a demand, or null when the combination is unknown. */
 export function recommendTier(projectType, demand) {
-  return DRAFT[demand]?.[projectType] ?? null
+  // Older configs may say ecommerce: an e-commerce is a website.
+  const type = projectType === 'ecommerce' ? 'website' : projectType
+  return DRAFT[demand]?.[type] ?? null
 }
 
 export const isTier = (t) => TIERS.includes(t)

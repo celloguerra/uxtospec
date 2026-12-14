@@ -86,24 +86,33 @@ If "one part": ask `Which part? (e.g. "checkout", "user registration")` as free 
 
 ```
 What kind of product is it?
-❯ System or web application (internal tools, SaaS, back-offices)
-  Website (institutional, landing pages, portfolio)
-  E-commerce
+❯ Application  — ERP, SaaS, CRM, internal and multi-module platforms
+  Website      — corporate, landing pages, blogs, content, e-commerce
+  Other        — plugins, extensions, automations, scripts, API services
 ```
 
-- Default: **System or web application** for brownfield, **Website** for greenfield.
-- Note: the option names and the recommended tier per type are still open. This is a placeholder taxonomy.
+- Default: **Application** for brownfield, **Website** for greenfield.
+- The type is a context for the UX work, not a separate process: every type runs the same method. Today it only sets the recommended tier.
+- Mobile is a delivery platform, not a product type: a mobile SaaS is an Application, a mobile store is a Website.
+
+| Type | Description | Examples | For |
+| --- | --- | --- | --- |
+| Application | Complex software products with many features, workflows, users, permissions, and often integrations | ERP, SaaS platforms, CRM, enterprise management systems, internal business applications, multi-module platforms | Complete software products that manage processes, data, operations and business workflows |
+| Website | Digital experiences that present information, communicate a brand, show content or enable specific online interactions | Corporate and institutional websites, portfolios, landing pages, blogs, content platforms, e-commerce, campaign websites | Experiences focused on communication, content, brand presence, navigation or online transactions |
+| Other | Specialized digital solutions that do not fit Application or Website | Standalone automation tools, plugins, extensions, scripts, utilities, API-based services, experimental prototypes | Specific solutions that are neither a complete application nor a conventional website |
+
+Configs and flags from before this change may say `ecommerce`: it is read as `website`. The file is not rewritten.
 
 ## Q4 — Tier
 
 ```
 How thorough should the UX work be? (each cycle can change it)
   Core: 12 artifacts       (the minimum for a quality result: sites, small products)
-  Extended: 27 artifacts   (new features, modules, e-commerce)
+  Extended: 27 artifacts   (new features, modules, online stores)
 ❯ Complete: 43 artifacts   (whole systems, redesigns)
 ```
 
-- Default: the tier recommended for a new product of the chosen type (website → Core, e-commerce → Extended, application → Complete). Draft table: [method.md](method.md#triage-project-and-cycle).
+- Default: the tier recommended for a new product of the chosen type (website → Core, other → Extended, application → Complete). Draft table: [method.md](method.md#triage-project-and-cycle).
 - Saved as `tier:` in `config.yaml`, the default for new cycles. Flag: `--tier`.
 - An update of a project set up before tiers asks this question once in a terminal, or takes `--tier`. Without either, the project keeps no tier and gets no coverage score.
 
@@ -139,7 +148,7 @@ Language for the project content (research, specs, prototypes)?
 ```
 Here's your setup:
 
-  Project   Existing system · whole system · web application
+  Project   Existing system · whole system · application
   Tier      Complete (43 artifacts)
   Spec for  Dev team (Markdown + prototype)
   Language  Português (Brasil)
@@ -185,7 +194,7 @@ version: 1
 terrain: brownfield        # brownfield | greenfield
 scope: whole               # whole | part
 scope_focus: null          # free text when scope = part
-project_type: application  # application | website | ecommerce
+project_type: application  # application | website | other
 tier: complete             # core | extended | complete
 spec_target: dev-team      # dev-team | lovable | openspec | spec-kit | bmad
 language: pt-BR            # BCP-47
@@ -242,5 +251,5 @@ npx uxtospec --scope part --focus "checkout" --yes
 
 ## Open questions
 
-- Project type taxonomy and size calibration (which stages each size runs).
+- Size calibration: the recommended tier per project type.
 - Parallel cycles: today only one cycle is active at a time.

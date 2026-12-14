@@ -50,7 +50,8 @@ function discoverAndDefine(dir, cycle, { skip = [] } = {}) {
 describe('tiers', () => {
   it('recommends a tier per project type and demand (draft)', () => {
     assert.equal(recommendTier('website', 'adjustment'), 'core')
-    assert.equal(recommendTier('ecommerce', 'new-feature'), 'extended')
+    assert.equal(recommendTier('other', 'new-feature'), 'extended')
+    assert.equal(recommendTier('ecommerce', 'new-feature'), 'core') // an older e-commerce is a website
     assert.equal(recommendTier('application', 'full-redesign'), 'complete')
     assert.equal(recommendTier('kiosk', 'adjustment'), null)
   })

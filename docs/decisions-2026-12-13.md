@@ -57,7 +57,7 @@ Added the same day, before tying tiers to the CLI.
 | --- | --- | --- |
 | 26 | Where the tier lives | Both levels. `config.yaml` holds the project's default `tier:`, recommended by the installer. `cycle.yaml` holds the cycle's `tier:` and `brownfield:`. `uxtospec cycle new` fills them from the project (brownfield follows the terrain) and accepts `--tier` and `--brownfield`; it says when the table recommends another tier for the demand. |
 | 27 | Tracks | Tiers and waivers replace tracks. Every cycle runs the five stages; skipping work is a waiver. `cycle.yaml` no longer has `track:` (older files keep it, and it is ignored). |
-| 28 | Recommended tier | A draft table of project type × demand → tier, in `src/tiers.js`: adjustment → Core; new feature → Core, Extended, Extended; new product → Core, Extended, Complete; full redesign → Extended, Complete, Complete (website, e-commerce, application). Still a `TODO(decision)` of open item 3. |
+| 28 | Recommended tier | A draft table of project type × demand → tier, in `src/tiers.js`: adjustment → Core; new feature → Core, Extended, Extended; new product → Core, Extended, Complete; full redesign → Extended, Complete, Complete (website, e-commerce, application; e-commerce became Other in #45). Still a `TODO(decision)` of open item 3. |
 | 29 | Waivers file | `cycles/<cycle>/waivers.md`, method scaffolding. One block per waiver: `Skipped: <type> — <reason>`, `Risk:`, `Accepted by: <role>`. `cycle new` lists the last closed cycle's waivers as the new cycle's backlog. |
 | 30 | Coverage score | A type is present by the rule of its place: a filled file (not only its template), a folder with content, a source with active findings (interviews: at least 3 people), items with the type's ID. Cycle files count only in the current cycle. An absent artifact of a done stage is missing (a warning, never an error); of the current stage, to do; of a later stage, not yet. `check` prints the counts, a risk sentence for each gap, and how many requirements reach evidence. Types with no place in the method yet are listed apart. |
 | 31 | Status | With a tier, a stage is done when its recommended artifacts are present or waived and the designer has validated it. Without a discovery report in the tier, Discover and Define close together with the `Validated:` line of `definition.md`. Prototype, Validate and Specify still follow the slices. |
@@ -86,12 +86,13 @@ Added the same day, before tying tiers to the CLI.
 | 42 | Greenfield scope question | None. The tier already says how deep the work goes. |
 | 43 | Merging the 43 types | The 43 types stay until the Extended and Complete artifacts are built (step 6 of #20). |
 | 44 | Stage of each type | The stage column of the standard is confirmed: `status` already uses it. Places for the types without one come with step 6. |
+| 45 | Project types | Application, Website and Other (decided 2026-12-14). E-commerce is a website; mobile is a delivery platform, not a type. Types are a context for the UX work, not separate processes. The value `ecommerce` becomes `other` in the installer; an older `ecommerce` is read as `website`, and no file is rewritten. In the draft table of #28, Other takes the column of e-commerce. Definitions: [installer-flow.md](installer-flow.md#q3--project-type). |
 
 ## Effect on open items
 
 | Open item ([method.md](method.md#open-items)) | Status |
 | --- | --- |
-| 3. Project size taxonomy and tracks | Partly decided: artifact tiers, brownfield modifier and waivers (#8–#18), scaffolding and stage completion per tier (#21–#22), tiers replace tracks (#26–#32). Still open: project type taxonomy, and the final tier for each project type × demand (the draft of #28 stays until the first real project, #40). |
+| 3. Project size taxonomy and tracks | Partly decided: artifact tiers, brownfield modifier and waivers (#8–#18), scaffolding and stage completion per tier (#21–#22), tiers replace tracks (#26–#32). Still open: the final tier for each project type × demand (the draft of #28 stays until the first real project, #40). |
 | 5. Format of each adapter | Priority decided (#19). Dev team format decided (#33). The others are still open. |
 | 7. Central register of open questions | Decided (#38): no central register; the generated index and the export list them. |
 | 8. Scope in the project or in the cycle | Decided (#41): scope stays in the project. |

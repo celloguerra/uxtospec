@@ -290,7 +290,7 @@ export function projectStatus(root) {
 
 const TERRAIN = { brownfield: 'Existing system', greenfield: 'New product' }
 const SCOPE = { whole: 'whole system', part: 'one part' }
-const TYPE = { application: 'web application', website: 'website', ecommerce: 'e-commerce' }
+const TYPE = { application: 'application', website: 'website', other: 'other', ecommerce: 'website' }
 const DEMAND = { adjustment: 'adjustment', 'new-feature': 'new feature', 'new-product': 'new product or module', 'full-redesign': 'full redesign' }
 const NAMES = { discover: 'Discover', define: 'Define', prototype: 'Prototype', validate: 'Validate', specify: 'Specify' }
 const NEXT = {

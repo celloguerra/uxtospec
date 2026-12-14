@@ -98,7 +98,7 @@ describe('uxtospec install', () => {
     const dir = tmp()
     const r = run(dir, 'install', '--yes', '--project-type', 'ecommerce', '--language', 'pt-BR')
     assert.equal(r.status, 0, r.stderr)
-    assert.match(read(dir, 'uxtospec/config.yaml'), /^project_type: ecommerce\s/m)
+    assert.match(read(dir, 'uxtospec/config.yaml'), /^project_type: website\s/m) // an e-commerce is a website
     assert.match(read(dir, 'uxtospec/config.yaml'), /^language: pt-BR\s/m)
   })
 

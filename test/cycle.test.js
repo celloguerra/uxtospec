@@ -360,7 +360,7 @@ describe('uxtospec cycle new and status', () => {
 
     cli(dir, 'cycle', 'new', CYCLE, '--demand', 'full-redesign', '--title', 'Schedule')
     r = cli(dir, 'status')
-    assert.match(r.stdout, /UXtoSpec · Existing system · whole system · web application/)
+    assert.match(r.stdout, /UXtoSpec · Existing system · whole system · application/)
     assert.match(r.stdout, /Cycle {3}2026-12-10-test · Schedule \(full redesign\)/)
     assert.match(r.stdout, /Stage {3}● Discover → Define → Prototype → Validate → Specify/)
 

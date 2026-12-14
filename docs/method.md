@@ -40,9 +40,11 @@ The method works on two levels. **The project says what exists in the method. Th
 
 Each cycle has a **tier** ([standard.md](standard.md#tiers)): Core, Extended or Complete, plus the brownfield modifier. The tier says which artifacts the cycle recommends. Every cycle runs the five stages; what it skips is recorded as a waiver in `cycles/<cycle>/waivers.md`, with the reason, the risk and who accepted it. The project has a default tier in `config.yaml`; each cycle confirms or changes it in `cycle.yaml`. In greenfield, the first cycle is always "new product". Decisions: [decisions-2026-12-13.md](decisions-2026-12-13.md), #26–#32.
 
-TODO(decision): project type taxonomy and the recommended tier per project × demand. Draft, in `src/tiers.js`:
+Project types: Application, Website, Other ([installer-flow.md](installer-flow.md#q3--project-type)). They are a context, not separate processes.
 
-| Demand \ Project | Website | E-commerce | Application |
+TODO(decision): the recommended tier per project × demand. Draft, in `src/tiers.js`:
+
+| Demand \ Project | Website | Other | Application |
 | --- | --- | --- | --- |
 | Adjustment | Core | Core | Core |
 | New feature | Core | Extended | Extended |
@@ -100,7 +102,7 @@ Marked in the text as `TODO(decision)`:
 
 1. Base stack for prototypes: decided ([03-prototype.md](03-prototype.md#base-stack)).
 2. Default UXtoSpec design system ([03-prototype.md](03-prototype.md#uxtospec-default-design-system)).
-3. Project size taxonomy and tiers (above). Partly decided: artifact tiers, brownfield modifier, waivers, and tiers in place of tracks ([decisions-2026-12-13.md](decisions-2026-12-13.md)). Still open: project type taxonomy, and the recommended tier for each project × demand (the draft above stays until the first real project with tiers).
+3. Project size taxonomy and tiers (above). Partly decided: artifact tiers, brownfield modifier, waivers, and tiers in place of tracks ([decisions-2026-12-13.md](decisions-2026-12-13.md)). Project types decided (#45). Still open: the recommended tier for each project × demand (the draft above stays until the first real project with tiers).
 4. Usage data collection ([01-discover.md](01-discover.md#3-sources)).
 5. Format of each target adapter ([05-specify.md](05-specify.md#output-by-target)). Priority decided: development team, BMAD, OpenSpec, vibe coding tools ([decisions-2026-12-13.md](decisions-2026-12-13.md)). Dev team decided and built (`uxtospec export`). The others are still open.
 6. Templates for `spec.md`, `behavior-record.md` and `spec-delta/` ([05-specify.md](05-specify.md#spec-content)). Delta format for an existing capability decided, with its template `spec-delta.md` ([05-specify.md](05-specify.md#delta-for-an-existing-capability)).

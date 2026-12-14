@@ -169,7 +169,7 @@ version: 1                 # schema of this file
 terrain: brownfield        # brownfield | greenfield
 scope: whole               # whole | part
 scope_focus: null          # free text when scope = part
-project_type: application  # application | website | ecommerce   TODO(decision): taxonomy and size calibration
+project_type: application  # application | website | other (ecommerce, before this change, reads as website)
 tier: complete             # core | extended | complete: the default for new cycles (absent in projects set up before tiers)
 spec_target: dev-team      # dev-team | lovable | openspec | spec-kit | bmad
 language: pt-BR            # BCP 47
@@ -272,6 +272,6 @@ Decided by the author on 2026-12-11. A change of paths, not of the method: the m
 | `.gitignore`: `**/raw/` | `uxtospec/**/raw/` |
 | The installer opens the first cycle | `/uxtospec` opens cycles in Claude Code (`uxtospec cycle new`) |
 
-`config.yaml` values: `scope` `system` → `whole`, `feature` → `part`; `project_type` `system` → `application`, `site` → `website`, `e-commerce` → `ecommerce`; `target` → `spec_target`, `vibe-coding` → `lovable`. `created_with`, `agents` and `sources` are dropped.
+`config.yaml` values: `scope` `system` → `whole`, `feature` → `part`; `project_type` `system` → `application`, `site` → `website`, `e-commerce` → `website`; `target` → `spec_target`, `vibe-coding` → `lovable`. `created_with`, `agents` and `sources` are dropped.
 
 `uxtospec` run in a 0.4 project offers to migrate: it moves the folders with Git, so history follows the files, and rewrites `config.yaml`. File contents do not change: their paths were already relative to the project's work, and now they are relative to `uxtospec/`. Prototype tags (`proto/<cycle>/<slice>/rNN`) and cycle ids keep their names.

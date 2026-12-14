@@ -35,12 +35,13 @@ export const QUESTIONS = [
     key: 'projectType',
     flag: 'type',
     text: 'What kind of product is it?',
-    // TODO(decision): project type taxonomy and size calibration. Placeholder options.
+    // Definitions: docs/installer-flow.md#q3--project-type. A context, not a separate process.
+    // TODO(decision): size calibration (the recommended tier per type, src/tiers.js).
     default: (a) => (a.terrain === 'greenfield' ? 'website' : 'application'),
     options: [
-      { value: 'application', label: 'System or web application', hint: 'internal tools, SaaS, back-offices' },
-      { value: 'website', label: 'Website', hint: 'institutional, landing pages, portfolio' },
-      { value: 'ecommerce', label: 'E-commerce' },
+      { value: 'application', label: 'Application', hint: 'ERP, SaaS, CRM, internal and multi-module platforms' },
+      { value: 'website', label: 'Website', hint: 'corporate, landing pages, blogs, content, e-commerce' },
+      { value: 'other', label: 'Other', hint: 'plugins, extensions, automations, scripts, API services' },
     ],
   },
   {
@@ -51,7 +52,7 @@ export const QUESTIONS = [
     default: (a) => recommendTier(a.projectType, 'new-product') ?? 'extended',
     options: [
       { value: 'core', label: 'Core: 12 artifacts', hint: 'the minimum for a quality result: sites, small products' },
-      { value: 'extended', label: 'Extended: 27 artifacts', hint: 'new features, modules, e-commerce' },
+      { value: 'extended', label: 'Extended: 27 artifacts', hint: 'new features, modules, online stores' },
       { value: 'complete', label: 'Complete: 43 artifacts', hint: 'whole systems, redesigns' },
     ],
   },
@@ -163,6 +164,9 @@ export function today() {
   return new Date().toISOString().slice(0, 10)
 }
 
+/** Older configs and flags may say ecommerce: an e-commerce is a website. */
+export const projectType = (value) => (value === 'ecommerce' ? 'website' : value)
+
 /** The default answer of a question, given the earlier answers. */
 export function defaultFor(q, answers) {
   return q.default?.(answers) ?? q.options.find((o) => !o.disabled).value
@@ -174,6 +178,7 @@ export function defaultFor(q, answers) {
  */
 export function resolveAnswers(answers) {
   const out = { ...answers }
+  out.projectType = projectType(out.projectType)
   out.tier ??= defaultFor(QUESTIONS.find((q) => q.key === 'tier'), out)
   for (const q of QUESTIONS) {
     if (q.when && !q.when(out)) {

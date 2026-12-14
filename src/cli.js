@@ -45,7 +45,7 @@ install options:
   --terrain <value>        brownfield | greenfield
   --scope <value>          whole | part
   --focus "<text>"         which part, when --scope part (e.g. "checkout")
-  --type <value>           application | website | ecommerce
+  --type <value>           application | website | other
   --tier <value>           core | extended | complete: the default tier of new cycles
   --target <value>         dev-team (lovable, openspec, spec-kit and bmad: coming soon)
   --lang <tag>             language of the project content (e.g. pt-BR, en, es; default: from the system)
@@ -102,7 +102,7 @@ function givenAnswers(flags) {
 const SUMMARY = {
   terrain: { brownfield: 'Existing system', greenfield: 'New product' },
   scope: { whole: 'whole system', part: 'one part' },
-  projectType: { application: 'web application', website: 'website', ecommerce: 'e-commerce' },
+  projectType: { application: 'application', website: 'website', other: 'other' },
   tier: { core: 'Core (12 artifacts)', extended: 'Extended (27 artifacts)', complete: 'Complete (43 artifacts)' },
   specTarget: { 'dev-team': 'Dev team (Markdown + prototype)' },
 }

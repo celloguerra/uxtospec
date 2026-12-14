@@ -122,7 +122,7 @@ version: 1
 terrain: ${a.terrain.padEnd(17)}# brownfield | greenfield
 scope: ${a.scope.padEnd(19)}# whole | part
 scope_focus: ${yamlText(a.scopeFocus).padEnd(13)}# free text when scope = part
-project_type: ${a.projectType.padEnd(12)}# application | website | ecommerce   TODO(decision): taxonomy
+project_type: ${a.projectType.padEnd(12)}# application | website | other
 ${a.tier ? `tier: ${a.tier.padEnd(20)}# core | extended | complete: the default for new cycles\n` : ''}spec_target: ${a.specTarget.padEnd(13)}# dev-team | lovable | openspec | spec-kit | bmad
 language: ${a.language.padEnd(16)}# BCP 47: language of the project content
 `
@@ -201,7 +201,7 @@ export function legacyPlan(root) {
 
 const OLD_VALUES = {
   scope: { system: 'whole', feature: 'part' },
-  project_type: { system: 'application', site: 'website', 'e-commerce': 'ecommerce' },
+  project_type: { system: 'application', site: 'website', 'e-commerce': 'website' },
   target: { 'vibe-coding': 'lovable' },
 }
 
