@@ -86,7 +86,7 @@ Added the same day, before tying tiers to the CLI.
 | 42 | Greenfield scope question | None. The tier already says how deep the work goes. |
 | 43 | Merging the 43 types | The 43 types stay until the Extended and Complete artifacts are built (step 6 of #20). |
 | 44 | Stage of each type | The stage column of the standard is confirmed: `status` already uses it. Places for the types without one come with step 6. |
-| 45 | Project types | Application, Website and Other (decided 2026-12-14). E-commerce is a website; mobile is a delivery platform, not a type. Types are a context for the UX work, not separate processes. The value `ecommerce` becomes `other` in the installer; an older `ecommerce` is read as `website`, and no file is rewritten. In the draft table of #28, Other takes the column of e-commerce. Definitions: [installer-flow.md](installer-flow.md#q3--project-type). |
+| 45 | Project types | Application, Website and Other (decided 2026-12-14). E-commerce is a website; mobile is a delivery platform, not a type. Types are a context for the UX work, not separate processes. The value `ecommerce` becomes `other` in the installer; an older `ecommerce` is read as `website`, and no file is rewritten. In the draft table of #28, Other gets its own column: Core, Core, Core, Extended (adjustment, new feature, new product, full redesign). Definitions: [installer-flow.md](installer-flow.md#q3--project-type). |
 
 ## Effect on open items
 

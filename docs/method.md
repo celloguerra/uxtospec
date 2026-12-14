@@ -47,9 +47,9 @@ TODO(decision): the recommended tier per project × demand. Draft, in `src/tiers
 | Demand \ Project | Website | Other | Application |
 | --- | --- | --- | --- |
 | Adjustment | Core | Core | Core |
-| New feature | Core | Extended | Extended |
-| New product or module | Core | Extended | Complete |
-| Full redesign | Extended | Complete | Complete |
+| New feature | Core | Core | Extended |
+| New product or module | Core | Core | Complete |
+| Full redesign | Extended | Extended | Complete |
 
 The project scope (whole system or one part) stays in the project: it says what the UXtoSpec project covers. The demand and the tier, per cycle, say how much of it runs now ([decisions-2026-12-13.md](decisions-2026-12-13.md), #41).
 

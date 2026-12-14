@@ -112,7 +112,7 @@ How thorough should the UX work be? (each cycle can change it)
 ❯ Complete: 43 artifacts   (whole systems, redesigns)
 ```
 
-- Default: the tier recommended for a new product of the chosen type (website → Core, other → Extended, application → Complete). Draft table: [method.md](method.md#triage-project-and-cycle).
+- Default: the tier recommended for a new product of the chosen type (website → Core, other → Core, application → Complete). Draft table: [method.md](method.md#triage-project-and-cycle).
 - Saved as `tier:` in `config.yaml`, the default for new cycles. Flag: `--tier`.
 - An update of a project set up before tiers asks this question once in a terminal, or takes `--tier`. Without either, the project keeps no tier and gets no coverage score.
 

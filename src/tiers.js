@@ -11,9 +11,9 @@ export { TIERS }
 
 const DRAFT = {
   adjustment: { website: 'core', other: 'core', application: 'core' },
-  'new-feature': { website: 'core', other: 'extended', application: 'extended' },
-  'new-product': { website: 'core', other: 'extended', application: 'complete' },
-  'full-redesign': { website: 'extended', other: 'complete', application: 'complete' },
+  'new-feature': { website: 'core', other: 'core', application: 'extended' },
+  'new-product': { website: 'core', other: 'core', application: 'complete' },
+  'full-redesign': { website: 'extended', other: 'extended', application: 'complete' },
 }
 
 /** The tier recommended for a project type and a demand, or null when the combination is unknown. */
