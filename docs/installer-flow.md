@@ -86,19 +86,20 @@ If "one part": ask `Which part? (e.g. "checkout", "user registration")` as free 
 
 ```
 What kind of product is it?
-❯ Application  — ERP, SaaS, CRM, internal and multi-module platforms
-  Website      — corporate, landing pages, blogs, content, e-commerce
+❯ Application  — ERP, SaaS, CRM, marketplaces, internal platforms
+  Website      — corporate, landing pages, blogs, content, online stores
   Other        — plugins, extensions, automations, scripts, API services
 ```
 
 - Default: **Application** for brownfield, **Website** for greenfield.
 - The type is a context for the UX work, not a separate process: every type runs the same method. Today it only sets the recommended tier.
+- E-commerce can be either: an online store is a Website, a marketplace (many sellers, accounts, operations) is an Application.
 - Mobile is a delivery platform, not a product type: a mobile SaaS is an Application, a mobile store is a Website.
 
 | Type | Description | Examples | For |
 | --- | --- | --- | --- |
-| Application | Complex software products with many features, workflows, users, permissions, and often integrations | ERP, SaaS platforms, CRM, enterprise management systems, internal business applications, multi-module platforms | Complete software products that manage processes, data, operations and business workflows |
-| Website | Digital experiences that present information, communicate a brand, show content or enable specific online interactions | Corporate and institutional websites, portfolios, landing pages, blogs, content platforms, e-commerce, campaign websites | Experiences focused on communication, content, brand presence, navigation or online transactions |
+| Application | Complex software products with many features, workflows, users, permissions, and often integrations | ERP, SaaS platforms, CRM, marketplaces, enterprise management systems, internal business applications, multi-module platforms | Complete software products that manage processes, data, operations and business workflows |
+| Website | Digital experiences that present information, communicate a brand, show content or enable specific online interactions | Corporate and institutional websites, portfolios, landing pages, blogs, content platforms, online stores, campaign websites | Experiences focused on communication, content, brand presence, navigation or online transactions |
 | Other | Specialized digital solutions that do not fit Application or Website | Standalone automation tools, plugins, extensions, scripts, utilities, API-based services, experimental prototypes | Specific solutions that are neither a complete application nor a conventional website |
 
 Configs and flags from before this change may say `ecommerce`: it is read as `website`. The file is not rewritten.

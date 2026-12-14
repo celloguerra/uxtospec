@@ -39,8 +39,8 @@ export const QUESTIONS = [
     // TODO(decision): size calibration (the recommended tier per type, src/tiers.js).
     default: (a) => (a.terrain === 'greenfield' ? 'website' : 'application'),
     options: [
-      { value: 'application', label: 'Application', hint: 'ERP, SaaS, CRM, internal and multi-module platforms' },
-      { value: 'website', label: 'Website', hint: 'corporate, landing pages, blogs, content, e-commerce' },
+      { value: 'application', label: 'Application', hint: 'ERP, SaaS, CRM, marketplaces, internal platforms' },
+      { value: 'website', label: 'Website', hint: 'corporate, landing pages, blogs, content, online stores' },
       { value: 'other', label: 'Other', hint: 'plugins, extensions, automations, scripts, API services' },
     ],
   },
