@@ -112,6 +112,7 @@ Formats of the `Origin:` line:
 | D cites the compared F; HMW, V, XP, UF, FL, M and PER have `Origin:` | Warning |
 | A solution item (UF, FL) cites at least one framing item (P, M, XP, HMW) and never an R ([standard.md](standard.md#traceability-chain)) | Warning |
 | An active item cites a `deprecated` item | Warning |
+| A file in `decisions/` is named `NNNN-<slug>.md` | Warning |
 | An item, or the running text of a document outside `discover/sources/`, cites an F or D still in `draft` | Warning |
 
 ```

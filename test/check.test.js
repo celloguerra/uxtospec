@@ -250,6 +250,15 @@ describe('uxtospec check', () => {
     const bad = spawnSync(process.execPath, [BIN, 'check', '--dir', project(VALID, { 'define/problem-statements.md': '### P-01 — X\n' })], { encoding: 'utf8' })
     assert.equal(bad.status, 1)
   })
+
+  it('warns about a decision file named outside the folder contract', () => {
+    const dir = project(VALID, { 'decisions/0001-cycle-scope.md': null, 'decisions/DEC-0001-cycle-scope.md': '# DEC-0001 — Cycle scope\n\nCites P-01.\n', 'decisions/notes.md': '# Notes\n' })
+    const { warnings } = check(dir)
+    const named = warnings.find((w) => w.path === 'decisions/DEC-0001-cycle-scope.md')
+    assert.match(named?.message ?? '', /Rename it to decisions\/0001-cycle-scope\.md/)
+    assert.match(warnings.find((w) => w.path === 'decisions/notes.md')?.message ?? '', /NNNN-<slug>\.md/)
+    assert.equal(check(project()).warnings.length, 0)
+  })
 })
 
 describe('project root', () => {

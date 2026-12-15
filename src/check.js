@@ -102,6 +102,11 @@ export function check(root) {
 
     // Decisions: the ID comes from the file name (decisions/0007-slug.md → DEC-0007).
     const dec = rel.match(/^decisions\/(\d{4,})-[^/]+\.md$/)
+    if (rel.startsWith('decisions/') && !dec) {
+      const named = rel.match(/^decisions\/DEC-(\d{4,}-[^/]+\.md)$/i)
+      const fix = named ? `Rename it to decisions/${named[1]}.` : 'Name it decisions/NNNN-<slug>.md (e.g. decisions/0007-orders-slice-scope.md).'
+      warn(rel, 1, `decision file name outside the folder contract: the ID comes from the file name. ${fix}`)
+    }
     if (dec) {
       const id = `DEC-${dec[1]}`
       const fromHeading = parsed.items.find((i) => i.id === id)
