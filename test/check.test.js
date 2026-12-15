@@ -252,6 +252,30 @@ describe('uxtospec check', () => {
   })
 })
 
+describe('project root', () => {
+  const run = (cwd, ...args) => spawnSync(process.execPath, [BIN, ...args], { cwd, encoding: 'utf8' })
+
+  it('next-id from uxtospec/ or deeper sees the whole project', () => {
+    const dir = project(VALID, { 'config.yaml': 'language: en\n' })
+    for (const cwd of [dir, join(dir, 'uxtospec'), join(dir, 'uxtospec', 'decisions')]) {
+      const r = run(cwd, 'next-id', 'DEC')
+      assert.equal(r.status, 0, r.stderr)
+      assert.equal(r.stdout.trim(), 'DEC-0002')
+    }
+  })
+
+  it('outside any project, next-id and check fail instead of starting from 0001', () => {
+    const empty = mkdtempSync(join(tmpdir(), 'uxtospec-none-'))
+    dirs.push(empty)
+    for (const args of [['next-id', 'DEC'], ['check']]) {
+      const r = run(empty, ...args)
+      assert.equal(r.status, 1)
+      assert.equal(r.stdout, '')
+      assert.match(r.stderr, /No UXtoSpec project in this folder or above it/)
+    }
+  })
+})
+
 describe('IDs', () => {
   it('reads the title, fields and references of an item', () => {
     const { items, refs } = parseMarkdown('x.md', '## P-07 — Title\n\n**Origin:** F-INT-012, D-004\nStatus: active\n\n## Other\n\nCites P-07.\n')

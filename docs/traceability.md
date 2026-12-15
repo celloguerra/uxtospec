@@ -127,6 +127,8 @@ The matrix (R → P and V → F → origin) is generated on every run, not maint
 
 The index lists every item once, sorted by ID: `id`, `type`, `label`, `title`, `status`, `origin`, `originIds`, `priority`, `confidence`, `path`, `line` and `copies`. Paths are relative to `uxtospec/`. When an ID is defined in `specify/` and in a spec delta, the entry describes the canonical copy and `copies` lists the others. Adapters read it from `check` directly. It is not saved to a file: `--index` prints it on demand, and `format` is the version of its shape.
 
+Every command finds the project when run from its root or from any folder inside it, such as `uxtospec/`: it looks up the tree for `uxtospec/config.yaml`. Outside a project it fails, and never answers as if the project were empty. `--dir` names the folder directly.
+
 `next-id` looks only at the local copy. Two people on different branches can still create the same ID: `check` flags the collision after both are merged, and renumbering is manual.
 
 ## Anonymization

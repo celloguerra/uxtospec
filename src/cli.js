@@ -8,7 +8,7 @@ import { check, itemIndex, matrix } from './check.js'
 import { coverage, coverageReport } from './coverage.js'
 import { closeCycle, DEMANDS, newCycle, projectStatus, statusCard } from './cycle.js'
 import { exportSpec } from './export.js'
-import { isLegacy, readConfig, WORK } from './config.js'
+import { findProjectRoot, isLegacy, readConfig, WORK } from './config.js'
 import { nextId } from './ids.js'
 import { importFiles, importLinks } from './import.js'
 import { initPrototype, publish } from './prototype.js'
@@ -244,8 +244,11 @@ async function askTierOnce(root, flags, report) {
 }
 
 async function runInstall(flags) {
-  const root = resolve(flags.dir ?? process.cwd())
+  // From a subfolder of a project, the update goes to that project: never a new project nested inside it.
+  const found = flags.dir ? null : findProjectRoot(process.cwd())
+  const root = resolve(flags.dir ?? found ?? process.cwd())
   showBanner(VERSION)
+  if (found && found !== resolve(process.cwd())) console.log(dim(`\nProject found in ${found}`))
   try {
     if (isLegacy(root)) {
       // Screen 1, for a 0.4 project: the work moves into uxtospec/.
@@ -300,9 +303,18 @@ async function runInstall(flags) {
   }
 }
 
+/**
+ * With --dir, that folder, as given. Without it, the project that contains the current folder:
+ * a command run from uxtospec/ or deeper must see the whole project, never an empty one.
+ */
 function projectRoot(flags) {
-  const root = resolve(flags.dir ?? process.cwd())
-  if (!existsSync(root)) throw new Error(`Folder not found: ${root}`)
+  if (flags.dir) {
+    const root = resolve(flags.dir)
+    if (!existsSync(root)) throw new Error(`Folder not found: ${root}`)
+    return root
+  }
+  const root = findProjectRoot(process.cwd())
+  if (!root) throw new Error(`No UXtoSpec project in this folder or above it (${WORK}/config.yaml). Run the command from the project, or set it up with "npx uxtospec".`)
   return root
 }
 
