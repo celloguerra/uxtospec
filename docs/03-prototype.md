@@ -16,8 +16,10 @@ Second diamond, divergent side: turn the Definition into fully functional protot
 
 Prototyping everything at once is expensive and breaks focus. The stage opens with the plan.
 
-- `cycles/<cycle>/slicing-plan.md`: the slicing unit (phase, module, process, screen or audience), the order of attack (most pain or most risk first), the dependencies between slices and the status of each one.
-- `cycles/<cycle>/slices/<slice>.md`, one per slice: goal (the problem the slice solves), definition of done, flows (FL) covered, spec capabilities it touches and the findings that justify it (inherited from the Definition, to keep traceability).
+- `cycles/<cycle>/slices/<slice>.md`, one per slice: its status, problem, flows and dependencies as field lines, then the goal (the problem the slice solves), definition of done, flows (FL) covered, spec capabilities it touches and the findings that justify it (inherited from the Definition, to keep traceability).
+- `slices:` in `cycle.yaml`: the order of attack (most pain or most risk first).
+- `cycles/<cycle>/slicing-plan.md`: the slicing unit (phase, module, process, screen or audience) and why this order, written by people, then a table of the slices generated from their files (`uxtospec slice sync`).
+- A slice's status changes only through `uxtospec slice status <slice> <status>` ([folder-structure.md](folder-structure.md#what-accumulates-and-what-belongs-to-the-cycle), decision #46).
 - Slicing is a decision recorded in `decisions/`.
 
 The cycle of each slice: **prototype → user test → adjustment → handoff to the spec.**

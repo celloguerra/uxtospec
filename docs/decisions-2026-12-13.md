@@ -88,6 +88,12 @@ Added the same day, before tying tiers to the CLI.
 | 44 | Stage of each type | The stage column of the standard is confirmed: `status` already uses it. Places for the types without one come with step 6. |
 | 45 | Project types | Application, Website and Other (decided 2026-12-14). An online store is a website, a marketplace an application; mobile is a delivery platform, not a type. Types are a context for the UX work, not separate processes. The value `ecommerce` becomes `other` in the installer; an older `ecommerce` is read as `website`, and no file is rewritten. In the draft table of #28, Other gets its own column: Core, Core, Core, Extended (adjustment, new feature, new product, full redesign). Definitions: [installer-flow.md](installer-flow.md#q3--project-type). |
 
+## Slices
+
+| # | Topic | Decision |
+| --- | --- | --- |
+| 46 | Where a slice's status lives | Decided 2026-12-22, after a field report where the two hand-written copies drifted apart. The source is the field lines of `slices/<slice>.md` (Status, Problem, Flows, Depends on, Deferred by), in English; the list and order, `slices:` in `cycle.yaml`. The table of `slicing-plan.md` is generated between markers, and no command reads it. Only `uxtospec slice status`, `uxtospec slice sync` and `uxtospec cycle close` write. Gates: `approved` needs a validated last round, `specified` needs `approved`, `deferred` needs an existing decision; going back is free. The generated headers are in English. Rules and migration: [folder-structure.md](folder-structure.md#migration-notes). |
+
 ## Effect on open items
 
 | Open item ([method.md](method.md#open-items)) | Status |
