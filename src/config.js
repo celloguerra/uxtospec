@@ -5,26 +5,61 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
+const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, '$2')
+const listItems = (inner) => inner.split(',').map(unquote).filter(Boolean)
+
+/**
+ * Reads a flat YAML file: key: value, and lists written inline ([a, b], also over several lines)
+ * or as a block (key: followed by "- item" lines). Each list item loses its quotes.
+ */
 export function parseFlatYaml(text) {
   const out = {}
+  let block = null // key of a list written as a block, while its "- item" lines follow
+  let open = null // { key, parts } of an inline list still waiting for its "]"
+  const bare = new Set() // keys with an empty value: a block list only if "- item" lines follow
   for (const raw of text.split(/\r?\n/)) {
     if (/^\s*#/.test(raw)) continue
+    const line = raw.replace(/\s+#.*$/, '')
+    if (open) {
+      open.parts.push(line)
+      if (line.includes(']')) {
+        const joined = open.parts.join(' ')
+        out[open.key] = listItems(joined.slice(joined.indexOf('[') + 1, joined.lastIndexOf(']')))
+        open = null
+      }
+      continue
+    }
+    const item = line.match(/^\s*-\s+(.*)$/)
+    if (block && item) {
+      out[block].push(unquote(item[1]))
+      bare.delete(block)
+      continue
+    }
+    block = null
     // A double-quoted value is read whole (it may hold " #"); otherwise a trailing comment is dropped.
     const quoted = raw.match(/^([A-Za-z_][\w-]*):\s*("(?:[^"\\]|\\.)*")/)
     if (quoted) {
       out[quoted[1]] = JSON.parse(quoted[2])
       continue
     }
-    const line = raw.replace(/\s+#.*$/, '')
     const m = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/)
     if (!m) continue
     const value = m[2].trim()
     if (value.startsWith('[') && value.endsWith(']')) {
-      out[m[1]] = value.slice(1, -1).split(',').map((s) => s.trim()).filter(Boolean)
+      out[m[1]] = listItems(value.slice(1, -1))
+    } else if (value.startsWith('[')) {
+      open = { key: m[1], parts: [value] }
+    } else if (value === '') {
+      // Either an empty value or the start of a block list: the next lines tell.
+      out[m[1]] = []
+      block = m[1]
+      bare.add(m[1])
     } else {
       out[m[1]] = value.replace(/^["']|["']$/g, '')
     }
   }
+  // An empty value with no "- item" after it stays an empty string, as before.
+  for (const k of bare) out[k] = ''
   return out
 }
 
