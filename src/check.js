@@ -7,6 +7,7 @@ import { join, relative } from 'node:path'
 import { parseFlatYaml, work } from './config.js'
 import { deltaRequirements, sections } from './delta.js'
 import { idsIn, parseMarkdown, SOURCE_CODES, typeOf, TYPES } from './ids.js'
+import { sliceIssues, withoutBlock } from './slices.js'
 
 const SKIP_ALWAYS = new Set(['.git', 'node_modules', 'dist', '.vite'])
 
@@ -98,7 +99,8 @@ export function check(root) {
   for (const rel of markdown) {
     const text = readFileSync(join(w, rel), 'utf8')
     texts.set(rel, text)
-    const parsed = parseMarkdown(rel, text)
+    // The slicing plan's generated table repeats the slice files: a view, read only from its source.
+    const parsed = parseMarkdown(rel, /^cycles\/[^/]+\/slicing-plan\.md$/.test(rel) ? withoutBlock(text) : text)
 
     // Decisions: the ID comes from the file name (decisions/0007-slug.md → DEC-0007).
     const dec = rel.match(/^decisions\/(\d{4,})-[^/]+\.md$/)
@@ -149,6 +151,12 @@ export function check(root) {
     }
   }
   const activeDelta = (path) => activeCycles.has(path.match(/^cycles\/([^/]+)\/spec-delta\//)?.[1])
+
+  // Slices of the active cycle: their status, their list in cycle.yaml and the plan's generated table
+  // (decision #46). A closed cycle is an audit trail and is not checked again.
+  for (const c of activeCycles) {
+    for (const i of sliceIssues(w, c)) (i.level === 'error' ? err : warn)(i.path, i.line, i.message)
+  }
 
   // Deltas of the active cycle for a capability already in specify/: where each R sits,
   // and the sections that add to the canonical file instead of replacing one of its sections.

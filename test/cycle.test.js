@@ -21,6 +21,12 @@ function write(dir, rel, text) {
   writeFileSync(join(dir, 'uxtospec', rel), text)
 }
 
+/** Lists the slices in the cycle's cycle.yaml, in order (decision #46). */
+function listSlices(dir, ...slugs) {
+  const path = join(dir, 'uxtospec', 'cycles', CYCLE, 'cycle.yaml')
+  writeFileSync(path, readFileSync(path, 'utf8').replace(/^slices:.*$/m, `slices: [${slugs.join(', ')}]`))
+}
+
 /** An installed project with one specified slice and a spec delta for a new capability. */
 function project({ status = 'specified' } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'uxtospec-cycle-'))
@@ -32,6 +38,7 @@ function project({ status = 'specified' } = {}) {
   const c = `cycles/${CYCLE}`
   write(dir, 'discover/sources/interviews/processed/f.md', '# F\n\n### F-INT-001 — Calls all day\n\nStatus: active\n\nOrigin: discover/sources/interviews/raw/2026-11-03_interview_U-01.md (00:01:00)\n')
   write(dir, 'define/problem-statements.md', '# Problems\n\n### P-01 — Calls\n\nStatus: active\n\nOrigin: F-INT-001\n')
+  listSlices(dir, 'demo')
   write(dir, `${c}/slices/demo.md`, `# Slice: demo\n\nStatus: ${status}\n`)
   write(dir, `${c}/validate/demo/round-01/findings.md`, '# Findings\n\n### V-001 — Works\n\nSeverity: 0\n\nOrigin: P-01\n')
   write(
@@ -145,26 +152,38 @@ describe('uxtospec cycle close', () => {
 
   it('a deferred slice leaves the cycle through a decision, and becomes the next cycle\'s backlog', () => {
     const dir = project()
-    write(dir, `cycles/${CYCLE}/slices/later.md`, '# Slice: later\n\nStatus: deferred\n')
+    listSlices(dir, 'demo', 'later')
+    write(dir, `cycles/${CYCLE}/slices/later.md`, '# Slice: later\n\nStatus: deferred\n\nDeferred by DEC-0001, in prose.\n')
     let r = cli(dir, 'cycle', 'close')
     assert.equal(r.status, 1)
-    assert.match(r.stderr, /Deferred slice without a decision: later\. Cite the DEC that defers it/)
+    assert.match(r.stderr, /Deferred slice without a decision: later\. Add "Deferred by: DEC-NNNN"/)
 
     write(dir, 'decisions/0001-defer-later.md', '# Defer the later slice\n\nStatus: accepted\n')
-    write(dir, `cycles/${CYCLE}/slices/later.md`, '# Slice: later\n\nStatus: deferred\n\nDeferred by DEC-0001.\n')
+    write(dir, `cycles/${CYCLE}/slices/later.md`, '# Slice: later\n\nStatus: deferred\nDeferred by: DEC-0001\n')
     r = cli(dir, 'cycle', 'close')
     assert.equal(r.status, 0, r.stderr)
+    // The plan's table is regenerated before the folder freezes.
+    assert.match(r.stdout, /regenerated the table\s+uxtospec\/cycles\/2026-12-10-test\/slicing-plan\.md/)
+    const plan = readFileSync(join(dir, `uxtospec/cycles/${CYCLE}/slicing-plan.md`), 'utf8')
+    assert.match(plan, /\| 1 \| \[demo\]\(slices\/demo\.md\) \| — \| — \| — \| specified \|\n\| 2 \| \[later\]\(slices\/later\.md\) \| — \| — \| — \| deferred \(DEC-0001\) \|/)
     r = cli(dir, 'cycle', 'new', 'next', '--demand', 'adjustment')
     assert.equal(r.status, 0, r.stderr)
     assert.match(r.stdout, new RegExp(`Backlog from ${CYCLE} \\(waived artifacts and deferred slices\\):\\n  slice later: deferred`))
   })
 
-  it('refuses while a slice is not specified', () => {
-    const dir = project({ status: 'validating' })
-    const r = cli(dir, 'cycle', 'close')
+  it('refuses while a slice has no valid status, and with a plan in the old format', () => {
+    const dir = project({ status: 'aprovado' })
+    let r = cli(dir, 'cycle', 'close')
     assert.equal(r.status, 1)
-    assert.match(r.stderr, /Not every slice is specified: demo \(validating\)\. Specify them, or defer them/)
-    assert.match(readFileSync(join(dir, `uxtospec/cycles/${CYCLE}/cycle.yaml`), 'utf8'), /^status: active/m)
+    assert.match(r.stderr, /Not every slice is specified: demo \(planned: invalid status "aprovado"\)/)
+
+    write(dir, `cycles/${CYCLE}/slices/demo.md`, '# Slice: demo\n\nStatus: specified\n')
+    write(dir, `cycles/${CYCLE}/slicing-plan.md`, '# Plan\n\n| Order | Slice | Status |\n| --- | --- | --- |\n| 1 | demo | specified |\n')
+    r = cli(dir, 'cycle', 'close')
+    assert.equal(r.status, 1)
+    assert.match(r.stderr, /old format \(a table written by hand\)\. Run uxtospec slice sync first/)
+    // Nothing was merged.
+    assert.ok(!existsSync(join(dir, 'uxtospec/specify/orders')))
   })
 
   it('applies a delta to an existing capability: added, modified, removed and replaced sections', () => {
@@ -373,21 +392,40 @@ describe('uxtospec cycle new and status', () => {
     write(dir, `cycles/${CYCLE}/definition.md`, '# Definition\n\nValidated: 2026-12-12 by designer\n')
     assert.match(cli(dir, 'status').stdout, /✔ Define → ● Prototype/)
 
-    const plan = (a, b) => `# Slicing plan\n\n| # | Slice | Problems | Flows | Depends on | Status |\n| --- | --- | --- | --- | --- | --- |\n| 1 | [orders](slices/orders.md) | P-01 | FL-01 | — | ${a} |\n| 2 | [billing](slices/billing.md) | P-02 | FL-01 | orders | ${b} |\n`
-    write(dir, `cycles/${CYCLE}/slicing-plan.md`, plan('validating', 'planned'))
+    // Statuses come from the slice files, in the order of "slices:" in cycle.yaml (decision #46).
+    const slices = (a, b) => {
+      listSlices(dir, 'orders', 'billing')
+      write(dir, `cycles/${CYCLE}/slices/orders.md`, `# Slice: orders\n\nStatus: ${a}\n`)
+      write(dir, `cycles/${CYCLE}/slices/billing.md`, `# Slice: billing\n\nStatus: ${b}\n`)
+    }
+    slices('validating', 'planned')
     r = cli(dir, 'status')
     assert.match(r.stdout, /● Prototype/)
     assert.match(r.stdout, /Slices {2}orders \(validating\), billing \(planned\)/)
-    write(dir, `cycles/${CYCLE}/slicing-plan.md`, plan('specified', 'approved'))
+    assert.match(r.stdout, /Plan {4}no table yet: run uxtospec slice sync/)
+    slices('specified', 'approved')
     assert.match(cli(dir, 'status').stdout, /✔ Validate → ● Specify/)
-    write(dir, `cycles/${CYCLE}/slicing-plan.md`, plan('specified', 'specified'))
+    slices('specified', 'specified')
     r = cli(dir, 'status')
     assert.match(r.stdout, /✔ Specify/)
     assert.match(r.stdout, /close the cycle/)
     // A deferred slice does not hold the cycle back.
-    write(dir, `cycles/${CYCLE}/slicing-plan.md`, plan('deferred', 'approved'))
+    slices('deferred', 'approved')
     assert.match(cli(dir, 'status').stdout, /● Specify/)
-    write(dir, `cycles/${CYCLE}/slicing-plan.md`, plan('specified', 'deferred'))
+    slices('specified', 'deferred')
     assert.match(cli(dir, 'status').stdout, /close the cycle/)
+
+    // A hand-written table never changes the answer: the slice files do.
+    slices('validating', '**Approved.**')
+    write(dir, `cycles/${CYCLE}/slicing-plan.md`, '# Plan\n\n| # | Slice | Status |\n| --- | --- | --- |\n| 1 | orders | specified |\n| 2 | billing | specified |\n')
+    r = cli(dir, 'status')
+    assert.match(r.stdout, /● Validate/)
+    assert.match(r.stdout, /Slices {2}orders \(validating\), billing \(approved\)/)
+    assert.match(r.stdout, /Plan {4}old format: run uxtospec slice sync/)
+    // Doubt holds the cycle back: no file, or no valid status, counts as planned.
+    listSlices(dir, 'orders', 'billing', 'refunds')
+    r = cli(dir, 'status')
+    assert.match(r.stdout, /● Prototype/)
+    assert.match(r.stdout, /refunds \(planned: no file\)/)
   })
 })

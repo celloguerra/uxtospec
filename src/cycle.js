@@ -10,22 +10,11 @@ import { recommended } from './standard.js'
 import { isTier, recommendTier, yes } from './tiers.js'
 import { parseFlatYaml, readConfig, work, WORK } from './config.js'
 import { activeCycle } from './prototype.js'
+import { planNote, readCycle, regeneratedPlan, shown } from './slices.js'
 import { isSlug, today } from './triage.js'
 
 // A slice is done for the cycle when specified, or deferred to a later cycle with a decision.
 const DONE = ['specified', 'deferred']
-
-/** Slices of the cycle (slices/*.md) and their Status line. */
-function sliceStatuses(cycleDir) {
-  const dir = join(cycleDir, 'slices')
-  if (!existsSync(dir)) return []
-  return readdirSync(dir)
-    .filter((f) => f.endsWith('.md'))
-    .map((f) => {
-      const status = readFileSync(join(dir, f), 'utf8').match(/^Status:\s*(\S+)/m)?.[1] ?? '(no status)'
-      return { slice: f.replace(/\.md$/, ''), status }
-    })
-}
 
 /**
  * Rewrites the relative links of a file moved from fromDir to toDir (paths relative to the
@@ -89,17 +78,20 @@ export function closeCycle(root, { date = today() } = {}) {
   const cycleDir = join(w, 'cycles', cycle)
   const deltaRel = `cycles/${cycle}/spec-delta`
 
-  const statuses = sliceStatuses(cycleDir)
-  const pending = statuses.filter((s) => !DONE.includes(s.status))
+  // Statuses come from the slice files (decision #46); a slice without a valid one counts as planned.
+  const { slices } = readCycle(w, cycle)
+  const pending = slices.filter((s) => !(s.valid && DONE.includes(s.status)))
   if (pending.length) {
-    const list = pending.map((s) => `${s.slice} (${s.status})`).join(', ')
-    throw new Error(`Not every slice is specified: ${list}. Specify them, or defer them to a later cycle ("Status: deferred" and a decision), before closing the cycle.`)
+    const list = pending.map((s) => `${s.slice} (${shown(s)})`).join(', ')
+    throw new Error(`Not every slice is specified: ${list}. Specify them, or defer them to a later cycle (uxtospec slice status <slice> deferred --decision DEC-NNNN), before closing the cycle.`)
   }
-  // A deferred slice leaves the cycle through a recorded decision (decision #39).
-  const undecided = statuses.filter((s) => s.status === 'deferred' && !/(?<![\w-])DEC-\d{4,}(?![\w-])/.test(readFileSync(join(cycleDir, 'slices', `${s.slice}.md`), 'utf8')))
+  // A deferred slice leaves the cycle through a recorded decision (decisions #39 and #46).
+  const undecided = slices.filter((s) => s.status === 'deferred' && !s.deferredBy)
   if (undecided.length) {
-    throw new Error(`Deferred slice without a decision: ${undecided.map((s) => s.slice).join(', ')}. Cite the DEC that defers it in its slices/<slice>.md.`)
+    throw new Error(`Deferred slice without a decision: ${undecided.map((s) => s.slice).join(', ')}. Add "Deferred by: DEC-NNNN" to its slices/<slice>.md (uxtospec slice status <slice> deferred --decision DEC-NNNN).`)
   }
+  // The plan's table is regenerated before the folder freezes, so the audit trail shows the final statuses.
+  const plan = regeneratedPlan(w, cycle, slices)
 
   const result = check(root)
   if (result.errors.length) {
@@ -117,6 +109,10 @@ export function closeCycle(root, { date = today() } = {}) {
     const { files, change } = mergeCapability(w, cycle, cap, { date })
     for (const [file, text] of files) writes.push([join(w, 'specify', cap, file), text])
     report.push(['merged', `${WORK}/${deltaRel}/${cap}/ → ${WORK}/specify/${cap}/${change ? ` (${change})` : ''}`])
+  }
+  if (plan !== null) {
+    writes.push([join(cycleDir, 'slicing-plan.md'), plan])
+    report.push(['regenerated the table', `${WORK}/cycles/${cycle}/slicing-plan.md`])
   }
   for (const [target, text] of writes) {
     mkdirSync(join(target, '..'), { recursive: true })
@@ -181,7 +177,7 @@ export function newCycle(root, { slug, demand, title, goal, tier, brownfield, da
     : []
   const backlog = lastWaivers.map((wv) => ({ type: wv.type, reason: wv.reason, from: last.id }))
   // Deferred slices of the last cycle join the backlog too.
-  for (const s of last ? sliceStatuses(join(work(root), 'cycles', last.id)).filter((x) => x.status === 'deferred') : []) {
+  for (const s of last ? readCycle(work(root), last.id).slices.filter((x) => x.valid && x.status === 'deferred') : []) {
     backlog.push({ type: `slice ${s.slice}`, reason: 'deferred', from: last.id })
   }
   const id = /^\d{4}-\d{2}-\d{2}-/.test(slug) ? slug : `${date}-${slug}`
@@ -215,19 +211,6 @@ function validated(path) {
   return /^Validated:[ \t]*(?!<!--)\S/m.test(readFileSync(path, 'utf8'))
 }
 
-/** Slugs and statuses from the slicing plan's table (last column). */
-export function planStatuses(path) {
-  if (!existsSync(path)) return []
-  return readFileSync(path, 'utf8')
-    .split('\n')
-    .filter((l) => /^\|\s*\d+\s*\|/.test(l))
-    .map((l) => {
-      const cells = l.split('|').slice(1, -1).map((c) => c.trim())
-      const slug = cells[1].match(/\[([^\]]+)\]/)?.[1] ?? cells[1]
-      return { slice: slug, status: cells.at(-1).split(/\s/)[0] }
-    })
-}
-
 /**
  * Where the project stands, read from the files (docs/folder-structure.md, "Where the project stands").
  * @returns {{ config, cycle, stage, stages, slices, others }}  stage: the current stage, or 'close' when ready to close
@@ -246,7 +229,8 @@ export function projectStatus(root) {
   const focused = join(cdir, 'discovery.md')
   let discoverDone = validated(join(w, 'discover', 'discovery-report.md')) && (!existsSync(focused) || validated(focused))
   let defineDone = validated(join(cdir, 'definition.md'))
-  const slices = planStatuses(join(cdir, 'slicing-plan.md'))
+  // Statuses come from the slice files, never from the plan's table (decision #46).
+  const slices = readCycle(w, cycle.id).slices
   // Deferred slices wait for a later cycle: they do not hold this one back.
   const working = slices.filter((s) => s.status !== 'deferred')
 
@@ -285,7 +269,8 @@ export function projectStatus(root) {
     gaps = c.rows.filter((r) => r.state === 'missing').map(label)
     toDo = c.rows.filter((r) => r.state === 'to-do').map(label)
   }
-  return { config, cycle, stage, stages, slices, others, tier: tiered?.tier ?? null, brownfield: tiered?.brownfield ?? false, gaps, toDo }
+  const plan = planNote(w, cycle.id, slices)
+  return { config, cycle, stage, stages, slices, plan, others, tier: tiered?.tier ?? null, brownfield: tiered?.brownfield ?? false, gaps, toDo }
 }
 
 const TERRAIN = { brownfield: 'Existing system', greenfield: 'New product' }
@@ -321,7 +306,8 @@ export function statusCard(s) {
   if (s.tier) lines.push(`Tier    ${s.tier}${s.brownfield ? ' + brownfield' : ''}`)
   const mark = { done: '✔ ', current: '● ', todo: '' }
   lines.push(`Stage   ${s.stages.map((st) => `${mark[st.state]}${NAMES[st.name]}`).join(' → ')}`)
-  if (s.slices.length) lines.push(`Slices  ${s.slices.map((sl) => `${sl.slice} (${sl.status})`).join(', ')}`)
+  if (s.slices.length) lines.push(`Slices  ${s.slices.map((sl) => `${sl.slice} (${shown(sl)})`).join(', ')}`)
+  if (s.plan) lines.push(`Plan    ${s.plan}`)
   if (s.others.length) lines.push(`Closed  ${s.others.join(', ')}`)
   if (s.toDo?.length) lines.push(`To do   ${s.toDo.join(', ')}`)
   if (s.gaps?.length) lines.push(`Missing ${s.gaps.join(', ')} (add them, or record a waiver in cycles/${s.cycle.id}/waivers.md)`)

@@ -13,6 +13,7 @@ import { nextId } from './ids.js'
 import { importFiles, importLinks } from './import.js'
 import { initPrototype, publish } from './prototype.js'
 import { LOCK_SUPPORTED } from './raw.js'
+import { setSliceStatus, SLICE_STATUSES, syncSlices } from './slices.js'
 import { updateCode } from './source.js'
 import { install, isInstalled, legacyPlan, migrate, setConfigTier, VERSION } from './install.js'
 import { accent, bold, createPrompter, dim, ok } from './prompt.js'
@@ -36,6 +37,10 @@ Usage:
   npx uxtospec prototype init       create the prototype app in uxtospec/prototype/app/
   npx uxtospec publish <slice> [--round <n>]
                                     build the slice into one prototype.html for a validation round
+  npx uxtospec slice status <slice> <status> [--decision DEC-NNNN]
+                                    set a slice's status and regenerate the slicing plan's table
+  npx uxtospec slice sync           regenerate the slicing plan's table from the slice files
+                                    (converts a plan whose table was written by hand)
   npx uxtospec cycle close          merge the cycle's spec delta into specify/ and close the cycle
   npx uxtospec export [--target <target>]
                                     generate the spec for the target in uxtospec/specify/exports/<target>/
@@ -73,6 +78,10 @@ source update code options:
 
 publish options:
   --round <n>              round number (default: the next one)
+
+slice status options:
+  <status>                 ${SLICE_STATUSES.join(' | ')}
+  --decision DEC-NNNN      the decision that defers the slice (only with deferred)
 
 cycle new options:
   --demand <demand>        adjustment | new-feature | new-product | full-redesign
@@ -399,6 +408,7 @@ function runPrototype(flags, args) {
 function runPublish(flags, slice) {
   printReport(publish(projectRoot(flags), slice, { round: flags.round }))
   console.log('\nCommit the round folder. Send prototype.html to the participants, or open it yourself: it runs from disk.')
+  console.log(`Then mark the slice as in validation: uxtospec slice status ${slice} validating`)
   return 0
 }
 
@@ -435,6 +445,19 @@ function runCycle(flags, args) {
   printReport(report)
   console.log(`\nCycle ${cycle} is closed: its folder is now an audit trail and is no longer edited. Commit the result.`)
   return 0
+}
+
+function runSlice(flags, args) {
+  const [action, slice, status] = args
+  if (action === 'status') {
+    printReport(setSliceStatus(projectRoot(flags), slice, status, { decision: flags.decision }))
+    return 0
+  }
+  if (action === 'sync') {
+    printReport(syncSlices(projectRoot(flags)))
+    return 0
+  }
+  throw new Error(`Usage: uxtospec slice status <slice> <${SLICE_STATUSES.join('|')}> [--decision DEC-NNNN] | uxtospec slice sync`)
 }
 
 function runSource(flags, args) {
@@ -486,6 +509,7 @@ export async function main(argv) {
         as: { type: 'string' },
         ref: { type: 'string' },
         round: { type: 'string' },
+        decision: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
         version: { type: 'boolean', short: 'v' },
       },
@@ -519,6 +543,7 @@ export async function main(argv) {
     if (command === 'prototype') return runPrototype(flags, positionals.slice(1))
     if (command === 'publish') return runPublish(flags, positionals[1])
     if (command === 'cycle') return runCycle(flags, positionals.slice(1))
+    if (command === 'slice') return runSlice(flags, positionals.slice(1))
     if (command === 'status') return runStatus(flags)
     console.error(`Unknown command: ${command}\n`)
     console.log(HELP)

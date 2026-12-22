@@ -22,6 +22,12 @@ function write(dir, rel, text) {
   writeFileSync(join(dir, 'uxtospec', rel), text)
 }
 
+/** Lists the slices in the cycle's cycle.yaml, in order (decision #46). */
+function listSlices(dir, ...slugs) {
+  const path = join(dir, 'uxtospec', 'cycles', CYCLE, 'cycle.yaml')
+  writeFileSync(path, readFileSync(path, 'utf8').replace(/^slices:.*$/m, `slices: [${slugs.join(', ')}]`))
+}
+
 /** A project with a canonical capability, a cycle that changes it and adds another, a question and a prototype. */
 function project(lang = 'en') {
   const dir = mkdtempSync(join(tmpdir(), 'uxtospec-export-'))
@@ -33,6 +39,7 @@ function project(lang = 'en') {
   write(dir, 'define/problem-statements.md', '### P-01 — Calls\n\nStatus: active\nOrigin: F-INT-001\n')
   write(dir, `${c}/validate/demo/round-01/findings.md`, '### V-001 — Works\n\nOrigin: P-01\n')
   write(dir, `${c}/validate/demo/round-01/prototype.html`, '<!doctype html><title>demo</title>')
+  listSlices(dir, 'demo')
   write(dir, `${c}/slices/demo.md`, '# Slice: demo\n\nStatus: specified\n\n## Spec capabilities\n\n<!-- capability slugs -->\n- orders\n')
   write(dir, 'specify/orders/spec.md', '# Spec: orders\n\nSee the [problem](../../define/problem-statements.md#p-01) and [payments](../payments/spec.md#goal).\n\n## Requirements and acceptance criteria\n\n### R-001 — Order\n\nStatus: active\nOrigin: P-01, V-001\n\n### Q-01 — Which channel?\n\nStatus: open\nOrigin: R-001\n')
   write(dir, 'specify/orders/content-spec.md', '# Content spec: orders\n\n## Order list\n\n| Element | Text |\n| --- | --- |\n| title | Orders |\n')
