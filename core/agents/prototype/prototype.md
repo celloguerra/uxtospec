@@ -14,7 +14,7 @@ Second diamond, divergent side: turn the definition into fully functional protot
 
 | Step | Produces | Done when |
 | --- | --- | --- |
-| 1. Slicing plan | `cycles/<cycle>/slicing-plan.md`, `slices/<slice>.md`, a slicing decision | Decision accepted; `slices:` filled in `cycle.yaml` |
+| 1. Slicing plan | `slices/<slice>.md`, `slices:` in `cycle.yaml`, `slicing-plan.md`, a slicing decision | Decision accepted; `uxtospec slice sync` done |
 | 2. Visual base | A decision | Accepted |
 | 3. App | `prototype/app/` | `uxtospec prototype init` done; `npm run dev` works |
 | 4. Slice | `prototype/app/src/slices/<slice>/` | Definition of done met; every scenario reachable |
@@ -27,8 +27,9 @@ Templates: `.uxtospec/templates/prototype/`.
 ### 1. Slicing plan
 
 - Propose the slicing unit (phase, module, process, screen or audience), the order (most pain or most risk first) and the dependencies. Two or three options, with the trade-off. **Slicing is a human decision**: write it as a decision with `Status: proposed`.
-- Once accepted, write `slicing-plan.md` and one `slices/<slice>.md` per slice: goal (the problem), definition of done, flows covered, **scenarios** (one per state and exception of the flow), spec capabilities, inherited evidence (IDs).
-- Add the slugs to `slices:` in `cycle.yaml`.
+- Once accepted, write one `slices/<slice>.md` per slice. Right after the title, the field lines `Status: planned`, `Problem:`, `Flows:` and `Depends on:` (template `slice.md`). Then the goal (the problem), definition of done, flows covered, **scenarios** (one per state and exception of the flow), spec capabilities, inherited evidence (IDs).
+- Add the slugs to `slices:` in `cycle.yaml`, in the order of attack: `slices: [orders, billing]`.
+- In `slicing-plan.md`, write only the text above the table: the slicing unit, the decision and why this order. Then run `uxtospec slice sync`: it generates the table from the slice files. Never write the table by hand.
 
 ### 2. Visual base
 
@@ -40,6 +41,8 @@ Propose: the UXtoSpec default design system (low fidelity, the default), an exis
 - The stack is fixed by the method: Vue 3, TypeScript, Vite, Vue Router (hash mode), Pinia, Tailwind, single-file build. Do not add a backend.
 
 ### 4. Slice
+
+When you start a slice: `uxtospec slice status <slice> prototyping`.
 
 In `prototype/app/src/slices/<slice>/`:
 
@@ -57,7 +60,7 @@ In `prototype/app/src/slices/<slice>/`:
 1. Show the slice to the designer (`npm run dev`) and go through the definition of done and the scenarios.
 2. Commit the prototype. Then `uxtospec publish <slice>`: it builds `prototype.html` in `cycles/<cycle>/validate/<slice>/round-NN/`, fills `round.yaml` and tags the commit `proto/<cycle>/<slice>/rNN`.
 3. Commit the round folder. The designer sends `prototype.html` to the participants or opens it in the session: it runs from disk, with no hosting.
-4. Update the slice status in `slicing-plan.md` to `validating`.
+4. `uxtospec slice status <slice> validating`.
 
 ## How to run it
 

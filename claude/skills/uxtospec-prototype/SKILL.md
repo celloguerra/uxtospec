@@ -17,4 +17,5 @@ Rules that always apply:
 - Behavior fidelity: data, states, rules and exceptions from the process map, each scenario reachable from the moderator panel.
 - Fictional data only. Never copy people or data from `raw/`.
 - `uxtospec publish <slice>` after committing; never change a published round.
+- A slice's status changes only with `uxtospec slice status <slice> <status>`. Never write the table of `slicing-plan.md`: `uxtospec slice sync` generates it from the slice files.
 - Close each step with `uxtospec check`. Write participant-facing text in the project's `language`.

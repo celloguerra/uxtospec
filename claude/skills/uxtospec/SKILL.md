@@ -45,7 +45,7 @@ Run `{{cli}} status`. It reads the project's files (there is no state file) and 
 | `/uxtospec status` | **Status** |
 | `/uxtospec next` | **Hand off** to the stage the cycle is in |
 | `/uxtospec <stage>` | **Hand off** to that stage for the active cycle |
-| `/uxtospec close` | If every slice is `specified`, run `{{cli}} cycle close`, then **Commit**. Otherwise say which slices are missing |
+| `/uxtospec close` | If every slice is `specified` or `deferred` with a decision, run `{{cli}} cycle close`, then **Commit**. Otherwise say which slices are missing |
 
 ## Start a cycle
 
@@ -91,7 +91,7 @@ To do   problem-statement, success-metrics, user-flow
 Next: <one concrete action for the current stage>
 ```
 
-Done stages have ✔, the current one ●, upcoming ones are plain. "To do" lists the artifacts the tier recommends for the current stage; "Missing" lists those of done stages that are absent and not waived. In Prototype, Validate and Specify, the card adds a line with each slice and its status.
+Done stages have ✔, the current one ●, upcoming ones are plain. "To do" lists the artifacts the tier recommends for the current stage; "Missing" lists those of done stages that are absent and not waived. In Prototype, Validate and Specify, the card adds a line with each slice and its status, read from the slice files. A "Plan" line means the slicing plan's table needs `{{cli}} slice sync`: run it, then **Commit**.
 
 ## Hand off
 

@@ -44,8 +44,8 @@ One file per session in `sessions/processed/`, named like the raw file in kebab-
 
 The designer decides, with this rule:
 
-- **Any finding rated 3 or 4 remains:** the slice goes back to prototyping. Write `changes.md`: what changes for the next round, and why (V → DEC). A change that alters behavior is a decision in `decisions/`; a cosmetic one stays only in `changes.md`. Then the next round: change the prototype, commit, `uxtospec publish <slice>` again.
-- **No 3 or 4, and the slice solved its problem:** the slice is approved. Write the decision at the end of `findings.md` with `Validated: <date> by <role>`, and set the slice status to `approved` in `slicing-plan.md` and `slices/<slice>.md`.
+- **Any finding rated 3 or 4 remains:** the slice goes back to prototyping. Write `changes.md`: what changes for the next round, and why (V → DEC). A change that alters behavior is a decision in `decisions/`; a cosmetic one stays only in `changes.md`. Run `uxtospec slice status <slice> prototyping`. Then the next round: change the prototype, commit, `uxtospec publish <slice>` again.
+- **No 3 or 4, and the slice solved its problem:** the slice is approved. Write the decision at the end of `findings.md` with `Validated: <date> by <role>`, and run `uxtospec slice status <slice> approved`. It refuses while the last round's `findings.md` has no filled `Validated:` line.
 
 ## How to run it
 

@@ -1,6 +1,11 @@
 # Slice: <!-- slug -->
 
-Status: <!-- planned | prototyping | validating | approved | specified | deferred (cite the DEC) -->
+Status: planned
+Problem: <!-- P-NN -->
+Flows: <!-- UF-NN or FL-NN -->
+Depends on: <!-- slugs of the slices this one needs, or — -->
+
+<!-- The lines above are read by uxtospec: field names and values stay in English. Change the status only with "uxtospec slice status <slice> <status>" (deferred: add --decision DEC-NNNN, which writes "Deferred by:"). -->
 
 ## Goal
 

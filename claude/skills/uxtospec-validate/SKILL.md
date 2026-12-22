@@ -15,6 +15,6 @@ Rules that always apply:
 - A round starts with `uxtospec publish <slice>`. Never edit a published `prototype.html`; changes go to the next round.
 - Session material comes in through the user: `uxtospec import <file> --round <slice>/<NN>`. Never write to `sessions/raw/` or read `.uxtospec/local/`.
 - Anonymize processed sessions. Findings cite the raw session and the timestamp.
-- Severity 3 and 4 need two evaluators; approval is the designer's decision.
+- Severity 3 and 4 need two evaluators; approval is the designer's decision. Record it with `uxtospec slice status <slice> approved` (or `prototyping` for another round).
 - A new problem found in testing is recorded first as a P, citing the V.
 - Close each step with `uxtospec check`. Write in the project's `language`.

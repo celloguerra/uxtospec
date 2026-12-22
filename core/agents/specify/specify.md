@@ -7,7 +7,7 @@ Turn each approved slice into a specification ready for development, in which ev
 ## Before you start
 
 1. Read `config.yaml` (`target`) and the active cycle's `cycle.yaml`. Check that `specify` is in `stages`.
-2. The slice must be `approved` in `slicing-plan.md`, with a last round whose `findings.md` has the approval. A slice that did not go through validation does not get in.
+2. The slice must be `Status: approved` in `slices/<slice>.md`, with a last round whose `findings.md` has the approval. A slice that did not go through validation does not get in.
 3. Read `slices/<slice>.md`: the capabilities it touches. The spec is organized by **capability**, not by slice.
 
 ## Where the spec lives
@@ -19,7 +19,7 @@ Turn each approved slice into a specification ready for development, in which ev
     - Modified: the whole new block, with the existing ID. It replaces the old block.
     - Removed: the existing ID and a `Reason:` line citing the V or DEC. It is never deleted: at close it becomes `Status: deprecated`.
   - Any other section (business rules, states, data model, copy…) goes in the delta only if the cycle changes it, written whole, with the exact title of the canonical section. It replaces that section. The same goes for the delta's `behavior-record.md`.
-- **When the cycle closes:** `uxtospec cycle close` merges the delta into `specify/<capability>/`, once every slice is `specified` (or `deferred` to a later cycle, citing the DEC that defers it) and `check` has no errors. It is the designer's call: suggest it, never run it on your own.
+- **When the cycle closes:** `uxtospec cycle close` merges the delta into `specify/<capability>/`, once every slice is `specified` (or `deferred` to a later cycle: `uxtospec slice status <slice> deferred --decision DEC-NNNN`) and `check` has no errors. It is the designer's call: suggest it, never run it on your own.
 
 Templates: `.uxtospec/templates/specify/`.
 
@@ -50,7 +50,7 @@ Run `uxtospec check` and `uxtospec check --matrix`. Show the designer the requir
 
 ### 6. Close the slice
 
-Set the slice status to `specified` in `slicing-plan.md` and `slices/<slice>.md`.
+`uxtospec slice status <slice> specified`. It refuses a slice that is not approved.
 
 ## Output by target
 

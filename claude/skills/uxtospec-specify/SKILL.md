@@ -12,7 +12,7 @@ Read `.uxtospec/AGENTS.md` and `.uxtospec/constitution.md` first: they hold the 
 
 Rules that always apply:
 
-- Only approved slices get specified.
+- Only approved slices get specified. Close each one with `uxtospec slice status <slice> specified`.
 - Every requirement cites a problem (P) and a validation finding (V), or carries `Unvalidated: <reason>`.
 - Never invent behavior the prototype does not have: a gap becomes a question (Q).
 - Close with `uxtospec check` and `uxtospec check --matrix`. Write in the project's `language`.
